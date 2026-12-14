@@ -57,8 +57,7 @@
       <label>已完成專案
         <select id="projectSel"></select>
       </label>
-      <button id="loadPortrait" class="primary">載入立繪批註</button>
-      <button id="loadAction">載入目前動作批註</button>
+      <button id="loadForEdit" class="primary">載入立繪批註</button>
     </div>
     <div class="tabs" id="tabs"></div>
     <div class="stageWrap bg-paper" id="stageWrap">
@@ -105,7 +104,7 @@
       <textarea id="note" placeholder="例：紅圈處眼罩綠色太淡，請加深；尾巴請加長"></textarea>
     </label>
     <div class="row">
-      <span>想要的動作</span>
+      <span id="actionsLabel">想要的動作</span>
       <div class="checks" id="actionChecks"></div>
     </div>
     <div class="row">
@@ -155,6 +154,8 @@ const fpsEl = document.getElementById("fps"), fpsv = document.getElementById("fp
       fpsEl.value = fps; fpsv.textContent = fps;
     }
     [...tabs.children].forEach(x => x.className = x.textContent === name ? "on" : "");
+    document.getElementById("loadForEdit").textContent =
+      name === "立繪" ? "載入立繪批註" : "載入「" + name + "」批註";
   };
   tabs.appendChild(b);
 });
@@ -227,22 +228,23 @@ function loadFile(file) {
   im.src = url;
 }
 /* 已完成專案：把立繪載入批註區修改 */
-document.getElementById("loadPortrait").onclick = () => {
+document.getElementById("loadForEdit").onclick = () => {
   if (!proj) return;
+  if (view !== "立繪") return loadActionForEdit();
   const im = new Image();
   im.onload = () => {
     baseProject = proj.name; targetAction = "";
     setEditorImage(im, true);
     document.getElementById("project").value = proj.name;
     document.getElementById("reqType").value = "批註修改";
+    setActionChecks(ACTIONS);
     setStatus("已載入「" + proj.name + "」立繪，用畫筆圈出要改的地方，寫批註後送出。", "ok");
   };
   im.src = proj.portrait;
 };
 /* 已完成動作：把目前分頁的動作幀載入批註區修改 */
-document.getElementById("loadAction").onclick = () => {
+function loadActionForEdit() {
   if (!proj) return;
-  if (view === "立繪") return setStatus("請先切到要改的動作分頁（待機/走路/游泳/理毛/拍翅/飛行），再載入批註。", "err");
   if (!sheet.complete || !sheet.naturalWidth) return setStatus("動作圖還在載入，稍等一下。", "err");
   let f = Math.floor(frameF);
   f = LOOP[action] ? f % 12 : Math.min(f, 11);
@@ -257,10 +259,21 @@ document.getElementById("loadAction").onclick = () => {
     setEditorImage(im, true);
     document.getElementById("project").value = proj.name;
     document.getElementById("reqType").value = "批註修改";
+    setActionChecks([view]);
     setStatus("已載入「" + proj.name + "・" + view + "」動作幀，圈出要改的地方，寫批註後送出，我會重做這個動作。", "ok");
   };
   im.src = c.toDataURL("image/png");
 };
+function setActionChecks(list) {
+  checksBox.querySelectorAll("input").forEach(i => { i.checked = list.includes(i.value); });
+  updateActionsLabel();
+}
+function updateActionsLabel() {
+  const type = document.getElementById("reqType").value;
+  document.getElementById("actionsLabel").textContent =
+    type === "批註修改" ? "有同樣問題、要一起修的動作" : "想要的動作";
+}
+document.getElementById("reqType").onchange = updateActionsLabel;
 function redraw() {
   if (!img) return;
   ectx.clearRect(0, 0, editor.width, editor.height);
