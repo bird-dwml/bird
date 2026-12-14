@@ -83,7 +83,19 @@ export default async function handler(req, res) {
       (put.content && put.content.download_url) ||
       "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branch + "/" + path;
 
-    // 2) 開 issue 當製作單
+    // 2) 確保標籤存在（新 repo 沒有自訂標籤，帶不存在的標籤建 issue 會回 422）
+    for (const [name, color] of [["workbench", "0e8a16"], ["待處理", "fbca04"]]) {
+      try {
+        await gh("/repos/" + owner + "/" + repo + "/labels", token, {
+          method: "POST",
+          body: JSON.stringify({ name, color }),
+        });
+      } catch (e) {
+        // 422 = 標籤已存在，正常；其他錯誤也不擋送出，下面建 issue 失敗會再降級
+      }
+    }
+
+    // 3) 開 issue 當製作單
     const fullMeta = { ...metadata, image_path: path, image_url: imageUrl };
     const issueBody = [
       metadata.note || "（無批註說明）",
@@ -96,14 +108,25 @@ export default async function handler(req, res) {
       JSON.stringify(fullMeta, null, 2).replace(/```/g, "``\\`"),
       "```",
     ].join("\n");
-    const issue = await gh("/repos/" + owner + "/" + repo + "/issues", token, {
-      method: "POST",
-      body: JSON.stringify({
-        title: "[" + (metadata.type || "製作") + "] " + metadata.project,
-        body: issueBody,
-        labels: ["workbench", "待處理"],
-      }),
-    });
+    const issuePayload = {
+      title: "[" + (metadata.type || "製作") + "] " + metadata.project,
+      body: issueBody,
+      labels: ["workbench", "待處理"],
+    };
+    let issue;
+    try {
+      issue = await gh("/repos/" + owner + "/" + repo + "/issues", token, {
+        method: "POST",
+        body: JSON.stringify(issuePayload),
+      });
+    } catch (e) {
+      // 標籤仍有問題時降級：不帶標籤也要把製作單開出來，圖已 commit 不能讓送出整筆失敗
+      delete issuePayload.labels;
+      issue = await gh("/repos/" + owner + "/" + repo + "/issues", token, {
+        method: "POST",
+        body: JSON.stringify(issuePayload),
+      });
+    }
 
     return res.status(200).json({
       ok: true,
