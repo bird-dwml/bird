@@ -7,51 +7,68 @@
 <style>
   :root{--bg:#22302c;--panel:#2b3d37;--ink:#f2ead8;--accent:#c9b98a;--line:#46584f}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);padding:18px;line-height:1.6}
-  h1{font-size:22px;margin:0 0 4px}
-  h2{font-size:17px;margin:0 0 10px}
-  p.sub{margin:0 0 16px;opacity:.85;font-size:14px}
-  .layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1280px;margin:0 auto}
-  @media(max-width:900px){.layout{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  button{font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid var(--accent);background:#31423c;color:var(--ink);cursor:pointer}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.45;overflow:hidden}
+  .layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%;max-width:1400px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;min-height:0;min-width:0}
+  h1{font-size:20px;margin:0}
+  h2{font-size:16px;margin:0}
+  .headRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .headRow .sp{flex:1}
+  select,input[type=text],textarea{font-size:15px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:#22302c;color:var(--ink);font-family:inherit}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  button{font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--accent);background:#31423c;color:var(--ink);cursor:pointer;white-space:nowrap}
   button.on{background:var(--accent);color:#22302c;font-weight:700}
   button.primary{background:var(--accent);color:#22302c;font-weight:700}
   button:disabled{opacity:.5;cursor:wait}
-  canvas.stage{width:100%;aspect-ratio:6/5;border-radius:10px;display:block}
+  .stageWrap{flex:1;min-height:0;position:relative;border-radius:10px;overflow:hidden}
+  canvas.stage{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:10px}
   .bg-paper{background:linear-gradient(#f3ecd9,#e3d7ba)}
   .bg-checker{background:repeating-conic-gradient(#b9c4bd 0 25%,#e8ece9 0 50%) 0 0/28px 28px}
   .bg-night{background:linear-gradient(#31423c,#1c2823)}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
-  label{font-size:15px}
-  input[type=text],textarea,select{width:100%;font-size:15px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#22302c;color:var(--ink);margin:4px 0 12px;font-family:inherit}
-  textarea{min-height:84px;resize:vertical}
-  .checks{display:flex;gap:8px 16px;flex-wrap:wrap;margin:4px 0 12px}
-  .checks label{display:flex;gap:6px;align-items:center}
-  #editorWrap{position:relative;border:1px dashed var(--line);border-radius:10px;min-height:300px;display:flex;align-items:center;justify-content:center;background:#1c2823;overflow:hidden}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  label{font-size:14px}
+  .formGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .formGrid label{display:flex;flex-direction:column;gap:3px}
+  .formGrid input,.formGrid select{width:100%}
+  #editorWrap{flex:1;min-height:0;position:relative;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#1c2823;overflow:hidden}
+  #editorWrap.paper{background:linear-gradient(#f3ecd9,#e3d7ba)}
   #editorWrap.drag{border-color:var(--accent)}
-  #editor{max-width:100%;display:none;touch-action:none;cursor:crosshair}
-  #dropHint{opacity:.75;font-size:15px;padding:32px;text-align:center}
-  #status{margin-top:12px;font-size:14px;white-space:pre-wrap}
+  #editor{max-width:100%;max-height:100%;display:none;touch-action:none;cursor:crosshair}
+  #dropHint{opacity:.75;font-size:15px;padding:20px;text-align:center}
+  textarea{width:100%;height:52px;resize:none;margin-top:3px}
+  .checks{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+  .checks label{display:flex;gap:5px;align-items:center}
+  #status{margin-top:6px;font-size:13px;white-space:pre-wrap;max-height:44px;overflow:hidden}
   #status a{color:var(--accent)}
   .err{color:#f0a8a8}.ok{color:#a8dcb0}
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr;grid-template-rows:44% 56%}
+    h1{font-size:17px}
+  }
 </style>
 </head>
 <body>
 <div class="layout">
   <section class="card">
-    <h1>里山動物動畫工作台</h1>
-    <p class="sub">動作預覽：小水鴨（里山動物風）</p>
+    <div class="headRow">
+      <h1>里山動物動畫工作台</h1>
+      <span class="sp"></span>
+      <label>已完成專案
+        <select id="projectSel"></select>
+      </label>
+      <button id="loadPortrait" class="primary">載入立繪批註修改</button>
+    </div>
     <div class="tabs" id="tabs"></div>
-    <canvas id="stage" class="stage bg-paper" width="384" height="320"></canvas>
+    <div class="stageWrap bg-paper" id="stageWrap">
+      <canvas id="stage" class="stage" width="384" height="320"></canvas>
+    </div>
     <div class="row">
       <button id="play">暫停</button>
       <button id="restart">重播</button>
-      <label>FPS <input id="fps" type="range" min="2" max="24" step="1" value="4" style="vertical-align:middle;width:140px"> <span id="fpsv">4</span></label>
-    </div>
-    <div class="row">
-      <span>底色：</span>
+      <label>FPS <input id="fps" type="range" min="2" max="24" step="1" value="4" style="vertical-align:middle;width:110px"> <span id="fpsv">4</span></label>
+      <span class="sp" style="flex:1"></span>
+      <span>底色</span>
       <button data-bg="bg-paper" class="bgbtn on">紙面</button>
       <button data-bg="bg-checker" class="bgbtn">棋盤</button>
       <button data-bg="bg-night" class="bgbtn">夜色</button>
@@ -59,33 +76,37 @@
   </section>
 
   <section class="card">
-    <h2>上傳圖像・圈選批註</h2>
-    <label>專案名稱（動物名）
-      <input type="text" id="project" placeholder="例：小水鴨、石虎、台灣藍鵲">
-    </label>
-    <label>需求類型
-      <select id="reqType">
-        <option value="製作里山立繪">製作里山立繪</option>
-        <option value="批註修改">批註修改</option>
-        <option value="確認定稿做動畫">確認定稿做動畫</option>
-      </select>
-    </label>
+    <div class="headRow"><h2>上傳圖像・圈選批註</h2></div>
+    <div class="formGrid">
+      <label>專案名稱（動物名）
+        <input type="text" id="project" placeholder="例：小水鴨、石虎、台灣藍鵲">
+      </label>
+      <label>需求類型
+        <select id="reqType">
+          <option value="製作里山立繪">製作里山立繪</option>
+          <option value="批註修改">批註修改</option>
+          <option value="確認定稿做動畫">確認定稿做動畫</option>
+        </select>
+      </label>
+    </div>
     <div id="editorWrap">
-      <div id="dropHint">把圖拖進來，或點下方「選擇圖片」<br>上傳後用畫筆在圖上圈出要改的地方</div>
+      <div id="dropHint">把圖拖進來，或點下方「選擇圖片」<br>已完成的動物：左上選專案後按「載入立繪批註修改」，立繪會進到這裡圈選</div>
       <canvas id="editor"></canvas>
     </div>
     <div class="row">
-      <label class="fileBtn"><button type="button" id="pickBtn">選擇圖片</button></label>
+      <button type="button" id="pickBtn">選擇圖片</button>
       <input type="file" id="file" accept="image/*" hidden>
       <button id="undo">復原一筆</button>
       <button id="clear">清除筆跡</button>
-      <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5" style="vertical-align:middle;width:90px"></label>
+      <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5" style="vertical-align:middle;width:80px"></label>
     </div>
-    <label style="display:block;margin-top:12px">批註說明（圈選處要怎麼改）
+    <label style="display:block;margin-top:8px">批註說明（圈選處要怎麼改）
       <textarea id="note" placeholder="例：紅圈處眼罩綠色太淡，請加深；尾巴請加長"></textarea>
     </label>
-    <div>想要的動作</div>
-    <div class="checks" id="actionChecks"></div>
+    <div class="row">
+      <span>想要的動作</span>
+      <div class="checks" id="actionChecks"></div>
+    </div>
     <div class="row">
       <button id="submit" class="primary">送出製作</button>
       <button id="download">下載標註圖</button>
@@ -95,28 +116,48 @@
 </div>
 
 <script src="assets/sheet-data.js"></script>
+<script src="assets/teal-portrait-data.js"></script>
+<script src="assets/projects-data.js"></script>
 <script>
 "use strict";
-/* ---------- 動作預覽 ---------- */
+/* ---------- 已完成專案與預覽 ---------- */
 const ACTIONS = ["待機","走路","游泳","理毛","拍翅","飛行"];
 const FPS = [4,10,8,6,8,12], LOOP = [1,1,1,0,0,1];
 const CW = 384, CH = 320;
-const sheet = new Image();
-sheet.src = window.SATOYAMA_SHEET;
-let action = 0, playing = true, fps = FPS[0], frameF = 0, lastT = performance.now();
+const PROJECTS = window.PROJECTS || [];
+const sel = document.getElementById("projectSel");
+PROJECTS.forEach((p, i) => {
+  const o = document.createElement("option");
+  o.value = i; o.textContent = p.name;
+  sel.appendChild(o);
+});
+let proj = PROJECTS[0] || null;
+const sheet = new Image(), portraitImg = new Image();
+function loadProjectAssets() {
+  if (!proj) return;
+  sheet.src = proj.sheet;
+  portraitImg.src = proj.portrait;
+}
+loadProjectAssets();
+let view = "立繪", action = 0, playing = true, fps = FPS[0], frameF = 0, lastT = performance.now();
 const stage = document.getElementById("stage"), sctx = stage.getContext("2d");
 const tabs = document.getElementById("tabs");
 const fpsEl = document.getElementById("fps"), fpsv = document.getElementById("fpsv");
-ACTIONS.forEach((a, i) => {
+["立繪"].concat(ACTIONS).forEach(name => {
   const b = document.createElement("button");
-  b.textContent = a; if (i === 0) b.className = "on";
+  b.textContent = name;
+  if (name === view) b.className = "on";
   b.onclick = () => {
-    action = i; frameF = 0; fps = FPS[i];
-    fpsEl.value = fps; fpsv.textContent = fps;
-    [...tabs.children].forEach((x, j) => x.className = j === i ? "on" : "");
+    view = name; frameF = 0;
+    if (name !== "立繪") {
+      action = ACTIONS.indexOf(name); fps = FPS[action];
+      fpsEl.value = fps; fpsv.textContent = fps;
+    }
+    [...tabs.children].forEach(x => x.className = x.textContent === name ? "on" : "");
   };
   tabs.appendChild(b);
 });
+sel.onchange = () => { proj = PROJECTS[+sel.value]; loadProjectAssets(); frameF = 0; };
 fpsEl.oninput = () => { fps = +fpsEl.value; fpsv.textContent = fps; };
 document.getElementById("play").onclick = e => {
   playing = !playing; e.target.textContent = playing ? "暫停" : "播放";
@@ -124,7 +165,7 @@ document.getElementById("play").onclick = e => {
 document.getElementById("restart").onclick = () => { frameF = 0; };
 document.querySelectorAll(".bgbtn").forEach(b => {
   b.onclick = () => {
-    stage.className = "stage " + b.dataset.bg;
+    document.getElementById("stageWrap").className = "stageWrap " + b.dataset.bg;
     document.querySelectorAll(".bgbtn").forEach(x => x.classList.toggle("on", x === b));
   };
 });
@@ -132,9 +173,17 @@ function draw(t) {
   requestAnimationFrame(draw);
   if (playing) frameF += (t - lastT) / 1000 * fps;
   lastT = t;
+  sctx.clearRect(0, 0, CW, CH);
+  if (view === "立繪") {
+    if (portraitImg.complete && portraitImg.naturalWidth) {
+      const s = Math.min(CW / portraitImg.naturalWidth, CH / portraitImg.naturalHeight);
+      const w = portraitImg.naturalWidth * s, h = portraitImg.naturalHeight * s;
+      sctx.drawImage(portraitImg, (CW - w) / 2, (CH - h) / 2, w, h);
+    }
+    return;
+  }
   let f = Math.floor(frameF);
   f = LOOP[action] ? f % 12 : Math.min(f, 11);
-  sctx.clearRect(0, 0, CW, CH);
   if (sheet.complete && sheet.naturalWidth)
     sctx.drawImage(sheet, f * CW + 1, action * CH + 1, CW - 2, CH - 2, 0, 0, CW, CH);
 }
@@ -152,7 +201,7 @@ ACTIONS.forEach(a => {
 const wrap = document.getElementById("editorWrap");
 const editor = document.getElementById("editor"), ectx = editor.getContext("2d");
 const hint = document.getElementById("dropHint");
-let img = null, strokes = [], current = null;
+let img = null, strokes = [], current = null, baseProject = "";
 document.getElementById("pickBtn").onclick = () => document.getElementById("file").click();
 document.getElementById("file").onchange = e => { if (e.target.files[0]) loadFile(e.target.files[0]); };
 ["dragover","dragenter"].forEach(ev => wrap.addEventListener(ev, e => { e.preventDefault(); wrap.classList.add("drag"); }));
@@ -161,20 +210,34 @@ wrap.addEventListener("drop", e => {
   const f = e.dataTransfer.files && e.dataTransfer.files[0];
   if (f) loadFile(f);
 });
+function setEditorImage(im, paper) {
+  img = im; strokes = [];
+  const maxW = 1100, scale = Math.min(1, maxW / im.naturalWidth);
+  editor.width = Math.round(im.naturalWidth * scale);
+  editor.height = Math.round(im.naturalHeight * scale);
+  editor.style.display = "block"; hint.style.display = "none";
+  wrap.classList.toggle("paper", !!paper);
+  redraw();
+}
 function loadFile(file) {
   const url = URL.createObjectURL(file);
   const im = new Image();
-  im.onload = () => {
-    img = im; strokes = [];
-    const maxW = 1100, scale = Math.min(1, maxW / im.naturalWidth);
-    editor.width = Math.round(im.naturalWidth * scale);
-    editor.height = Math.round(im.naturalHeight * scale);
-    editor.style.display = "block"; hint.style.display = "none";
-    redraw();
-    URL.revokeObjectURL(url);
-  };
+  im.onload = () => { baseProject = ""; setEditorImage(im, false); URL.revokeObjectURL(url); };
   im.src = url;
 }
+/* 已完成專案：把立繪載入批註區修改 */
+document.getElementById("loadPortrait").onclick = () => {
+  if (!proj) return;
+  const im = new Image();
+  im.onload = () => {
+    baseProject = proj.name;
+    setEditorImage(im, true);
+    document.getElementById("project").value = proj.name;
+    document.getElementById("reqType").value = "批註修改";
+    setStatus("已載入「" + proj.name + "」立繪，用畫筆圈出要改的地方，寫批註後送出。", "ok");
+  };
+  im.src = proj.portrait;
+};
 function redraw() {
   if (!img) return;
   ectx.clearRect(0, 0, editor.width, editor.height);
@@ -210,7 +273,6 @@ editor.addEventListener("pointerup", () => {
 document.getElementById("undo").onclick = () => { strokes.pop(); redraw(); };
 document.getElementById("clear").onclick = () => { strokes = []; redraw(); };
 
-/* 標註後合成圖（原圖尺寸，上限 1600 寬） */
 function compositeDataURL() {
   if (!img) return null;
   const scale = Math.min(1, 1600 / img.naturalWidth);
@@ -218,6 +280,7 @@ function compositeDataURL() {
   c.width = Math.round(img.naturalWidth * scale);
   c.height = Math.round(img.naturalHeight * scale);
   const x = c.getContext("2d");
+  if (baseProject) { x.fillStyle = "#f3ecd9"; x.fillRect(0, 0, c.width, c.height); }
   x.drawImage(img, 0, 0, c.width, c.height);
   x.strokeStyle = "#e5322d"; x.lineCap = "round"; x.lineJoin = "round";
   const wScale = c.width / editor.width;
@@ -234,7 +297,7 @@ function compositeDataURL() {
 }
 document.getElementById("download").onclick = () => {
   const url = compositeDataURL();
-  if (!url) return setStatus("請先上傳圖片。", "err");
+  if (!url) return setStatus("請先上傳圖片或載入立繪。", "err");
   const a = document.createElement("a");
   a.href = url; a.download = "annotated.png"; a.click();
 };
@@ -252,9 +315,10 @@ async function loadConfig() {
 document.getElementById("submit").onclick = async () => {
   const project = document.getElementById("project").value.trim();
   if (!project) return setStatus("請先填專案名稱。", "err");
-  if (!img) return setStatus("請先上傳圖片。", "err");
+  if (!img) return setStatus("請先上傳圖片或載入立繪。", "err");
   const metadata = {
     project,
+    base_project: baseProject || undefined,
     type: document.getElementById("reqType").value,
     note: document.getElementById("note").value.trim(),
     actions: [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
@@ -276,22 +340,16 @@ document.getElementById("submit").onclick = async () => {
       '" target="_blank" rel="noopener">' + data.issue_url + "</a>";
     statusEl.className = "ok";
   } catch (err) {
-    /* fallback：開 GitHub issue 預填頁，手動附圖 */
     const cfg = await loadConfig();
-    if (cfg.github_owner.startsWith("YOUR_")) {
-      setStatus("自動送出失敗（" + err.message + "），且 public/config.json 尚未填 GitHub owner/repo。" +
-        "請先下載標註圖，設定完成後再送，或直接把標註圖傳給 Muse。", "err");
-    } else {
-      const title = "[" + metadata.type + "] " + project;
-      const body = metadata.note + "\n\n想要的動作：" + metadata.actions.join("、") +
-        "\n\n（請把下載的標註圖拖進這個 issue 附上）\n\n```json\n" +
-        JSON.stringify(metadata, null, 2) + "\n```";
-      const url = "https://github.com/" + cfg.github_owner + "/" + cfg.github_repo +
-        "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
-      window.open(url, "_blank");
-      setStatus("自動送出失敗（" + err.message + "），已開啟 GitHub issue 預填頁，" +
-        "請按「下載標註圖」後把圖拖進 issue 附上再送出。", "err");
-    }
+    const title = "[" + metadata.type + "] " + project;
+    const body = metadata.note + "\n\n想要的動作：" + metadata.actions.join("、") +
+      "\n\n（請把下載的標註圖拖進這個 issue 附上）\n\n```json\n" +
+      JSON.stringify(metadata, null, 2) + "\n```";
+    const url = "https://github.com/" + cfg.github_owner + "/" + cfg.github_repo +
+      "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+    window.open(url, "_blank");
+    setStatus("自動送出失敗（" + err.message + "），已開啟 GitHub issue 預填頁，" +
+      "請按「下載標註圖」後把圖拖進 issue 附上再送出。", "err");
   } finally {
     btn.disabled = false;
   }
