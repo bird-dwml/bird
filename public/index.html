@@ -57,7 +57,8 @@
       <label>已完成專案
         <select id="projectSel"></select>
       </label>
-      <button id="loadPortrait" class="primary">載入立繪批註修改</button>
+      <button id="loadPortrait" class="primary">載入立繪批註</button>
+      <button id="loadAction">載入目前動作批註</button>
     </div>
     <div class="tabs" id="tabs"></div>
     <div class="stageWrap bg-paper" id="stageWrap">
@@ -201,7 +202,7 @@ ACTIONS.forEach(a => {
 const wrap = document.getElementById("editorWrap");
 const editor = document.getElementById("editor"), ectx = editor.getContext("2d");
 const hint = document.getElementById("dropHint");
-let img = null, strokes = [], current = null, baseProject = "";
+let img = null, strokes = [], current = null, baseProject = "", targetAction = "";
 document.getElementById("pickBtn").onclick = () => document.getElementById("file").click();
 document.getElementById("file").onchange = e => { if (e.target.files[0]) loadFile(e.target.files[0]); };
 ["dragover","dragenter"].forEach(ev => wrap.addEventListener(ev, e => { e.preventDefault(); wrap.classList.add("drag"); }));
@@ -222,7 +223,7 @@ function setEditorImage(im, paper) {
 function loadFile(file) {
   const url = URL.createObjectURL(file);
   const im = new Image();
-  im.onload = () => { baseProject = ""; setEditorImage(im, false); URL.revokeObjectURL(url); };
+  im.onload = () => { baseProject = ""; targetAction = ""; setEditorImage(im, false); URL.revokeObjectURL(url); };
   im.src = url;
 }
 /* 已完成專案：把立繪載入批註區修改 */
@@ -230,13 +231,35 @@ document.getElementById("loadPortrait").onclick = () => {
   if (!proj) return;
   const im = new Image();
   im.onload = () => {
-    baseProject = proj.name;
+    baseProject = proj.name; targetAction = "";
     setEditorImage(im, true);
     document.getElementById("project").value = proj.name;
     document.getElementById("reqType").value = "批註修改";
     setStatus("已載入「" + proj.name + "」立繪，用畫筆圈出要改的地方，寫批註後送出。", "ok");
   };
   im.src = proj.portrait;
+};
+/* 已完成動作：把目前分頁的動作幀載入批註區修改 */
+document.getElementById("loadAction").onclick = () => {
+  if (!proj) return;
+  if (view === "立繪") return setStatus("請先切到要改的動作分頁（待機/走路/游泳/理毛/拍翅/飛行），再載入批註。", "err");
+  if (!sheet.complete || !sheet.naturalWidth) return setStatus("動作圖還在載入，稍等一下。", "err");
+  let f = Math.floor(frameF);
+  f = LOOP[action] ? f % 12 : Math.min(f, 11);
+  const c = document.createElement("canvas");
+  c.width = CW * 2; c.height = CH * 2;
+  const x = c.getContext("2d");
+  x.fillStyle = "#f3ecd9"; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(sheet, f * CW + 1, action * CH + 1, CW - 2, CH - 2, 0, 0, c.width, c.height);
+  const im = new Image();
+  im.onload = () => {
+    baseProject = proj.name; targetAction = view;
+    setEditorImage(im, true);
+    document.getElementById("project").value = proj.name;
+    document.getElementById("reqType").value = "批註修改";
+    setStatus("已載入「" + proj.name + "・" + view + "」動作幀，圈出要改的地方，寫批註後送出，我會重做這個動作。", "ok");
+  };
+  im.src = c.toDataURL("image/png");
 };
 function redraw() {
   if (!img) return;
@@ -319,6 +342,7 @@ document.getElementById("submit").onclick = async () => {
   const metadata = {
     project,
     base_project: baseProject || undefined,
+    target_action: targetAction || undefined,
     type: document.getElementById("reqType").value,
     note: document.getElementById("note").value.trim(),
     actions: [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
