@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>里山動物動畫工作台</title>
+<style>
+  :root{--bg:#22302c;--panel:#2b3d37;--ink:#f2ead8;--accent:#c9b98a;--line:#46584f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);padding:18px;line-height:1.6}
+  h1{font-size:22px;margin:0 0 4px}
+  h2{font-size:17px;margin:0 0 10px}
+  p.sub{margin:0 0 16px;opacity:.85;font-size:14px}
+  .layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1280px;margin:0 auto}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  button{font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid var(--accent);background:#31423c;color:var(--ink);cursor:pointer}
+  button.on{background:var(--accent);color:#22302c;font-weight:700}
+  button.primary{background:var(--accent);color:#22302c;font-weight:700}
+  button:disabled{opacity:.5;cursor:wait}
+  canvas.stage{width:100%;aspect-ratio:6/5;border-radius:10px;display:block}
+  .bg-paper{background:linear-gradient(#f3ecd9,#e3d7ba)}
+  .bg-checker{background:repeating-conic-gradient(#b9c4bd 0 25%,#e8ece9 0 50%) 0 0/28px 28px}
+  .bg-night{background:linear-gradient(#31423c,#1c2823)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  label{font-size:15px}
+  input[type=text],textarea,select{width:100%;font-size:15px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#22302c;color:var(--ink);margin:4px 0 12px;font-family:inherit}
+  textarea{min-height:84px;resize:vertical}
+  .checks{display:flex;gap:8px 16px;flex-wrap:wrap;margin:4px 0 12px}
+  .checks label{display:flex;gap:6px;align-items:center}
+  #editorWrap{position:relative;border:1px dashed var(--line);border-radius:10px;min-height:300px;display:flex;align-items:center;justify-content:center;background:#1c2823;overflow:hidden}
+  #editorWrap.drag{border-color:var(--accent)}
+  #editor{max-width:100%;display:none;touch-action:none;cursor:crosshair}
+  #dropHint{opacity:.75;font-size:15px;padding:32px;text-align:center}
+  #status{margin-top:12px;font-size:14px;white-space:pre-wrap}
+  #status a{color:var(--accent)}
+  .err{color:#f0a8a8}.ok{color:#a8dcb0}
+</style>
+</head>
+<body>
+<div class="layout">
+  <section class="card">
+    <h1>里山動物動畫工作台</h1>
+    <p class="sub">動作預覽：小水鴨（里山動物風）</p>
+    <div class="tabs" id="tabs"></div>
+    <canvas id="stage" class="stage bg-paper" width="384" height="320"></canvas>
+    <div class="row">
+      <button id="play">暫停</button>
+      <button id="restart">重播</button>
+      <label>FPS <input id="fps" type="range" min="2" max="24" step="1" value="4" style="vertical-align:middle;width:140px"> <span id="fpsv">4</span></label>
+    </div>
+    <div class="row">
+      <span>底色：</span>
+      <button data-bg="bg-paper" class="bgbtn on">紙面</button>
+      <button data-bg="bg-checker" class="bgbtn">棋盤</button>
+      <button data-bg="bg-night" class="bgbtn">夜色</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>上傳圖像・圈選批註</h2>
+    <label>專案名稱（動物名）
+      <input type="text" id="project" placeholder="例：小水鴨、石虎、台灣藍鵲">
+    </label>
+    <label>需求類型
+      <select id="reqType">
+        <option value="製作里山立繪">製作里山立繪</option>
+        <option value="批註修改">批註修改</option>
+        <option value="確認定稿做動畫">確認定稿做動畫</option>
+      </select>
+    </label>
+    <div id="editorWrap">
+      <div id="dropHint">把圖拖進來，或點下方「選擇圖片」<br>上傳後用畫筆在圖上圈出要改的地方</div>
+      <canvas id="editor"></canvas>
+    </div>
+    <div class="row">
+      <label class="fileBtn"><button type="button" id="pickBtn">選擇圖片</button></label>
+      <input type="file" id="file" accept="image/*" hidden>
+      <button id="undo">復原一筆</button>
+      <button id="clear">清除筆跡</button>
+      <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5" style="vertical-align:middle;width:90px"></label>
+    </div>
+    <label style="display:block;margin-top:12px">批註說明（圈選處要怎麼改）
+      <textarea id="note" placeholder="例：紅圈處眼罩綠色太淡，請加深；尾巴請加長"></textarea>
+    </label>
+    <div>想要的動作</div>
+    <div class="checks" id="actionChecks"></div>
+    <div class="row">
+      <button id="submit" class="primary">送出製作</button>
+      <button id="download">下載標註圖</button>
+    </div>
+    <div id="status"></div>
+  </section>
+</div>
+
+<script src="assets/sheet-data.js"></script>
+<script>
+"use strict";
+/* ---------- 動作預覽 ---------- */
+const ACTIONS = ["待機","走路","游泳","理毛","拍翅","飛行"];
+const FPS = [4,10,8,6,8,12], LOOP = [1,1,1,0,0,1];
+const CW = 384, CH = 320;
+const sheet = new Image();
+sheet.src = window.SATOYAMA_SHEET;
+let action = 0, playing = true, fps = FPS[0], frameF = 0, lastT = performance.now();
+const stage = document.getElementById("stage"), sctx = stage.getContext("2d");
+const tabs = document.getElementById("tabs");
+const fpsEl = document.getElementById("fps"), fpsv = document.getElementById("fpsv");
+ACTIONS.forEach((a, i) => {
+  const b = document.createElement("button");
+  b.textContent = a; if (i === 0) b.className = "on";
+  b.onclick = () => {
+    action = i; frameF = 0; fps = FPS[i];
+    fpsEl.value = fps; fpsv.textContent = fps;
+    [...tabs.children].forEach((x, j) => x.className = j === i ? "on" : "");
+  };
+  tabs.appendChild(b);
+});
+fpsEl.oninput = () => { fps = +fpsEl.value; fpsv.textContent = fps; };
+document.getElementById("play").onclick = e => {
+  playing = !playing; e.target.textContent = playing ? "暫停" : "播放";
+};
+document.getElementById("restart").onclick = () => { frameF = 0; };
+document.querySelectorAll(".bgbtn").forEach(b => {
+  b.onclick = () => {
+    stage.className = "stage " + b.dataset.bg;
+    document.querySelectorAll(".bgbtn").forEach(x => x.classList.toggle("on", x === b));
+  };
+});
+function draw(t) {
+  requestAnimationFrame(draw);
+  if (playing) frameF += (t - lastT) / 1000 * fps;
+  lastT = t;
+  let f = Math.floor(frameF);
+  f = LOOP[action] ? f % 12 : Math.min(f, 11);
+  sctx.clearRect(0, 0, CW, CH);
+  if (sheet.complete && sheet.naturalWidth)
+    sctx.drawImage(sheet, f * CW + 1, action * CH + 1, CW - 2, CH - 2, 0, 0, CW, CH);
+}
+requestAnimationFrame(draw);
+
+/* ---------- 動作勾選 ---------- */
+const checksBox = document.getElementById("actionChecks");
+ACTIONS.forEach(a => {
+  const l = document.createElement("label");
+  l.innerHTML = '<input type="checkbox" value="' + a + '" checked> ' + a;
+  checksBox.appendChild(l);
+});
+
+/* ---------- 上傳與畫筆圈選 ---------- */
+const wrap = document.getElementById("editorWrap");
+const editor = document.getElementById("editor"), ectx = editor.getContext("2d");
+const hint = document.getElementById("dropHint");
+let img = null, strokes = [], current = null;
+document.getElementById("pickBtn").onclick = () => document.getElementById("file").click();
+document.getElementById("file").onchange = e => { if (e.target.files[0]) loadFile(e.target.files[0]); };
+["dragover","dragenter"].forEach(ev => wrap.addEventListener(ev, e => { e.preventDefault(); wrap.classList.add("drag"); }));
+["dragleave","drop"].forEach(ev => wrap.addEventListener(ev, e => { e.preventDefault(); wrap.classList.remove("drag"); }));
+wrap.addEventListener("drop", e => {
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) loadFile(f);
+});
+function loadFile(file) {
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  im.onload = () => {
+    img = im; strokes = [];
+    const maxW = 1100, scale = Math.min(1, maxW / im.naturalWidth);
+    editor.width = Math.round(im.naturalWidth * scale);
+    editor.height = Math.round(im.naturalHeight * scale);
+    editor.style.display = "block"; hint.style.display = "none";
+    redraw();
+    URL.revokeObjectURL(url);
+  };
+  im.src = url;
+}
+function redraw() {
+  if (!img) return;
+  ectx.clearRect(0, 0, editor.width, editor.height);
+  ectx.drawImage(img, 0, 0, editor.width, editor.height);
+  ectx.strokeStyle = "#e5322d"; ectx.lineCap = "round"; ectx.lineJoin = "round";
+  for (const s of strokes.concat(current ? [current] : [])) {
+    ectx.lineWidth = s.width;
+    ectx.beginPath();
+    s.points.forEach((p, i) => {
+      const x = p[0] * editor.width, y = p[1] * editor.height;
+      i ? ectx.lineTo(x, y) : ectx.moveTo(x, y);
+    });
+    ectx.stroke();
+  }
+}
+function pos(e) {
+  const r = editor.getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+}
+editor.addEventListener("pointerdown", e => {
+  if (!img) return;
+  editor.setPointerCapture(e.pointerId);
+  current = { width: +document.getElementById("brush").value, points: [pos(e)] };
+});
+editor.addEventListener("pointermove", e => {
+  if (!current) return;
+  current.points.push(pos(e)); redraw();
+});
+editor.addEventListener("pointerup", () => {
+  if (current && current.points.length > 1) strokes.push(current);
+  current = null; redraw();
+});
+document.getElementById("undo").onclick = () => { strokes.pop(); redraw(); };
+document.getElementById("clear").onclick = () => { strokes = []; redraw(); };
+
+/* 標註後合成圖（原圖尺寸，上限 1600 寬） */
+function compositeDataURL() {
+  if (!img) return null;
+  const scale = Math.min(1, 1600 / img.naturalWidth);
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.naturalWidth * scale);
+  c.height = Math.round(img.naturalHeight * scale);
+  const x = c.getContext("2d");
+  x.drawImage(img, 0, 0, c.width, c.height);
+  x.strokeStyle = "#e5322d"; x.lineCap = "round"; x.lineJoin = "round";
+  const wScale = c.width / editor.width;
+  for (const s of strokes) {
+    x.lineWidth = Math.max(2, s.width * wScale);
+    x.beginPath();
+    s.points.forEach((p, i) => {
+      const px = p[0] * c.width, py = p[1] * c.height;
+      i ? x.lineTo(px, py) : x.moveTo(px, py);
+    });
+    x.stroke();
+  }
+  return c.toDataURL("image/png");
+}
+document.getElementById("download").onclick = () => {
+  const url = compositeDataURL();
+  if (!url) return setStatus("請先上傳圖片。", "err");
+  const a = document.createElement("a");
+  a.href = url; a.download = "annotated.png"; a.click();
+};
+
+/* ---------- 送出 ---------- */
+const statusEl = document.getElementById("status");
+function setStatus(msg, cls) { statusEl.textContent = msg; statusEl.className = cls || ""; }
+async function loadConfig() {
+  try {
+    const r = await fetch("config.json");
+    if (r.ok) return await r.json();
+  } catch (e) { /* 本機 file:// 開啟時讀不到，走預設 */ }
+  return { github_owner: "bird-dwml", github_repo: "bird" };
+}
+document.getElementById("submit").onclick = async () => {
+  const project = document.getElementById("project").value.trim();
+  if (!project) return setStatus("請先填專案名稱。", "err");
+  if (!img) return setStatus("請先上傳圖片。", "err");
+  const metadata = {
+    project,
+    type: document.getElementById("reqType").value,
+    note: document.getElementById("note").value.trim(),
+    actions: [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
+    stroke_count: strokes.length,
+    submitted_at: new Date().toISOString()
+  };
+  const dataUrl = compositeDataURL();
+  const btn = document.getElementById("submit");
+  btn.disabled = true; setStatus("送出中…");
+  try {
+    const r = await fetch("/api/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ metadata, image_base64: dataUrl.split(",")[1] })
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+    statusEl.innerHTML = '已送出，製作單在這裡：<a href="' + data.issue_url +
+      '" target="_blank" rel="noopener">' + data.issue_url + "</a>";
+    statusEl.className = "ok";
+  } catch (err) {
+    /* fallback：開 GitHub issue 預填頁，手動附圖 */
+    const cfg = await loadConfig();
+    if (cfg.github_owner.startsWith("YOUR_")) {
+      setStatus("自動送出失敗（" + err.message + "），且 public/config.json 尚未填 GitHub owner/repo。" +
+        "請先下載標註圖，設定完成後再送，或直接把標註圖傳給 Muse。", "err");
+    } else {
+      const title = "[" + metadata.type + "] " + project;
+      const body = metadata.note + "\n\n想要的動作：" + metadata.actions.join("、") +
+        "\n\n（請把下載的標註圖拖進這個 issue 附上）\n\n```json\n" +
+        JSON.stringify(metadata, null, 2) + "\n```";
+      const url = "https://github.com/" + cfg.github_owner + "/" + cfg.github_repo +
+        "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+      window.open(url, "_blank");
+      setStatus("自動送出失敗（" + err.message + "），已開啟 GitHub issue 預填頁，" +
+        "請按「下載標註圖」後把圖拖進 issue 附上再送出。", "err");
+    }
+  } finally {
+    btn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
