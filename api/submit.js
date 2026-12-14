@@ -1,0 +1,117 @@
+// Vercel serverless function: POST /api/submit
+// 把標註圖 commit 到 repo 的 inbox/，再開 GitHub issue 當製作單。
+// 需要環境變數：GITHUB_TOKEN、GITHUB_OWNER、GITHUB_REPO（可選 GITHUB_BRANCH，預設 main）
+
+function slugify(s) {
+  const slug = String(s || "project")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+  return slug || "project";
+}
+
+async function gh(path, token, options = {}) {
+  const res = await fetch("https://api.github.com" + path, {
+    ...options,
+    headers: {
+      Authorization: "Bearer " + token,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json",
+      "User-Agent": "satoyama-workbench",
+      ...(options.headers || {}),
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(
+      "GitHub API " + path + " 失敗（HTTP " + res.status + "）：" +
+        (data.message || "unknown")
+    );
+  }
+  return data;
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "method_not_allowed" });
+  }
+  const token = process.env.GITHUB_TOKEN;
+  const owner = process.env.GITHUB_OWNER;
+  const repo = process.env.GITHUB_REPO;
+  const branch = process.env.GITHUB_BRANCH || "main";
+  const missing = [
+    ["GITHUB_TOKEN", token],
+    ["GITHUB_OWNER", owner],
+    ["GITHUB_REPO", repo],
+  ]
+    .filter(([, v]) => !v)
+    .map(([k]) => k);
+  if (missing.length) {
+    return res.status(500).json({
+      error: "missing_env: " + missing.join(", ") + "（請在 Vercel 專案設定環境變數）",
+      missing,
+    });
+  }
+
+  const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+  const metadata = body.metadata || {};
+  const imageBase64 = body.image_base64;
+  if (!metadata.project || !imageBase64) {
+    return res.status(400).json({ error: "缺少 metadata.project 或 image_base64" });
+  }
+
+  try {
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const path = "inbox/" + stamp + "-" + slugify(metadata.project) + ".png";
+
+    // 1) 圖片 commit 到 inbox/
+    const put = await gh(
+      "/repos/" + owner + "/" + repo + "/contents/" + encodeURIComponent(path).replace(/%2F/g, "/"),
+      token,
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          message: "inbox: " + (metadata.type || "製作") + " " + metadata.project,
+          content: imageBase64,
+          branch,
+        }),
+      }
+    );
+    const imageUrl =
+      (put.content && put.content.download_url) ||
+      "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branch + "/" + path;
+
+    // 2) 開 issue 當製作單
+    const fullMeta = { ...metadata, image_path: path, image_url: imageUrl };
+    const issueBody = [
+      metadata.note || "（無批註說明）",
+      "",
+      "想要的動作：" + ((metadata.actions || []).join("、") || "未指定"),
+      "",
+      "![" + metadata.project + "](" + imageUrl + ")",
+      "",
+      "```json",
+      JSON.stringify(fullMeta, null, 2).replace(/```/g, "``\\`"),
+      "```",
+    ].join("\n");
+    const issue = await gh("/repos/" + owner + "/" + repo + "/issues", token, {
+      method: "POST",
+      body: JSON.stringify({
+        title: "[" + (metadata.type || "製作") + "] " + metadata.project,
+        body: issueBody,
+        labels: ["workbench", "待處理"],
+      }),
+    });
+
+    return res.status(200).json({
+      ok: true,
+      issue_url: issue.html_url,
+      issue_number: issue.number,
+      image_path: path,
+    });
+  } catch (err) {
+    return res.status(502).json({ error: String(err.message || err) });
+  }
+}

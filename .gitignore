@@ -1,0 +1,10 @@
+.env
+.env.*
+.vercel
+node_modules/
+jobs/
+listener/state.json
+__pycache__/
+*.pyc
+.DS_Store
+public/assets/satoyama-sheet-small.webp
