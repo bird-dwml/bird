@@ -7,4 +7,5 @@ listener/state.json
 __pycache__/
 *.pyc
 .DS_Store
-public/assets/satoyama-sheet-small.webp
+public/assets/handdrawn-sheet-small.webp
+README.md

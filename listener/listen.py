@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""里山工作台 issue 監聽程式。
+"""手繪工作台 issue 監聽程式。
 
 輪詢 GitHub repo 中 open 且 label=workbench 的 issues，把製作單同步抓回本機：
 下載 issue 內的圖片到 jobs/<issue-number>/，寫 job.json（含批註 metadata），
@@ -31,7 +31,7 @@ def gh(path, token, method="GET", payload=None, accept="application/vnd.github+j
     req = urllib.request.Request(API + path, method=method)
     req.add_header("Accept", accept)
     req.add_header("X-GitHub-Api-Version", "2022-11-28")
-    req.add_header("User-Agent", "satoyama-workbench-listener")
+    req.add_header("User-Agent", "handdrawn-workbench-listener")
     if token:
         req.add_header("Authorization", "Bearer " + token)
     data = None
@@ -64,7 +64,7 @@ def image_urls(body):
 
 def download(url, dest, token):
     req = urllib.request.Request(url)
-    req.add_header("User-Agent", "satoyama-workbench-listener")
+    req.add_header("User-Agent", "handdrawn-workbench-listener")
     if token and "raw.githubusercontent.com" in url:
         req.add_header("Authorization", "Bearer " + token)
     with urllib.request.urlopen(req) as resp:
@@ -165,7 +165,7 @@ def poll_once(owner, repo, token, state_path, jobs_dir):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="里山工作台 issue 監聽")
+    ap = argparse.ArgumentParser(description="手繪工作台 issue 監聽")
     ap.add_argument("--once", action="store_true", help="只跑一輪就結束")
     ap.add_argument("--interval", type=int, default=60, help="輪詢間隔秒數（預設 60）")
     ap.add_argument("--state", default=os.path.join(ROOT, "listener", "state.json"))

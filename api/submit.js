@@ -19,7 +19,7 @@ async function gh(path, token, options = {}) {
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
       "Content-Type": "application/json",
-      "User-Agent": "satoyama-workbench",
+      "User-Agent": "handdrawn-workbench",
       ...(options.headers || {}),
     },
   });
