@@ -42,6 +42,7 @@
   .styleRow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
   .styleRow select{min-width:170px}
   #styleDesc{font-size:13px;opacity:.8;flex:1;min-width:180px}
+  .styleHint{font-size:12px;opacity:.7;margin:-4px 0 8px}
   #status{margin-top:6px;font-size:13px;white-space:pre-wrap;max-height:44px;overflow:hidden}
   #status a{color:var(--accent)}
   .err{color:#f0a8a8}.ok{color:#a8dcb0}
@@ -89,6 +90,7 @@
           <option value="製作手繪立繪">製作手繪立繪</option>
           <option value="批註修改">批註修改</option>
           <option value="確認定稿做動畫">確認定稿做動畫</option>
+          <option value="換風格重製">換風格重製</option>
         </select>
       </label>
     </div>
@@ -97,7 +99,9 @@
         <select id="styleSel"></select>
       </label>
       <span id="styleDesc"></span>
+      <button type="button" id="restyleBtn">以所選風格重製目前專案</button>
     </div>
+    <div class="styleHint">已生成的專案想換風格：先在上方選新風格，再按「以所選風格重製目前專案」送出即可（或載入立繪批註後改選新風格，類型會自動切為換風格重製）。</div>
     <div id="editorWrap">
       <div id="dropHint">把圖拖進來，或點下方「選擇圖片」<br>已完成的動物：左上選專案後按「載入立繪批註修改」，立繪會進到這裡圈選</div>
       <canvas id="editor"></canvas>
@@ -127,6 +131,8 @@
 <script src="assets/sheet-data.js"></script>
 <script src="assets/teal-portrait-data.js"></script>
 <script src="assets/pheasant-portrait-data.js"></script>
+<script src="assets/teal-original-data.js"></script>
+<script src="assets/pheasant-original-data.js"></script>
 <script src="assets/projects-data.js"></script>
 <script>
 "use strict";
@@ -142,11 +148,12 @@ PROJECTS.forEach((p, i) => {
   sel.appendChild(o);
 });
 let proj = PROJECTS[0] || null;
-const sheet = new Image(), portraitImg = new Image();
+const sheet = new Image(), portraitImg = new Image(), originalImg = new Image();
 function loadProjectAssets() {
   if (!proj) return;
   sheet.src = proj.sheet || "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
   portraitImg.src = proj.portrait;
+  originalImg.src = proj.original || "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 }
 loadProjectAssets();
 let view = "立繪", action = 0, playing = true, fps = FPS[0], frameF = 0, lastT = performance.now();
@@ -155,20 +162,21 @@ const tabs = document.getElementById("tabs");
 const fpsEl = document.getElementById("fps"), fpsv = document.getElementById("fpsv");
 function renderTabs() {
   tabs.innerHTML = "";
-  const names = proj && proj.sheet ? ["立繪"].concat(ACTIONS) : ["立繪"];
+  const head = proj && proj.original ? ["原圖", "立繪"] : ["立繪"];
+  const names = proj && proj.sheet ? head.concat(ACTIONS) : head;
   names.forEach(name => {
     const b = document.createElement("button");
     b.textContent = name;
     if (name === view) b.className = "on";
     b.onclick = () => {
       view = name; frameF = 0;
-      if (name !== "立繪") {
+      if (ACTIONS.includes(name)) {
         action = ACTIONS.indexOf(name); fps = FPS[action];
         fpsEl.value = fps; fpsv.textContent = fps;
       }
       [...tabs.children].forEach(x => x.className = x.textContent === name ? "on" : "");
       document.getElementById("loadForEdit").textContent =
-        name === "立繪" ? "載入立繪批註" : "載入「" + name + "」批註";
+        ACTIONS.includes(name) ? "載入「" + name + "」批註" : "載入立繪批註";
     };
     tabs.appendChild(b);
   });
@@ -196,11 +204,12 @@ function draw(t) {
   if (playing) frameF += (t - lastT) / 1000 * fps;
   lastT = t;
   sctx.clearRect(0, 0, CW, CH);
-  if (view === "立繪") {
-    if (portraitImg.complete && portraitImg.naturalWidth) {
-      const s = Math.min(CW / portraitImg.naturalWidth, CH / portraitImg.naturalHeight);
-      const w = portraitImg.naturalWidth * s, h = portraitImg.naturalHeight * s;
-      sctx.drawImage(portraitImg, (CW - w) / 2, (CH - h) / 2, w, h);
+  if (view === "立繪" || view === "原圖") {
+    const im = view === "原圖" ? originalImg : portraitImg;
+    if (im.complete && im.naturalWidth > 1) {
+      const s = Math.min(CW / im.naturalWidth, CH / im.naturalHeight);
+      const w = im.naturalWidth * s, h = im.naturalHeight * s;
+      sctx.drawImage(im, (CW - w) / 2, (CH - h) / 2, w, h);
     }
     return;
   }
@@ -268,8 +277,23 @@ function updateStyleDesc() {
   document.getElementById("styleDesc").textContent =
     st.form + " × " + st.medium + "｜" + st.desc;
 }
-styleSel.onchange = updateStyleDesc;
+styleSel.onchange = () => { updateStyleDesc(); syncRestyleType(); };
 updateStyleDesc();
+/* 已載入既有專案且所選風格不同 → 自動切「換風格重製」；選回原風格 → 切回批註修改 */
+function baseProjectObj() {
+  return PROJECTS.find(p => p.name === baseProject) || null;
+}
+function syncRestyleType() {
+  const bp = baseProjectObj();
+  if (!bp || !bp.style) return;
+  const req = document.getElementById("reqType");
+  if (styleSel.value !== bp.style && req.value !== "換風格重製") {
+    req.value = "換風格重製"; updateActionsLabel();
+    setStatus("風格已改為「" + currentStyle().label + "」，類型自動切為換風格重製，送出後會以新風格重製「" + bp.name + "」。", "ok");
+  } else if (styleSel.value === bp.style && req.value === "換風格重製") {
+    req.value = "批註修改"; updateActionsLabel();
+  }
+}
 function applyProjectStyle() {
   if (proj && proj.style && STYLES.some(st => st.id === proj.style)) {
     styleSel.value = proj.style; updateStyleDesc();
@@ -312,21 +336,35 @@ function loadFile(file) {
   im.onload = () => { baseProject = ""; targetAction = ""; setEditorImage(im, false); URL.revokeObjectURL(url); };
   im.src = url;
 }
-/* 已完成專案：把立繪載入批註區修改 */
-document.getElementById("loadForEdit").onclick = () => {
+/* 已完成專案：把立繪載入批註區修改（原圖分頁也載入立繪，方便對照後批註） */
+function loadPortraitForEdit(type) {
   if (!proj) return;
-  if (view !== "立繪") return loadActionForEdit();
   const im = new Image();
   im.onload = () => {
     baseProject = proj.name; targetAction = "";
     setEditorImage(im, true);
     document.getElementById("project").value = proj.name;
-    document.getElementById("reqType").value = "批註修改";
-    applyProjectStyle();
+    document.getElementById("reqType").value = type;
+    if (type !== "換風格重製") applyProjectStyle();
     setActionChecks(ACTIONS);
-    setStatus("已載入「" + proj.name + "」立繪，用畫筆圈出要改的地方，寫批註後送出。", "ok");
+    updateActionsLabel();
+    setStatus(type === "換風格重製"
+      ? "已載入「" + proj.name + "」立繪，將以「" + currentStyle().label + "」重製，可圈選保留/強調的特徵，寫批註後送出。"
+      : "已載入「" + proj.name + "」立繪，用畫筆圈出要改的地方，寫批註後送出。想換風格的話改選上方風格即可。", "ok");
   };
   im.src = proj.portrait;
+}
+document.getElementById("loadForEdit").onclick = () => {
+  if (!proj) return;
+  if (ACTIONS.includes(view)) return loadActionForEdit();
+  loadPortraitForEdit("批註修改");
+};
+/* 換風格重製：一鍵以所選風格重製目前專案 */
+document.getElementById("restyleBtn").onclick = () => {
+  if (!proj) return;
+  if (proj.style && styleSel.value === proj.style)
+    return setStatus("「" + proj.name + "」目前就是「" + currentStyle().label + "」，請先在風格下拉選一個不同的風格，再按重製。", "err");
+  loadPortraitForEdit("換風格重製");
 };
 /* 已完成動作：把目前分頁的動作幀載入批註區修改 */
 function loadActionForEdit() {
@@ -358,7 +396,8 @@ function setActionChecks(list) {
 function updateActionsLabel() {
   const type = document.getElementById("reqType").value;
   document.getElementById("actionsLabel").textContent =
-    type === "批註修改" ? "有同樣問題、要一起修的動作" : "想要的動作";
+    type === "批註修改" ? "有同樣問題、要一起修的動作"
+    : type === "換風格重製" ? "重製後想要的動作" : "想要的動作";
 }
 document.getElementById("reqType").onchange = updateActionsLabel;
 function redraw() {
@@ -439,11 +478,18 @@ document.getElementById("submit").onclick = async () => {
   const project = document.getElementById("project").value.trim();
   if (!project) return setStatus("請先填專案名稱。", "err");
   if (!img) return setStatus("請先上傳圖片或載入立繪。", "err");
+  const reqType = document.getElementById("reqType").value;
+  const bp = baseProjectObj();
+  const fromStyle = (reqType === "換風格重製" && bp && bp.style)
+    ? (() => { const st = STYLES.find(s => s.id === bp.style);
+        return st ? { id: st.id, label: st.label } : { id: bp.style, label: bp.style }; })()
+    : undefined;
   const metadata = {
     project,
     base_project: baseProject || undefined,
     target_action: targetAction || undefined,
-    type: document.getElementById("reqType").value,
+    type: reqType,
+    from_style: fromStyle,
     style: (() => { const st = currentStyle();
       return { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt }; })(),
     note: document.getElementById("note").value.trim(),
@@ -468,7 +514,9 @@ document.getElementById("submit").onclick = async () => {
   } catch (err) {
     const cfg = await loadConfig();
     const title = "[" + metadata.type + "] " + project;
-    const body = metadata.note + "\n\n立繪風格：" + metadata.style.label + "\n想要的動作：" + metadata.actions.join("、") +
+    const body = metadata.note + "\n\n立繪風格：" + metadata.style.label +
+      (metadata.from_style ? "\n風格變更：" + metadata.from_style.label + " → " + metadata.style.label : "") +
+      "\n想要的動作：" + metadata.actions.join("、") +
       "\n\n（請把下載的標註圖拖進這個 issue 附上）\n\n```json\n" +
       JSON.stringify(metadata, null, 2) + "\n```";
     const url = "https://github.com/" + cfg.github_owner + "/" + cfg.github_repo +

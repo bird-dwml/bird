@@ -105,6 +105,11 @@ export default async function handler(req, res) {
       metadata.note || "（無批註說明）",
       "",
       "立繪風格：" + (metadata.style.label || metadata.style.id),
+      ...(metadata.type === "換風格重製" && metadata.from_style
+        ? ["風格變更：" + (metadata.from_style.label || metadata.from_style.id) +
+           " → " + (metadata.style.label || metadata.style.id) +
+           (metadata.base_project ? "（原專案：" + metadata.base_project + "）" : "")]
+        : []),
       "想要的動作：" + ((metadata.actions || []).join("、") || "未指定"),
       "",
       "![" + metadata.project + "](" + imageUrl + ")",
