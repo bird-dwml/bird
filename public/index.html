@@ -162,6 +162,22 @@ canvas.stage{position:absolute;inset:0;width:100%;height:100%;display:block}
   font-size:13px;font-weight:700;border-radius:var(--md-sys-shape-full);padding:5px 14px;box-shadow:var(--shadow-1);
 }
 .stageWrap.annotating .annoBadge{display:block}
+/* ===== 剪影分頁 ===== */
+#silWrap{position:absolute;inset:0;z-index:1;display:none;padding:20px;box-sizing:border-box}
+.stageWrap.showSil #silWrap{display:block}
+#silSvg{width:100%;height:100%;display:block}
+.silBar{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  display:none;align-items:center;gap:10px;flex-wrap:nowrap;max-width:calc(100% - 20px);
+  background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 92%,transparent);
+  border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-full);
+  box-shadow:var(--shadow-2);padding:7px 12px;backdrop-filter:blur(6px);z-index:3;
+}
+.stageWrap.showSil .silBar{display:flex}
+.silBar .segmented{flex:none;flex-wrap:nowrap}
+.silBar .segmented button{min-height:34px;padding:5px 14px;font-size:13.5px}
+.silBar>*{flex:none}
+.silSwatches{display:flex;gap:6px;align-items:center}
 
 /* ===== 新製作：舞台中央上傳 ===== */
 #stageUpload{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;
@@ -330,6 +346,8 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
   #projectSel{min-height:38px;padding:6px 10px;font-size:14px}
   #loadForEdit{min-height:38px;padding:6px 14px;font-size:13.5px}
   .segmented button{padding:5px 11px;font-size:13px;min-height:34px}
+  #tabs{max-width:100%}
+  #tabs button{padding:5px 8px;font-size:12.5px;min-height:32px}
   #tabs{margin-bottom:8px !important}
   .transport{margin-top:7px;gap:5px;flex-wrap:nowrap}
   .transport .bgGroup{display:none}
@@ -357,6 +375,12 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
   #stageUpload{gap:10px;padding:16px}
   #stageUpload .dropHint{font-size:14px}
   .annoBar{bottom:8px;padding:5px 9px;gap:5px}
+  .silBar{bottom:8px;padding:5px 8px;gap:5px;max-width:calc(100% - 12px)}
+  .silBar .segmented button{padding:4px 8px;font-size:12px;min-height:32px}
+  .silSwatches{gap:4px}
+  #silDownload{padding:5px 9px;font-size:12.5px;min-height:32px}
+  #silDownload svg{display:none}
+  #silWrap{padding:12px}
   .annoBar label{font-size:0;gap:2px}
   #brush{width:32px !important}
   .swatches{gap:4px}
@@ -396,7 +420,7 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
   <section class="card" aria-label="預覽舞台">
     <div class="cardHead">
       <h2 id="stageTitle">預覽</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="預覽與批註" data-body="編輯既有：分頁切換原圖／立繪對照，動作分頁即時播放（可調 FPS 與底色）。新製作：上傳的圖片會顯示在這裡。按「批註模式」後直接在圖上圈選；圈完按「完成圈選」，筆跡會保留，再次打開批註模式可繼續圈，直到按「清除」或換圖／換專案。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="預覽與批註" data-body="編輯既有：分頁切換原圖／立繪對照，「剪影」分頁可切換填色剪影／描邊外框與顏色並下載 SVG，動作分頁即時播放（可調 FPS 與底色）。新製作：上傳的圖片會顯示在這裡。按「批註模式」後直接在圖上圈選；圈完按「完成圈選」，筆跡會保留，再次打開批註模式可繼續圈，直到按「清除」或換圖／換專案。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       <div class="segmented" id="tabs" role="tablist"></div>
     </div>
     <div class="stageWrap bg-paper" id="stageWrap">
@@ -413,6 +437,22 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
         <input type="file" id="file" accept="image/*" hidden>
       </div>
       <button type="button" id="replaceBtn" class="text small">換一張</button>
+      <div id="silWrap" aria-label="剪影預覽">
+        <svg id="silSvg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="立繪剪影">
+          <path id="silPath" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+      <div class="silBar" role="toolbar" aria-label="剪影工具">
+        <div class="segmented" id="silModeSeg" role="group" aria-label="剪影模式">
+          <button type="button" data-silmode="fill" class="on">填色剪影</button>
+          <button type="button" data-silmode="stroke">描邊外框</button>
+        </div>
+        <div class="silSwatches" id="silSwatches" role="radiogroup" aria-label="剪影顏色"></div>
+        <button type="button" id="silDownload" class="tonal small">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          下載 SVG
+        </button>
+      </div>
       <div class="annoBar" role="toolbar" aria-label="畫筆工具">
         <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
         <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5" style="width:64px"></label>
@@ -524,6 +564,8 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
 <script src="assets/pheasant-portrait-data.js"></script>
 <script src="assets/teal-original-data.js"></script>
 <script src="assets/pheasant-original-data.js"></script>
+<script src="assets/teal-silhouette-data.js"></script>
+<script src="assets/pheasant-silhouette-data.js"></script>
 <script src="assets/projects-data.js"></script>
 <script>
 "use strict";
@@ -554,9 +596,86 @@ let mode = "edit", annoView = ""; /* 筆跡所屬分頁，切走隱藏、切回�
 const stage = document.getElementById("stage"), sctx = stage.getContext("2d");
 const tabs = document.getElementById("tabs");
 const fpsEl = document.getElementById("fps"), fpsv = document.getElementById("fpsv");
+/* ---------- 剪影分頁 ---------- */
+let silMode = "fill", silColor = "#2e5a4c";
+const SIL_COLORS = [
+  { value: "#2e5a4c", label: "深林綠" },
+  { value: "#1c1f1a", label: "黑" },
+  { value: "#ffffff", label: "白" }
+];
+function updateSilhouette() {
+  const wrap = document.getElementById("stageWrap");
+  const show = mode === "edit" && view === "剪影" && !!(proj && proj.silhouette);
+  wrap.classList.toggle("showSil", show);
+  if (!show) return;
+  const sil = proj.silhouette;
+  const svg = document.getElementById("silSvg");
+  svg.setAttribute("viewBox", sil.viewBox);
+  const path = document.getElementById("silPath");
+  path.setAttribute("d", sil.path);
+  if (silMode === "fill") {
+    path.setAttribute("fill", silColor);
+    path.setAttribute("stroke", "none");
+    path.removeAttribute("stroke-width");
+  } else {
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", silColor);
+    path.setAttribute("stroke-width", "3.5");
+  }
+}
+document.querySelectorAll("#silModeSeg button").forEach(b => {
+  b.onclick = () => {
+    silMode = b.dataset.silmode;
+    document.querySelectorAll("#silModeSeg button").forEach(x =>
+      x.classList.toggle("on", x === b));
+    updateSilhouette();
+  };
+});
+const silSwatches = document.getElementById("silSwatches");
+SIL_COLORS.forEach(c => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "swatch" + (c.value === silColor ? " on" : "");
+  b.style.background = c.value;
+  b.title = c.label;
+  b.setAttribute("role", "radio");
+  b.setAttribute("aria-label", "剪影顏色：" + c.label);
+  b.setAttribute("aria-checked", c.value === silColor ? "true" : "false");
+  b.onclick = () => {
+    silColor = c.value;
+    [...silSwatches.children].forEach((x, i) => {
+      x.classList.toggle("on", SIL_COLORS[i].value === silColor);
+      x.setAttribute("aria-checked", SIL_COLORS[i].value === silColor ? "true" : "false");
+    });
+    if (silColor === "#ffffff") {
+      const night = document.querySelector('.bgbtn[data-bg="bg-night"]');
+      if (night && !night.classList.contains("on")) night.click();
+    }
+    updateSilhouette();
+  };
+  silSwatches.appendChild(b);
+});
+document.getElementById("silDownload").onclick = () => {
+  if (!proj || !proj.silhouette) return;
+  const sil = proj.silhouette;
+  const fill = silMode === "fill" ? silColor : "none";
+  const stroke = silMode === "fill" ? "none" : silColor;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + sil.viewBox +
+    '" width="' + sil.width + '" height="' + sil.height + '">' +
+    '<path d="' + sil.path + '" fill="' + fill + '" stroke="' + stroke +
+    '" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = proj.name + (silMode === "fill" ? "-剪影.svg" : "-外框.svg");
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  setStatus("已下載「" + a.download + "」。", "ok");
+};
 function renderTabs() {
   tabs.innerHTML = "";
-  const head = proj && proj.original ? ["原圖", "立繪"] : ["立繪"];
+  const head = (proj && proj.original ? ["原圖", "立繪"] : ["立繪"])
+    .concat(proj && proj.silhouette ? ["剪影"] : []);
   const names = proj && proj.sheet ? head.concat(ACTIONS) : head;
   names.forEach(name => {
     const b = document.createElement("button");
@@ -573,9 +692,11 @@ function renderTabs() {
       document.getElementById("loadForEditLabel").textContent =
         ACTIONS.includes(name) ? "載入「" + name + "」批註" : "載入立繪批註";
       redrawAnno();
+      updateSilhouette();
     };
     tabs.appendChild(b);
   });
+  updateSilhouette();
 }
 renderTabs();
 sel.onchange = () => {
@@ -587,6 +708,7 @@ sel.onchange = () => {
   view = "立繪";
   document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
   renderTabs();
+  updateSilhouette();
 };
 fpsEl.oninput = () => { fps = +fpsEl.value; fpsv.textContent = fps; };
 const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>暫停';
@@ -680,6 +802,7 @@ function draw(t) {
   lastT = t;
   sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   sctx.clearRect(0, 0, stageW, stageH);
+  if (mode === "edit" && view === "剪影") return; /* SVG 剪影由 #silWrap 呈現 */
   if (img && (annotating || strokesVisible() || mode === "new")) {
     const dims = imgDims(img);
     const r = fitRect(dims[0], dims[1]);
@@ -1108,7 +1231,7 @@ function setMode(next) {
   document.getElementById("stepMain").textContent = next === "new" ? "1" : "2";
   document.getElementById("stepSubmit").textContent = next === "new" ? "2" : "3";
   syncStageUpload();
-  syncRestyleType(); updateActionsLabel(); redrawAnno();
+  syncRestyleType(); updateActionsLabel(); redrawAnno(); updateSilhouette();
   setStatus(next === "new"
     ? (img ? "新製作：圖已在舞台，可圈選特徵，填名稱與風格後送出。"
            : "新製作：按左側舞台中央「上傳圖片」（或拖圖進來），再填名稱、選風格與動作。")
