@@ -85,7 +85,7 @@ body{
   box-shadow:var(--shadow-1);
   padding:16px 18px;display:flex;flex-direction:column;min-height:0;min-width:0;
 }
-.cardHead{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.cardHead{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;flex:none}
 .step{
   flex:none;width:26px;height:26px;border-radius:50%;
   background:var(--md-sys-color-primary-container);
@@ -141,7 +141,27 @@ button.small{min-height:36px;padding:5px 14px;font-size:14px}
   border:1px solid var(--md-sys-color-outline-variant);
   box-shadow:inset 0 1px 4px rgba(34,39,31,.06);
 }
-canvas.stage{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}
+canvas.stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+#annoCanvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:crosshair}
+.stageWrap.annotating #annoCanvas{display:block}
+.stageWrap.annotating{outline:2px solid var(--md-sys-color-primary);outline-offset:-2px}
+.stageWrap.drag{outline:2px dashed var(--md-sys-color-primary);outline-offset:-6px}
+.annoBar{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  display:none;align-items:center;gap:8px;flex-wrap:nowrap;max-width:calc(100% - 20px);
+  background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 92%,transparent);
+  border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-full);
+  box-shadow:var(--shadow-2);padding:7px 12px;backdrop-filter:blur(6px);z-index:3;
+}
+.stageWrap.annotating .annoBar{display:flex}
+.annoBar label{font-size:13.5px;color:var(--md-sys-color-on-surface-variant);display:flex;align-items:center;gap:6px}
+.annoBadge{
+  position:absolute;top:12px;left:12px;z-index:3;display:none;
+  background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);
+  font-size:13px;font-weight:700;border-radius:var(--md-sys-shape-full);padding:5px 14px;box-shadow:var(--shadow-1);
+}
+.stageWrap.annotating .annoBadge{display:block}
+#annoToggle[aria-pressed="true"]{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
 .bg-paper{background:linear-gradient(160deg,#f8f1de,#eee2c6)}
 .bg-checker{background:repeating-conic-gradient(#c3cbc0 0 25%,#eef0ea 0 50%) 0 0/28px 28px}
 .bg-night{background:linear-gradient(160deg,#33473d,#1d2a24)}
@@ -154,8 +174,9 @@ canvas.stage{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100
 #fpsv{font-weight:700;color:var(--md-sys-color-on-surface);min-width:2ch;text-align:center}
 input[type=range]{accent-color:var(--md-sys-color-primary);height:28px;cursor:pointer}
 /* ===== Inspector ===== */
-.inspector{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
-.inspector .card{padding:12px 18px}
+.inspector{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0;height:100%}
+.inspector .card{padding:12px 18px;flex:none}
+.inspector .card.grow{flex:1 1 auto;min-height:0;overflow:hidden}
 .inspector .card.grow{flex:1}
 .fieldGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -178,23 +199,9 @@ select:hover,input[type=text]:hover,textarea:hover{border-color:var(--md-sys-col
   border-radius:var(--md-sys-shape-s);padding:8px 12px;
 }
 .styleHint{margin-top:8px;font-size:12.5px;color:var(--md-sys-color-on-surface-variant)}
-/* ===== Editor ===== */
-#editorWrap{
-  flex:1;min-height:72px;position:relative;overflow:hidden;
-  border:1.5px dashed var(--md-sys-color-outline);
-  border-radius:var(--md-sys-shape-m);
-  background:var(--md-sys-color-surface-container-low);
-  display:flex;align-items:center;justify-content:center;
-  transition:border-color .15s,background .15s;
-}
-#editorWrap.paper{background:linear-gradient(160deg,#f8f1de,#eee2c6);border-style:solid;border-color:var(--md-sys-color-outline-variant)}
-#editorWrap.drag{border-color:var(--md-sys-color-primary);background:var(--md-sys-color-primary-container)}
-#editor{max-width:100%;max-height:100%;display:none;touch-action:none;cursor:crosshair}
-#dropHint{text-align:center;padding:18px;color:var(--md-sys-color-on-surface-variant);font-size:14.5px;line-height:1.7}
-#dropHint b{color:var(--md-sys-color-on-surface);font-size:15.5px}
-.toolbar{flex:none;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;margin-top:9px}
-.toolbar .sp{flex:1}
-.toolbar label{font-size:14px;color:var(--md-sys-color-on-surface-variant);display:flex;align-items:center;gap:6px}
+/* ===== Upload / options ===== */
+.uploadRow{display:flex;align-items:center;gap:12px;flex:none}
+.uploadHint{font-size:13px;color:var(--md-sys-color-on-surface-variant);line-height:1.5;min-width:0}
 .swatches{display:flex;gap:6px;align-items:center}
 .swatch{
   width:27px;height:27px;min-height:27px;padding:0;border-radius:50%;
@@ -202,8 +209,8 @@ select:hover,input[type=text]:hover,textarea:hover{border-color:var(--md-sys-col
   box-shadow:0 0 0 1px var(--md-sys-color-outline-variant);
 }
 .swatch.on{box-shadow:0 0 0 2px var(--md-sys-color-primary)}
-textarea{height:46px;resize:none;line-height:1.55}
-.noteField{margin-top:9px}
+textarea{height:52px;resize:none;line-height:1.55}
+.noteField{margin-top:10px;flex:none}
 /* ===== Chips（動作勾選） ===== */
 .actionsRow{flex:none;display:flex;align-items:center;gap:9px;flex-wrap:nowrap;margin-top:10px}
 #actionsLabel{font-size:13.5px;font-weight:600;color:var(--md-sys-color-on-surface-variant)}
@@ -238,6 +245,18 @@ textarea{height:46px;resize:none;line-height:1.55}
 #status.err{color:var(--md-sys-color-error)}
 #status.ok{color:var(--md-sys-color-primary)}
 #submit{min-height:52px;padding:12px 34px;font-size:16.5px;border-radius:var(--md-sys-shape-full)}
+@media(max-height:780px) and (min-width:901px){
+  .appbar{padding:7px 20px}
+  .layout{padding:12px 20px 14px;gap:14px}
+  .inspector{gap:11px}
+  .inspector .card{padding:10px 16px}
+  .styleHint{display:none}
+  #styleDesc{padding:6px 11px;font-size:13px}
+  textarea{height:44px}
+  #submit{min-height:48px}
+  .submitBar{padding:10px 14px}
+  .transport .bgGroup{display:none}
+}
 /* ===== Mobile ===== */
 @media(max-width:900px){
   .appbar{padding:7px 14px;gap:10px}
@@ -245,7 +264,7 @@ textarea{height:46px;resize:none;line-height:1.55}
   .brand p{display:none}
   .brand .mark{width:34px;height:34px;border-radius:11px}
   .summary{display:none}
-  .layout{grid-template-columns:1fr;grid-template-rows:minmax(0,31%) minmax(0,69%);gap:9px;padding:9px 11px 11px}
+  .layout{grid-template-columns:1fr;grid-template-rows:minmax(0,45%) minmax(0,55%);gap:9px;padding:9px 11px 11px}
   .card{padding:10px 13px;border-radius:var(--md-sys-shape-m)}
   .cardHead{margin-bottom:7px;gap:8px;flex-wrap:nowrap}
   .cardHead .sub{display:none}
@@ -259,7 +278,9 @@ textarea{height:46px;resize:none;line-height:1.55}
   .transport{margin-top:7px;gap:5px;flex-wrap:nowrap}
   .transport .bgGroup{display:none}
   .transport label{gap:5px;font-size:13px}
-  #fps{width:74px !important}
+  #fps{width:52px !important}
+  #restart{display:none}
+  #annoToggle{padding:5px 12px;font-size:13px}
   button.small{min-height:34px;padding:5px 12px;font-size:13.5px}
   .inspector{gap:9px}
   .inspector .card{padding:9px 13px}
@@ -271,26 +292,21 @@ textarea{height:46px;resize:none;line-height:1.55}
   #styleDesc{display:none}
   .styleHint{display:none}
   .styleRow button{min-height:38px;padding:7px 12px;font-size:13.5px}
-  #editorWrap{min-height:56px}
-  #dropHint{padding:8px;font-size:12.5px;line-height:1.5}
-  #dropHint br{display:none}
-  #dropHint b{font-size:14px}
-  .toolbar{flex-wrap:nowrap;margin-top:7px;gap:5px}
-  .toolbar label{font-size:0;gap:2px}
-  #brush{width:34px !important}
-  #pickBtn{padding:5px 10px;font-size:13px}
+  .uploadRow{gap:8px}
+  .uploadHint{display:none}
+  #pickBtn{min-height:38px}
+  .annoBar{bottom:8px;padding:5px 9px;gap:5px}
+  .annoBar label{font-size:0;gap:2px}
+  #brush{width:32px !important}
   .swatches{gap:4px}
-  .swatch{width:24px;height:24px;min-height:24px}
-  #undo,#clear{padding:5px 7px;font-size:12.5px}
-  textarea{height:38px;padding:8px 11px;font-size:14px}
+  .swatch{width:22px;height:22px;min-height:22px}
+  #undo,#clear,#annoExit{padding:5px 8px;font-size:12.5px;min-height:34px}
+  textarea{height:40px;padding:8px 11px;font-size:14px}
   .noteField{margin-top:7px}
-  .actionsRow{margin-top:7px;overflow-x:auto;padding-bottom:2px}
+  .actionsRow{margin-top:7px}
   #actionsLabel{display:none}
-  .actionsRow{overflow-x:visible}
-  .checks{gap:5px}
-  .checks label{padding:4px 10px;font-size:12.5px}
-  .checks{flex-wrap:nowrap}
-  .checks label{min-height:32px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  .checks{gap:5px;flex-wrap:nowrap}
+  .checks label{min-height:32px;padding:4px 11px;font-size:13px;white-space:nowrap}
   #submit{min-height:46px;padding:9px 20px;font-size:15px}
   #download{padding:8px 14px;font-size:13.5px;min-height:42px}
   .submitBar{padding:9px 11px;border-radius:var(--md-sys-shape-m);gap:8px}
@@ -320,7 +336,7 @@ textarea{height:46px;resize:none;line-height:1.55}
     <div class="cardHead">
       <span class="step">2</span>
       <h2>預覽</h2>
-      <span class="sub">原圖與立繪對照，動作即時播放</span>
+      <span class="sub">原圖與立繪對照，動作即時播放；按「批註模式」直接在圖上圈選</span>
       <span class="sp"></span>
       <label class="field" style="flex-direction:row;align-items:center;gap:8px">
         <span>已完成專案</span>
@@ -333,7 +349,16 @@ textarea{height:46px;resize:none;line-height:1.55}
     </div>
     <div class="segmented" id="tabs" role="tablist" style="margin-bottom:12px;align-self:flex-start"></div>
     <div class="stageWrap bg-paper" id="stageWrap">
-      <canvas id="stage" class="stage" width="384" height="320"></canvas>
+      <canvas id="stage" class="stage"></canvas>
+      <canvas id="annoCanvas" aria-label="批註畫布"></canvas>
+      <div class="annoBadge">批註模式・直接在圖上圈選</div>
+      <div class="annoBar" role="toolbar" aria-label="畫筆工具">
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
+        <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5" style="width:64px"></label>
+        <button id="undo" class="text small" type="button">復原</button>
+        <button id="clear" class="text small" type="button">清除</button>
+        <button id="annoExit" class="tonal small" type="button">完成圈選</button>
+      </div>
     </div>
     <div class="transport">
       <div class="group">
@@ -344,6 +369,10 @@ textarea{height:46px;resize:none;line-height:1.55}
         </button>
       </div>
       <label>FPS <input id="fps" type="range" min="2" max="24" step="1" value="4" style="width:110px"> <span id="fpsv">4</span></label>
+      <button id="annoToggle" class="tonal small" type="button" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        批註模式
+      </button>
       <span class="sp"></span>
       <div class="group bgGroup">
         <label>底色</label>
@@ -392,27 +421,19 @@ textarea{height:46px;resize:none;line-height:1.55}
       </div>
     </section>
 
-    <section class="card grow" aria-label="上傳與圈選批註">
+    <section class="card grow" aria-label="上傳與批註選項">
       <div class="cardHead">
         <span class="step">2</span>
-        <h2>上傳圖像・圈選批註</h2>
-        <span class="sub">用畫筆圈出要改的地方</span>
+        <h2>上傳與批註</h2>
+        <span class="sub">圖進左側舞台，直接在圖上圈選</span>
       </div>
-      <div id="editorWrap">
-        <div id="dropHint"><b>把圖拖進來，或點「選擇圖片」</b><br>已完成的動物：左側選專案後按「載入立繪批註」，立繪會進到這裡圈選</div>
-        <canvas id="editor"></canvas>
-      </div>
-      <div class="toolbar">
-        <button type="button" id="pickBtn" class="tonal small">
+      <div class="uploadRow">
+        <button type="button" id="pickBtn" class="tonal">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-          選擇圖片
+          上傳新圖片
         </button>
         <input type="file" id="file" accept="image/*" hidden>
-        <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
-        <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5" style="width:58px"></label>
-        <span class="sp"></span>
-        <button id="undo" class="text small">復原</button>
-        <button id="clear" class="text small">清除</button>
+        <span class="uploadHint">新動物：上傳或把圖拖到左側舞台，圖會放大顯示並自動進入批註模式。已完成的動物：左上選專案，按「載入立繪批註」。</span>
       </div>
       <label class="field noteField"><span>批註說明（圈選處要怎麼改）</span>
         <textarea id="note" placeholder="例：紅圈處眼罩綠色太淡，請加深；尾巴請加長"></textarea>
@@ -464,6 +485,8 @@ function loadProjectAssets() {
 }
 loadProjectAssets();
 let view = "立繪", action = 0, playing = true, fps = FPS[0], frameF = 0, lastT = performance.now();
+let img = null, strokes = [], current = null, baseProject = "", targetAction = "";
+let annotating = false, wasPlaying = true, editPaper = false;
 const stage = document.getElementById("stage"), sctx = stage.getContext("2d");
 const tabs = document.getElementById("tabs");
 const fpsEl = document.getElementById("fps"), fpsv = document.getElementById("fpsv");
@@ -476,6 +499,7 @@ function renderTabs() {
     b.textContent = name;
     if (name === view) b.className = "on";
     b.onclick = () => {
+      if (annotating) setAnnotating(false);
       view = name; frameF = 0;
       if (ACTIONS.includes(name)) {
         action = ACTIONS.indexOf(name); fps = FPS[action];
@@ -491,6 +515,8 @@ function renderTabs() {
 renderTabs();
 sel.onchange = () => {
   proj = PROJECTS[+sel.value]; loadProjectAssets(); frameF = 0;
+  img = null; strokes = []; baseProject = ""; targetAction = "";
+  if (annotating) setAnnotating(false);
   view = "立繪";
   document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
   renderTabs();
@@ -506,28 +532,99 @@ playBtn.onclick = () => {
 document.getElementById("restart").onclick = () => { frameF = 0; };
 document.querySelectorAll(".bgbtn").forEach(b => {
   b.onclick = () => {
-    document.getElementById("stageWrap").className = "stageWrap " + b.dataset.bg;
+    const sw = document.getElementById("stageWrap");
+    sw.classList.remove("bg-paper", "bg-checker", "bg-night");
+    sw.classList.add(b.dataset.bg);
     document.querySelectorAll(".bgbtn").forEach(x => x.classList.toggle("on", x === b));
   };
 });
+const stageWrap = document.getElementById("stageWrap");
+const annoCanvas = document.getElementById("annoCanvas"), actx = annoCanvas.getContext("2d");
+let stageW = 384, stageH = 320, dpr = 1;
+function resizeStage() {
+  const r = stageWrap.getBoundingClientRect();
+  stageW = Math.max(50, r.width); stageH = Math.max(50, r.height);
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  for (const c of [stage, annoCanvas]) {
+    c.width = Math.round(stageW * dpr); c.height = Math.round(stageH * dpr);
+  }
+  redrawAnno();
+}
+new ResizeObserver(resizeStage).observe(stageWrap);
+function fitRect(nw, nh, pad) {
+  pad = pad === undefined ? 20 : pad;
+  const sc = Math.min((stageW - pad * 2) / nw, (stageH - pad * 2) / nh);
+  const w = nw * sc, h = nh * sc;
+  return { x: (stageW - w) / 2, y: (stageH - h) / 2, w, h };
+}
+function imgDims(im) { return [im.naturalWidth || im.width, im.naturalHeight || im.height]; }
+function setAnnotating(on) {
+  annotating = on;
+  stageWrap.classList.toggle("annotating", on);
+  document.getElementById("annoToggle").setAttribute("aria-pressed", on ? "true" : "false");
+  if (on) { wasPlaying = playing; playing = false; playBtn.innerHTML = ICON_PLAY; }
+  else { playing = wasPlaying; playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; }
+  redrawAnno();
+}
+function redrawAnno() {
+  actx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  actx.clearRect(0, 0, stageW, stageH);
+  if (!img) return;
+  const dims = imgDims(img);
+  const r = fitRect(dims[0], dims[1]);
+  actx.lineCap = "round"; actx.lineJoin = "round";
+  for (const st of strokes.concat(current ? [current] : [])) {
+    actx.strokeStyle = st.color || "#e5322d";
+    actx.lineWidth = Math.max(2, st.width * r.w / 800);
+    actx.beginPath();
+    st.points.forEach((pt, i) => {
+      const x = r.x + pt[0] * r.w, y = r.y + pt[1] * r.h;
+      i ? actx.lineTo(x, y) : actx.moveTo(x, y);
+    });
+    actx.stroke();
+  }
+}
+document.getElementById("annoToggle").onclick = () => {
+  if (annotating) return setAnnotating(false);
+  if (img) return setAnnotating(true);
+  document.getElementById("loadForEdit").click();
+};
+document.getElementById("annoExit").onclick = () => {
+  setAnnotating(false);
+  setStatus(strokes.length
+    ? "已圈選 " + strokes.length + " 處，寫好批註說明後按「送出製作」。想再改可按「批註模式」繼續圈。"
+    : "尚未圈選。按「批註模式」可在圖上圈出要改的地方。", "ok");
+};
 function draw(t) {
   requestAnimationFrame(draw);
-  if (playing) frameF += (t - lastT) / 1000 * fps;
+  if (playing && !annotating) frameF += (t - lastT) / 1000 * fps;
   lastT = t;
-  sctx.clearRect(0, 0, CW, CH);
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sctx.clearRect(0, 0, stageW, stageH);
+  if (annotating && img) {
+    const dims = imgDims(img);
+    const r = fitRect(dims[0], dims[1]);
+    if (editPaper) {
+      sctx.fillStyle = "#f8f1de";
+      sctx.fillRect(r.x, r.y, r.w, r.h);
+    }
+    sctx.drawImage(img, r.x, r.y, r.w, r.h);
+    return;
+  }
   if (view === "立繪" || view === "原圖") {
     const im = view === "原圖" ? originalImg : portraitImg;
     if (im.complete && im.naturalWidth > 1) {
-      const s = Math.min(CW / im.naturalWidth, CH / im.naturalHeight);
-      const w = im.naturalWidth * s, h = im.naturalHeight * s;
-      sctx.drawImage(im, (CW - w) / 2, (CH - h) / 2, w, h);
+      const r = fitRect(im.naturalWidth, im.naturalHeight);
+      sctx.drawImage(im, r.x, r.y, r.w, r.h);
     }
     return;
   }
   let f = Math.floor(frameF);
   f = LOOP[action] ? f % 12 : Math.min(f, 11);
-  if (sheet.complete && sheet.naturalWidth >= CW * 12)
-    sctx.drawImage(sheet, f * CW + 1, action * CH + 1, CW - 2, CH - 2, 0, 0, CW, CH);
+  if (sheet.complete && sheet.naturalWidth >= CW * 12) {
+    const r = fitRect(CW, CH);
+    sctx.drawImage(sheet, f * CW + 1, action * CH + 1, CW - 2, CH - 2, r.x, r.y, r.w, r.h);
+  }
 }
 requestAnimationFrame(draw);
 
@@ -620,10 +717,7 @@ ACTIONS.forEach(a => {
 });
 
 /* ---------- 上傳與畫筆圈選 ---------- */
-const wrap = document.getElementById("editorWrap");
-const editor = document.getElementById("editor"), ectx = editor.getContext("2d");
-const hint = document.getElementById("dropHint");
-let img = null, strokes = [], current = null, baseProject = "", targetAction = "";
+const wrap = stageWrap;
 let brushColor = "#e5322d";
 const BRUSH_COLORS = ["#e5322d", "#1d6fd1", "#1e9e57", "#f59e0b"];
 const swBox = document.getElementById("swatches");
@@ -646,18 +740,14 @@ wrap.addEventListener("drop", e => {
   if (f) loadFile(f);
 });
 function setEditorImage(im, paper) {
-  img = im; strokes = [];
-  const maxW = 1100, scale = Math.min(1, maxW / im.naturalWidth);
-  editor.width = Math.round(im.naturalWidth * scale);
-  editor.height = Math.round(im.naturalHeight * scale);
-  editor.style.display = "block"; hint.style.display = "none";
-  wrap.classList.toggle("paper", !!paper);
-  redraw();
+  img = im; strokes = []; editPaper = !!paper;
+  setAnnotating(true);
 }
 function loadFile(file) {
   const url = URL.createObjectURL(file);
   const im = new Image();
-  im.onload = () => { baseProject = ""; targetAction = ""; setEditorImage(im, false); URL.revokeObjectURL(url); };
+  im.onload = () => { baseProject = ""; targetAction = ""; setEditorImage(im, false); URL.revokeObjectURL(url);
+    setStatus("圖片已進左側舞台，直接在圖上圈選要強調或修改的地方，填專案名稱與批註後送出。", "ok"); };
   im.src = url;
 }
 /* 已完成專案：把立繪載入批註區修改（原圖分頁也載入立繪，方便對照後批註） */
@@ -674,7 +764,7 @@ function loadPortraitForEdit(type) {
     updateActionsLabel();
     setStatus(type === "換風格重製"
       ? "已載入「" + proj.name + "」立繪，將以「" + currentStyle().label + "」重製，可圈選保留/強調的特徵，寫批註後送出。"
-      : "已載入「" + proj.name + "」立繪，用畫筆圈出要改的地方，寫批註後送出。想換風格的話改選上方風格即可。", "ok");
+      : "已載入「" + proj.name + "」立繪到左側舞台，直接在圖上圈出要改的地方，寫批註後送出。想換風格的話改選右上風格即可。", "ok");
   };
   im.src = proj.portrait;
 }
@@ -725,53 +815,48 @@ function updateActionsLabel() {
     : type === "換風格重製" ? "重製後想要的動作" : "想要的動作";
 }
 document.getElementById("reqType").onchange = updateActionsLabel;
-function redraw() {
-  if (!img) return;
-  ectx.clearRect(0, 0, editor.width, editor.height);
-  ectx.drawImage(img, 0, 0, editor.width, editor.height);
-  ectx.lineCap = "round"; ectx.lineJoin = "round";
-  for (const s of strokes.concat(current ? [current] : [])) {
-    ectx.strokeStyle = s.color || "#e5322d";
-    ectx.lineWidth = s.width;
-    ectx.beginPath();
-    s.points.forEach((p, i) => {
-      const x = p[0] * editor.width, y = p[1] * editor.height;
-      i ? ectx.lineTo(x, y) : ectx.moveTo(x, y);
-    });
-    ectx.stroke();
-  }
-}
 function pos(e) {
-  const r = editor.getBoundingClientRect();
-  return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  const cr = annoCanvas.getBoundingClientRect();
+  const dims = imgDims(img);
+  const r = fitRect(dims[0], dims[1]);
+  const x = (e.clientX - cr.left - r.x) / r.w;
+  const y = (e.clientY - cr.top - r.y) / r.h;
+  return [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))];
 }
-editor.addEventListener("pointerdown", e => {
-  if (!img) return;
-  editor.setPointerCapture(e.pointerId);
-  current = { width: +document.getElementById("brush").value, color: brushColor, points: [pos(e)] };
+annoCanvas.addEventListener("pointerdown", e => {
+  if (!img || !annotating) return;
+  annoCanvas.setPointerCapture(e.pointerId);
+  const dims = imgDims(img);
+  const r = fitRect(dims[0], dims[1]);
+  current = {
+    width: +document.getElementById("brush").value * 800 / Math.max(50, r.w),
+    color: brushColor, points: [pos(e)]
+  };
+  redrawAnno();
 });
-editor.addEventListener("pointermove", e => {
+annoCanvas.addEventListener("pointermove", e => {
   if (!current) return;
-  current.points.push(pos(e)); redraw();
+  current.points.push(pos(e)); redrawAnno();
 });
-editor.addEventListener("pointerup", () => {
+["pointerup", "pointercancel"].forEach(ev => annoCanvas.addEventListener(ev, () => {
   if (current && current.points.length > 1) strokes.push(current);
-  current = null; redraw();
-});
-document.getElementById("undo").onclick = () => { strokes.pop(); redraw(); };
-document.getElementById("clear").onclick = () => { strokes = []; redraw(); };
+  current = null; redrawAnno();
+}));
+document.getElementById("undo").onclick = () => { strokes.pop(); redrawAnno(); };
+document.getElementById("clear").onclick = () => { strokes = []; redrawAnno(); };
 
 function compositeDataURL() {
   if (!img) return null;
-  const scale = Math.min(1, 1600 / img.naturalWidth);
+  const dims = imgDims(img);
+  const scale = Math.min(1, 1600 / dims[0]);
   const c = document.createElement("canvas");
-  c.width = Math.round(img.naturalWidth * scale);
-  c.height = Math.round(img.naturalHeight * scale);
+  c.width = Math.round(dims[0] * scale);
+  c.height = Math.round(dims[1] * scale);
   const x = c.getContext("2d");
   if (baseProject) { x.fillStyle = "#f3ecd9"; x.fillRect(0, 0, c.width, c.height); }
   x.drawImage(img, 0, 0, c.width, c.height);
   x.lineCap = "round"; x.lineJoin = "round";
-  const wScale = c.width / editor.width;
+  const wScale = c.width / 800;
   for (const s of strokes) {
     x.strokeStyle = s.color || "#e5322d";
     x.lineWidth = Math.max(2, s.width * wScale);
@@ -786,7 +871,7 @@ function compositeDataURL() {
 }
 document.getElementById("download").onclick = () => {
   const url = compositeDataURL();
-  if (!url) return setStatus("請先上傳圖片或載入立繪。", "err");
+  if (!url) return setStatus("請先上傳圖片，或按「載入立繪批註」。", "err");
   const a = document.createElement("a");
   a.href = url; a.download = "annotated.png"; a.click();
 };
@@ -819,7 +904,7 @@ async function loadConfig() {
 document.getElementById("submit").onclick = async () => {
   const project = document.getElementById("project").value.trim();
   if (!project) return setStatus("請先填專案名稱。", "err");
-  if (!img) return setStatus("請先上傳圖片或載入立繪。", "err");
+  if (!img) return setStatus("請先上傳圖片，或按「載入立繪批註」把圖載入舞台。", "err");
   const reqType = document.getElementById("reqType").value;
   const bp = baseProjectObj();
   const fromStyle = (reqType === "換風格重製" && bp && bp.style)
