@@ -327,6 +327,48 @@ body[data-mode="edit"].restyle #styleRowWrap{display:block}
 body[data-mode="new"] #restyleBtn{display:none}
 body[data-mode="new"] #tabs,body[data-mode="new"] .transport .playGroup,
 body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgGroup{display:none}
+/* ===== 商品資產（文創管線） ===== */
+.editSubSwitch{display:none;flex:none;background:var(--md-sys-color-surface-container);
+  border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-full);padding:3px;gap:3px}
+body[data-mode="edit"] .editSubSwitch{display:flex}
+.editSubSwitch button{flex:1;min-height:38px;font-size:14.5px;color:var(--md-sys-color-on-surface-variant)}
+.editSubSwitch button.on{background:var(--md-sys-color-secondary-container);
+  color:var(--md-sys-color-on-secondary-container);font-weight:700}
+#productCard{display:none}
+body[data-mode="edit"].productView #productCard{display:flex}
+body[data-mode="edit"].productView #mainCard,
+body[data-mode="edit"].productView .submitBar{display:none}
+.prodTypes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;flex:none}
+.prodType{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
+  border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-full);
+  padding:4px 11px;background:var(--md-sys-color-surface-container-low);color:var(--md-sys-color-on-surface-variant)}
+.prodType .dot{width:8px;height:8px;border-radius:50%;background:var(--md-sys-color-tertiary)}
+.prodType.ready{color:var(--md-sys-color-on-primary-container);background:var(--md-sys-color-primary-container);border-color:transparent}
+.prodType.ready .dot{background:var(--md-sys-color-primary)}
+.assetMatrix{display:flex;flex-direction:column;gap:5px;min-height:0;overflow-y:auto;scrollbar-width:thin}
+body[data-mode="edit"].productView .reqRow{display:none !important}
+body[data-mode="edit"].productView .inspector>.card:first-of-type .cardHead{display:none}
+.assetRow{display:flex;align-items:center;gap:8px;padding:4px 10px;flex:none;
+  border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-s);
+  background:var(--md-sys-color-surface-container-low)}
+.assetRow .aName{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.assetRow .aUse{font-size:11.5px;font-weight:400;color:var(--md-sys-color-on-surface-variant);margin-left:8px}
+.assetRow .aState{flex:none;font-size:12px;font-weight:700;border-radius:var(--md-sys-shape-full);padding:3px 10px;
+  background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+.assetRow.has .aState{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.assetRow button{flex:none;min-height:32px;padding:3px 13px;font-size:13.5px}
+.variantRow{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex:none}
+.variantRow label{font-size:13px;font-weight:600;color:var(--md-sys-color-on-surface-variant);white-space:nowrap}
+.variantRow select{flex:1;min-height:40px;padding:7px 12px}
+#assetPreview{position:absolute;inset:0;z-index:2;display:none;align-items:center;justify-content:center;padding:20px}
+#assetPreview.show{display:flex}
+#assetPreview img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+#assetBar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:none;
+  align-items:center;gap:10px;flex-wrap:nowrap;max-width:calc(100% - 20px);
+  background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 94%,transparent);
+  border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-full);
+  box-shadow:var(--shadow-2);padding:7px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+#assetBar.show{display:flex}
 /* ===== Mobile ===== */
 @media(max-width:900px){
   .appbar{padding:7px 14px;gap:10px}
@@ -397,6 +439,18 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
   .submitBar{padding:9px 11px;border-radius:var(--md-sys-shape-m);gap:8px}
   .submitBar .step{display:none}
   #status{font-size:11px;max-height:34px}
+  .editSubSwitch button{min-height:34px;font-size:13.5px}
+  .assetRow{padding:4px 8px;gap:6px}
+  .assetRow .aName{font-size:13px}
+  .assetRow .aUse{display:none}
+  .assetRow button{min-height:30px;padding:3px 10px;font-size:12.5px}
+  .prodTypes{margin-bottom:7px;gap:5px}
+  .prodType{font-size:11.5px;padding:3px 9px}
+  .variantRow{margin-bottom:7px}
+  .variantRow select{min-height:36px}
+  #assetBar{bottom:8px;padding:5px 10px;font-size:12.5px}
+  #assetBarLabel{max-width:38vw;overflow:hidden;text-overflow:ellipsis}
+  body[data-mode="edit"].productView .layout{grid-template-rows:minmax(0,30%) minmax(0,70%)}
 }
 </style>
 </head>
@@ -441,6 +495,11 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
         <svg id="silSvg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="立繪剪影">
           <path id="silPath" stroke-linejoin="round"></path>
         </svg>
+      </div>
+      <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
+      <div id="assetBar"><span id="assetBarLabel"></span>
+        <button type="button" id="assetDownload" class="tonal small">下載</button>
+        <button type="button" id="assetClose" class="text small">關閉預覽</button>
       </div>
       <div class="silBar" role="toolbar" aria-label="剪影工具">
         <div class="segmented" id="silModeSeg" role="group" aria-label="剪影模式">
@@ -493,6 +552,11 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
       <button type="button" id="modeEdit" role="tab" aria-selected="true" class="on">編輯既有</button>
     </div>
 
+    <div class="editSubSwitch" role="tablist" aria-label="編輯工作區">
+      <button type="button" id="subAnno" role="tab" aria-selected="true" class="on">批註製作</button>
+      <button type="button" id="subProduct" role="tab" aria-selected="false">商品資產</button>
+    </div>
+
     <section class="card" aria-label="選專案" data-mode-show="edit">
       <div class="cardHead">
         <span class="step">1</span>
@@ -515,7 +579,7 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
       </label>
     </section>
 
-    <section class="card grow" aria-label="名稱風格與動作">
+    <section class="card grow" id="mainCard" aria-label="名稱風格與動作">
       <div class="cardHead">
         <span class="step" id="stepMain">2</span>
         <h2 data-mode-show="new">名稱、風格與動作</h2>
@@ -545,6 +609,20 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
       </div>
     </section>
 
+    <section class="card grow" id="productCard" aria-label="商品資產">
+      <div class="cardHead">
+        <span class="step">2</span>
+        <h2>商品資產</h2>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、正／背／側三視圖（生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作按「產製」送出製作單；形態特徵會查 Wiki 核對。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      </div>
+      <div class="variantRow">
+        <label for="variantSel">風格變體</label>
+        <select id="variantSel"></select>
+      </div>
+      <div class="prodTypes" id="prodTypes"></div>
+      <div class="assetMatrix" id="assetMatrix"></div>
+    </section>
+
     <div class="submitBar">
       <span class="step" id="stepSubmit">3</span>
       <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="送出製作" data-body="確認圈選、批註說明與選項後，按「送出製作」建立製作單；完成後會更新到專案清單。「下載標註圖」可先把圈選圖存到本機。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
@@ -566,6 +644,8 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
 <script src="assets/pheasant-original-data.js"></script>
 <script src="assets/teal-silhouette-data.js"></script>
 <script src="assets/pheasant-silhouette-data.js"></script>
+<script src="assets/pheasant-depth-data.js"></script>
+<script src="assets/teal-depth-data.js"></script>
 <script src="assets/projects-data.js"></script>
 <script>
 "use strict";
@@ -1163,8 +1243,12 @@ document.getElementById("submit").onclick = async () => {
     submitted_at: new Date().toISOString()
   };
   const dataUrl = compositeDataURL();
-  const btn = document.getElementById("submit");
-  btn.disabled = true; setStatus("送出中…");
+  await submitOrder(metadata, dataUrl, document.getElementById("submit"));
+};
+async function submitOrder(metadata, dataUrl, btn) {
+  const project = metadata.project;
+  if (btn) btn.disabled = true;
+  setStatus("送出中…");
   try {
     const r = await fetch("/api/submit", {
       method: "POST",
@@ -1190,9 +1274,9 @@ document.getElementById("submit").onclick = async () => {
     setStatus("自動送出失敗（" + err.message + "），已開啟 GitHub issue 預填頁，" +
       "請按「下載標註圖」後把圖拖進 issue 附上再送出。", "err");
   } finally {
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
-};
+}
 /* ---------- 模式切換：新製作 / 編輯既有（各自保留圈選狀態） ---------- */
 const modeState = { new: null, edit: null };
 function snapshotMode() {
@@ -1241,6 +1325,257 @@ document.getElementById("modeNew").onclick = () => setMode("new");
 document.getElementById("modeEdit").onclick = () => setMode("edit");
 document.getElementById("project").addEventListener("input", updateSummary);
 applyProjectStyle(); syncRestyleType(); updateActionsLabel();
+
+
+/* ---------- 商品資產管線（文創商品：靜態 + 動態） ----------
+   新增商品類型只需在 PRODUCT_TYPES 加一筆設定（名稱 + 需要的資產 key），
+   資產矩陣與備齊狀態自動計算；新資產種類在 ASSET_DEFS 加定義。 */
+const PRODUCT_TYPES = [
+  { id: "uv-relief", label: "冰貼浮雕", needs: ["portrait", "silhouette", "depth"] },
+  { id: "laser-base", label: "雷切底板", needs: ["silhouette"] },
+  { id: "print-3d", label: "3D 列印公仔", needs: ["viewFront", "viewBack", "viewSide"] },
+  { id: "anim-qr", label: "動畫 QR", needs: ["sheet", "qr"] }
+];
+const ASSET_DEFS = [
+  { key: "portrait", label: "立繪", use: "商品主圖・UV 印刷彩圖", kind: "image", ext: "png" },
+  { key: "silhouette", label: "剪影 SVG", use: "雷切／3D 列印底板", kind: "svg", ext: "svg" },
+  { key: "depth", label: "深度灰階圖", use: "UV 印刷立體浮雕高度", kind: "image", ext: "png",
+    produceType: "製作深度灰階圖" },
+  { key: "viewFront", label: "三視圖・正面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
+    produceType: "製作三視圖" },
+  { key: "viewBack", label: "三視圖・背面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
+    produceType: "製作三視圖" },
+  { key: "viewSide", label: "三視圖・側面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
+    produceType: "製作三視圖" },
+  { key: "sheet", label: "動畫分格圖", use: "影片抽幀動畫", kind: "image", ext: "webp",
+    produceType: "確認定稿做動畫" },
+  { key: "qr", label: "QR 觀看頁", use: "掃碼看動畫／解說", kind: "link" }
+];
+let variantIdx = 0;
+function projectVariants(p) {
+  if (!p) return [];
+  if (Array.isArray(p.variants) && p.variants.length) return p.variants;
+  /* 相容舊單風格欄位 */
+  return [{ style: p.style || "natural-history", portrait: p.portrait,
+            silhouette: p.silhouette, depth: p.depth || "",
+            views: p.views || { front: "", back: "", side: "" } }];
+}
+function currentVariant() {
+  const vs = projectVariants(proj);
+  return vs[Math.min(variantIdx, vs.length - 1)] || null;
+}
+function assetValue(key) {
+  if (!proj) return "";
+  const v = currentVariant() || {};
+  switch (key) {
+    case "portrait": return v.portrait || proj.portrait || "";
+    case "silhouette": return v.silhouette || proj.silhouette || "";
+    case "depth": return v.depth || "";
+    case "viewFront": return (v.views || {}).front || "";
+    case "viewBack": return (v.views || {}).back || "";
+    case "viewSide": return (v.views || {}).side || "";
+    case "sheet": return proj.sheet || "";
+    case "qr": return (proj.qr || {}).url || "";
+    default: return "";
+  }
+}
+function styleLabel(id) {
+  const st = STYLES.find(x => x.id === id);
+  return st ? st.label : id;
+}
+const variantSel = document.getElementById("variantSel");
+function renderProduct() {
+  if (!proj) return;
+  const vs = projectVariants(proj);
+  variantSel.innerHTML = "";
+  vs.forEach((v, i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = styleLabel(v.style);
+    variantSel.appendChild(o);
+  });
+  variantSel.value = Math.min(variantIdx, vs.length - 1);
+  /* 商品類型備齊狀態 */
+  const pt = document.getElementById("prodTypes");
+  pt.innerHTML = "";
+  PRODUCT_TYPES.forEach(t => {
+    const missing = t.needs.filter(k => !assetValue(k));
+    const chip = document.createElement("span");
+    chip.className = "prodType" + (missing.length ? "" : " ready");
+    chip.innerHTML = '<span class="dot"></span>' + t.label +
+      (missing.length ? "・缺 " + missing.length + " 項" : "・已備齊");
+    chip.title = "需要：" + t.needs.map(k =>
+      (ASSET_DEFS.find(a => a.key === k) || {}).label || k).join("、");
+    pt.appendChild(chip);
+  });
+  /* 資產矩陣 */
+  const mx = document.getElementById("assetMatrix");
+  mx.innerHTML = "";
+  ASSET_DEFS.forEach(def => {
+    const val = assetValue(def.key);
+    const row = document.createElement("div");
+    row.className = "assetRow" + (val ? " has" : "");
+    let state = val ? "已有" : "未製作";
+    if (def.key === "qr" && !val) state = (proj.qr && proj.qr.status) || "規劃中";
+    row.innerHTML = '<span class="aName">' + def.label +
+      '<span class="aUse">' + def.use + '</span></span>' +
+      '<span class="aState">' + state + "</span>";
+    if (val) {
+      if (def.kind === "link") {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "tonal"; b.textContent = "開啟";
+        b.onclick = () => window.open(val, "_blank", "noopener");
+        row.appendChild(b);
+      } else {
+        const pv = document.createElement("button");
+        pv.type = "button"; pv.className = "outlined"; pv.textContent = "預覽";
+        pv.onclick = () => previewAsset(def);
+        const dl = document.createElement("button");
+        dl.type = "button"; dl.className = "tonal"; dl.textContent = "下載";
+        dl.onclick = () => downloadAsset(def);
+        row.append(pv, dl);
+      }
+    } else if (def.produceType) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "filled"; b.textContent = "產製";
+      b.onclick = () => produceAsset(def, b);
+      row.appendChild(b);
+    }
+    mx.appendChild(row);
+  });
+  /* 形態核對列 */
+  const sp = proj.species || {};
+  const srow = document.createElement("div");
+  srow.className = "assetRow" + (sp.verified ? " has" : "");
+  srow.innerHTML = '<span class="aName">形態核對' +
+    (sp.scientific ? "（" + sp.scientific + "）" : "") +
+    '<span class="aUse">' + (sp.features && sp.features.length
+      ? sp.features.join("、") : "製作時查 Wiki 比對形態特徵") + "</span></span>" +
+    '<span class="aState">' + (sp.verified ? "已核對" : "待核對") + "</span>";
+  if (sp.wiki) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "outlined"; b.textContent = "來源";
+    b.onclick = () => window.open(sp.wiki, "_blank", "noopener");
+    srow.appendChild(b);
+  }
+  mx.appendChild(srow);
+}
+variantSel.onchange = () => { variantIdx = +variantSel.value; renderProduct(); };
+function setProductView(on) {
+  document.body.classList.toggle("productView", on);
+  document.getElementById("subAnno").classList.toggle("on", !on);
+  document.getElementById("subProduct").classList.toggle("on", on);
+  document.getElementById("subAnno").setAttribute("aria-selected", on ? "false" : "true");
+  document.getElementById("subProduct").setAttribute("aria-selected", on ? "true" : "false");
+  if (on) { if (annotating) setAnnotating(false); renderProduct(); }
+  else closeAssetPreview();
+}
+document.getElementById("subAnno").onclick = () => setProductView(false);
+document.getElementById("subProduct").onclick = () => setProductView(true);
+sel.addEventListener("change", () => { variantIdx = 0; closeAssetPreview(); renderProduct(); });
+/* 資產預覽（左舞台） */
+let previewDef = null;
+function previewAsset(def) {
+  if (def.key === "silhouette") {
+    closeAssetPreview();
+    view = "剪影"; renderTabs();
+    return;
+  }
+  if (def.key === "sheet") {
+    closeAssetPreview();
+    view = ACTIONS[0]; action = 0; renderTabs();
+    return;
+  }
+  previewDef = def;
+  document.getElementById("assetPreviewImg").src = assetValue(def.key);
+  document.getElementById("assetPreview").classList.add("show");
+  document.getElementById("assetBarLabel").textContent =
+    proj.name + "・" + def.label + "（" + styleLabel((currentVariant() || {}).style) + "）";
+  document.getElementById("assetBar").classList.add("show");
+}
+function closeAssetPreview() {
+  previewDef = null;
+  document.getElementById("assetPreview").classList.remove("show");
+  document.getElementById("assetBar").classList.remove("show");
+}
+document.getElementById("assetClose").onclick = closeAssetPreview;
+document.getElementById("assetDownload").onclick = () => {
+  if (previewDef) downloadAsset(previewDef);
+};
+function triggerDownload(href, name) {
+  const a = document.createElement("a");
+  a.href = href; a.download = name; a.click();
+}
+function downloadAsset(def) {
+  const val = assetValue(def.key);
+  if (!val) return;
+  const base = proj.name + "-" + def.label.replace(/[・／]/g, "-");
+  if (def.kind === "svg") {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + val.viewBox +
+      '" width="' + val.width + '" height="' + val.height + '">' +
+      '<path d="' + val.path + '" fill="#2e5a4c" stroke="none" stroke-linejoin="round"/></svg>';
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    triggerDownload(url, base + ".svg");
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return;
+  }
+  if (def.ext === "png") {
+    /* 統一轉 PNG 下載（印刷／建模工具相容） */
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      c.getContext("2d").drawImage(im, 0, 0);
+      triggerDownload(c.toDataURL("image/png"), base + ".png");
+    };
+    im.src = val;
+    return;
+  }
+  triggerDownload(val, base + "." + def.ext);
+}
+/* 產製送單（深度灰階圖／三視圖／動畫） */
+function buildProduceMetadata(def) {
+  const v = currentVariant() || {};
+  const st = STYLES.find(x => x.id === v.style) || currentStyle();
+  return {
+    project: proj.name,
+    base_project: proj.name,
+    type: def.produceType,
+    asset: def.key,
+    variant_style: v.style || proj.style,
+    style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
+    species: proj.species || undefined,
+    note: "產製「" + def.label + "」（" + def.use + "）。形態正確性最重要：製作前上網搜 Wiki 比對" +
+      (proj.species && proj.species.scientific ? " " + proj.species.scientific : "") +
+      " 形態特徵，核對結果填回專案 species 欄位。",
+    actions: ACTIONS.slice(),
+    stroke_count: 0,
+    submitted_at: new Date().toISOString()
+  };
+}
+window.__buildProduceMetadata = key => {
+  const def = ASSET_DEFS.find(a => a.key === key);
+  return def ? buildProduceMetadata(def) : null;
+};
+async function produceAsset(def, btn) {
+  if (!proj) return;
+  const metadata = buildProduceMetadata(def);
+  /* 以目前風格變體立繪為製作單附圖 */
+  const im = new Image();
+  await new Promise(res => { im.onload = res; im.onerror = res;
+    im.src = assetValue("portrait"); });
+  let dataUrl = compositeDataURL();
+  if (im.naturalWidth) {
+    const c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext("2d");
+    x.fillStyle = "#f3ecd9"; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(im, 0, 0);
+    dataUrl = c.toDataURL("image/png");
+  }
+  await submitOrder(metadata, dataUrl, btn);
+  renderProduct();
+}
+renderProduct();
 
 /* ---------- 說明彈窗（! 圖示，hover / 點按） ---------- */
 const infoPop = document.getElementById("infoPop");
