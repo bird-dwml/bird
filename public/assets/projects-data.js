@@ -1,1 +1,1 @@
-window.PROJECTS=[{name:"藍腹鷴",portrait:window.PHEASANT_PORTRAIT,sheet:"",actions:["待機","走路","游泳","理毛","拍翅","飛行"]},{name:"小水鴨",portrait:window.TEAL_PORTRAIT,sheet:window.HANDDRAWN_SHEET,actions:["待機","走路","游泳","理毛","拍翅","飛行"]}];
+window.PROJECTS=[{name:"藍腹鷴",portrait:window.PHEASANT_PORTRAIT,sheet:"",style:"natural-history",actions:["待機","走路","游泳","理毛","拍翅","飛行"]},{name:"小水鴨",portrait:window.TEAL_PORTRAIT,sheet:window.HANDDRAWN_SHEET,style:"natural-history",actions:["待機","走路","游泳","理毛","拍翅","飛行"]}];

@@ -39,6 +39,9 @@
   textarea{width:100%;height:52px;resize:none;margin-top:3px}
   .checks{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
   .checks label{display:flex;gap:5px;align-items:center}
+  .styleRow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  .styleRow select{min-width:170px}
+  #styleDesc{font-size:13px;opacity:.8;flex:1;min-width:180px}
   #status{margin-top:6px;font-size:13px;white-space:pre-wrap;max-height:44px;overflow:hidden}
   #status a{color:var(--accent)}
   .err{color:#f0a8a8}.ok{color:#a8dcb0}
@@ -88,6 +91,12 @@
           <option value="確認定稿做動畫">確認定稿做動畫</option>
         </select>
       </label>
+    </div>
+    <div class="styleRow">
+      <label>立繪風格
+        <select id="styleSel"></select>
+      </label>
+      <span id="styleDesc"></span>
     </div>
     <div id="editorWrap">
       <div id="dropHint">把圖拖進來，或點下方「選擇圖片」<br>已完成的動物：左上選專案後按「載入立繪批註修改」，立繪會進到這裡圈選</div>
@@ -202,6 +211,71 @@ function draw(t) {
 }
 requestAnimationFrame(draw);
 
+
+/* ---------- 立繪風格（兩軸：造型 × 媒材；prompt 為製作端定義） ---------- */
+const STYLES = [
+  {id:"natural-history", label:"手繪自然史（預設）", form:"寫實", medium:"水彩＋色鉛筆",
+   desc:"自然史插畫：細褐色輪廓、低飽和、辨識特徵準確，適合圖鑑與教學。",
+   prompt:"手繪自然史插畫風：水彩與色鉛筆質感、細緻柔和的深褐色輪廓（不用粗黑邊）、低飽和自然色、細密排線與層疊暈染、暖象牙紙面感、物種辨識特徵精確寫實比例"},
+  {id:"realistic-watercolor", label:"手繪寫實水彩", form:"寫實", medium:"水彩",
+   desc:"透明水彩暈染、留白透氣，寫實比例，羽毛有水痕層次。",
+   prompt:"手繪寫實水彩風：透明水彩層疊暈染、濕畫法邊緣與水痕、適度留白、寫實比例與羽毛結構、柔和光影、紙紋質感"},
+  {id:"realistic-pencil", label:"手繪寫實色鉛筆", form:"寫實", medium:"色鉛筆",
+   desc:"色鉛筆細密排線、紙紋明顯，寫實比例，色彩沉穩。",
+   prompt:"手繪寫實色鉛筆風：細密交叉排線、可見紙紋與筆觸方向、寫實比例、沉穩低飽和色彩、羽毛一根根刻畫"},
+  {id:"chibi-cartoon", label:"Q版卡通", form:"Q版", medium:"數位卡通",
+   desc:"大頭小身體、圓潤造型、粗描邊平塗，可愛討喜。",
+   prompt:"Q版卡通風：頭身比約1:1.5、大眼睛圓潤造型、保留物種辨識特徵但簡化、乾淨粗描邊、平塗色塊加簡單陰影"},
+  {id:"chibi-figure-watercolor", label:"Q版公仔水彩", form:"Q版公仔", medium:"水彩",
+   desc:"Q版公仔比例配水彩暈染，像手作收藏小公仔的插畫。",
+   prompt:"Q版公仔水彩風：公仔般的圓潤Q版比例與立體感、水彩暈染上色、柔和高光、保留辨識特徵、手作收藏感"},
+  {id:"chibi-pencil", label:"Q版色鉛筆", form:"Q版", medium:"色鉛筆",
+   desc:"Q版造型配色鉛筆排線，溫暖手帳插畫感。",
+   prompt:"Q版色鉛筆風：Q版圓潤造型、色鉛筆排線與紙紋、溫暖柔和色彩、手帳插畫感、保留辨識特徵"},
+  {id:"ink-wash", label:"寫實水墨淡彩", form:"寫實", medium:"水墨淡彩",
+   desc:"水墨線條勾勒加淡彩渲染，東方留白意境。",
+   prompt:"寫實水墨淡彩風：水墨線條勾勒輪廓與羽毛、淡彩薄渲染、墨色濃淡層次、東方留白、寫實比例"},
+  {id:"vintage-plate", label:"復古圖鑑版畫", form:"寫實", medium:"版畫",
+   desc:"19世紀博物圖鑑銅版畫感，排線陰影、復古色調。",
+   prompt:"復古圖鑑版畫風：19世紀博物學銅版畫、細密排線陰影、手工上色感、復古米黃紙色調、寫實比例與精確特徵"},
+  {id:"papercraft", label:"紙雕立體", form:"立體紙藝", medium:"紙雕",
+   desc:"層疊紙片剪貼的立體紙雕，邊緣與陰影有手工感。",
+   prompt:"紙雕立體風：多層彩色紙片剪貼疊成立體造型、可見紙邊厚度與層間陰影、手工剪紙感、簡化但保留辨識特徵"},
+  {id:"clay-figure", label:"黏土公仔", form:"公仔", medium:"黏土",
+   desc:"黏土捏塑的立體公仔質感，圓潤霧面、手工痕跡。",
+   prompt:"黏土公仔風：黏土捏塑立體造型、圓潤霧面質感、輕微指紋與手工痕跡、柔和棚拍光、比例略Q保留辨識特徵"},
+  {id:"pixel-game", label:"像素遊戲風", form:"遊戲", medium:"像素",
+   desc:"16-bit 像素精靈圖，色塊分明、復古遊戲感。",
+   prompt:"像素遊戲風：16-bit像素精靈、清晰像素格與有限色盤、輪廓分明、保留辨識特徵的色塊配置"},
+  {id:"sticker", label:"貼紙風", form:"Q版", medium:"貼紙",
+   desc:"粗白邊模切貼紙感，亮麗配色、一眼吸睛。",
+   prompt:"貼紙風：模切貼紙造型、粗白邊外框、亮麗飽和配色、簡化圓潤造型、保留辨識特徵"},
+  {id:"american-comic", label:"美式漫畫", form:"卡通", medium:"漫畫",
+   desc:"美式漫畫粗墨線、半調網點、動感誇張。",
+   prompt:"美式漫畫風：粗獷墨線輪廓、半調網點陰影、鮮明對比配色、略誇張動感造型、保留辨識特徵"}
+];
+const styleSel = document.getElementById("styleSel");
+STYLES.forEach(st => {
+  const o = document.createElement("option");
+  o.value = st.id; o.textContent = st.label;
+  styleSel.appendChild(o);
+});
+function currentStyle() {
+  return STYLES.find(st => st.id === styleSel.value) || STYLES[0];
+}
+function updateStyleDesc() {
+  const st = currentStyle();
+  document.getElementById("styleDesc").textContent =
+    st.form + " × " + st.medium + "｜" + st.desc;
+}
+styleSel.onchange = updateStyleDesc;
+updateStyleDesc();
+function applyProjectStyle() {
+  if (proj && proj.style && STYLES.some(st => st.id === proj.style)) {
+    styleSel.value = proj.style; updateStyleDesc();
+  }
+}
+
 /* ---------- 動作勾選 ---------- */
 const checksBox = document.getElementById("actionChecks");
 ACTIONS.forEach(a => {
@@ -248,6 +322,7 @@ document.getElementById("loadForEdit").onclick = () => {
     setEditorImage(im, true);
     document.getElementById("project").value = proj.name;
     document.getElementById("reqType").value = "批註修改";
+    applyProjectStyle();
     setActionChecks(ACTIONS);
     setStatus("已載入「" + proj.name + "」立繪，用畫筆圈出要改的地方，寫批註後送出。", "ok");
   };
@@ -270,6 +345,7 @@ function loadActionForEdit() {
     setEditorImage(im, true);
     document.getElementById("project").value = proj.name;
     document.getElementById("reqType").value = "批註修改";
+    applyProjectStyle();
     setActionChecks([view]);
     setStatus("已載入「" + proj.name + "・" + view + "」動作幀，圈出要改的地方，寫批註後送出，我會重做這個動作。", "ok");
   };
@@ -368,6 +444,8 @@ document.getElementById("submit").onclick = async () => {
     base_project: baseProject || undefined,
     target_action: targetAction || undefined,
     type: document.getElementById("reqType").value,
+    style: (() => { const st = currentStyle();
+      return { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt }; })(),
     note: document.getElementById("note").value.trim(),
     actions: [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
     stroke_count: strokes.length,
@@ -390,7 +468,7 @@ document.getElementById("submit").onclick = async () => {
   } catch (err) {
     const cfg = await loadConfig();
     const title = "[" + metadata.type + "] " + project;
-    const body = metadata.note + "\n\n想要的動作：" + metadata.actions.join("、") +
+    const body = metadata.note + "\n\n立繪風格：" + metadata.style.label + "\n想要的動作：" + metadata.actions.join("、") +
       "\n\n（請把下載的標註圖拖進這個 issue 附上）\n\n```json\n" +
       JSON.stringify(metadata, null, 2) + "\n```";
     const url = "https://github.com/" + cfg.github_owner + "/" + cfg.github_repo +

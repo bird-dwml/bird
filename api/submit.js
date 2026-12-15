@@ -57,6 +57,10 @@ export default async function handler(req, res) {
 
   const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
   const metadata = body.metadata || {};
+  // 立繪風格：向後相容，沒帶就預設手繪自然史
+  if (!metadata.style || !metadata.style.id) {
+    metadata.style = { id: "natural-history", label: "手繪自然史（預設）" };
+  }
   const imageBase64 = body.image_base64;
   if (!metadata.project || !imageBase64) {
     return res.status(400).json({ error: "缺少 metadata.project 或 image_base64" });
@@ -100,6 +104,7 @@ export default async function handler(req, res) {
     const issueBody = [
       metadata.note || "（無批註說明）",
       "",
+      "立繪風格：" + (metadata.style.label || metadata.style.id),
       "想要的動作：" + ((metadata.actions || []).join("、") || "未指定"),
       "",
       "![" + metadata.project + "](" + imageUrl + ")",
