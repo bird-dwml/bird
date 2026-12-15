@@ -5,128 +5,435 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>手繪動物動畫工作台</title>
 <style>
-  :root{--bg:#22302c;--panel:#2b3d37;--ink:#f2ead8;--accent:#c9b98a;--line:#46584f}
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);padding:12px;line-height:1.45;overflow:hidden}
-  .layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%;max-width:1400px;margin:0 auto}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;min-height:0;min-width:0}
-  h1{font-size:20px;margin:0}
-  h2{font-size:16px;margin:0}
-  .headRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-  .headRow .sp{flex:1}
-  select,input[type=text],textarea{font-size:15px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:#22302c;color:var(--ink);font-family:inherit}
-  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-  button{font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--accent);background:#31423c;color:var(--ink);cursor:pointer;white-space:nowrap}
-  button.on{background:var(--accent);color:#22302c;font-weight:700}
-  button.primary{background:var(--accent);color:#22302c;font-weight:700}
-  button:disabled{opacity:.5;cursor:wait}
-  .stageWrap{flex:1;min-height:0;position:relative;border-radius:10px;overflow:hidden}
-  canvas.stage{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:10px}
-  .bg-paper{background:linear-gradient(#f3ecd9,#e3d7ba)}
-  .bg-checker{background:repeating-conic-gradient(#b9c4bd 0 25%,#e8ece9 0 50%) 0 0/28px 28px}
-  .bg-night{background:linear-gradient(#31423c,#1c2823)}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-  label{font-size:14px}
-  .formGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-  .formGrid label{display:flex;flex-direction:column;gap:3px}
-  .formGrid input,.formGrid select{width:100%}
-  #editorWrap{flex:1;min-height:0;position:relative;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#1c2823;overflow:hidden}
-  #editorWrap.paper{background:linear-gradient(#f3ecd9,#e3d7ba)}
-  #editorWrap.drag{border-color:var(--accent)}
-  #editor{max-width:100%;max-height:100%;display:none;touch-action:none;cursor:crosshair}
-  #dropHint{opacity:.75;font-size:15px;padding:20px;text-align:center}
-  textarea{width:100%;height:52px;resize:none;margin-top:3px}
-  .checks{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
-  .checks label{display:flex;gap:5px;align-items:center}
-  .styleRow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
-  .styleRow select{min-width:170px}
-  #styleDesc{font-size:13px;opacity:.8;flex:1;min-width:180px}
-  .styleHint{font-size:12px;opacity:.7;margin:-4px 0 8px}
-  #status{margin-top:6px;font-size:13px;white-space:pre-wrap;max-height:44px;overflow:hidden}
-  #status a{color:var(--accent)}
-  .err{color:#f0a8a8}.ok{color:#a8dcb0}
-  @media(max-width:900px){
-    .layout{grid-template-columns:1fr;grid-template-rows:44% 56%}
-    h1{font-size:17px}
-  }
+/* ===== Material Design 3 tokens（seed：深林綠 × 暖紙色） ===== */
+:root{
+  --md-sys-color-primary:#2e5a4c;
+  --md-sys-color-on-primary:#ffffff;
+  --md-sys-color-primary-container:#cfe8dc;
+  --md-sys-color-on-primary-container:#0e2f26;
+  --md-sys-color-secondary:#5c6f5a;
+  --md-sys-color-secondary-container:#dde6d4;
+  --md-sys-color-on-secondary-container:#27351f;
+  --md-sys-color-tertiary:#96683a;
+  --md-sys-color-tertiary-container:#f3dfc4;
+  --md-sys-color-on-tertiary-container:#3d2708;
+  --md-sys-color-surface:#f7f3ea;
+  --md-sys-color-surface-dim:#e9e2d2;
+  --md-sys-color-surface-container-lowest:#fffdf8;
+  --md-sys-color-surface-container-low:#fbf7ee;
+  --md-sys-color-surface-container:#f3ecdc;
+  --md-sys-color-surface-container-high:#ede4cf;
+  --md-sys-color-on-surface:#22271f;
+  --md-sys-color-on-surface-variant:#565d4e;
+  --md-sys-color-outline:#8a8d7c;
+  --md-sys-color-outline-variant:#d5cdb8;
+  --md-sys-color-error:#b3261e;
+  --md-sys-shape-xs:8px; --md-sys-shape-s:12px; --md-sys-shape-m:16px;
+  --md-sys-shape-l:24px; --md-sys-shape-full:999px;
+  --shadow-1:0 1px 2px rgba(34,39,31,.08),0 1px 6px rgba(34,39,31,.06);
+  --shadow-2:0 2px 6px rgba(34,39,31,.10),0 8px 24px rgba(34,39,31,.08);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;overflow:hidden;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 15% -10%,#fdf9ee 0%,transparent 60%),
+    radial-gradient(900px 500px at 110% 110%,#e7eedd 0%,transparent 55%),
+    var(--md-sys-color-surface);
+  color:var(--md-sys-color-on-surface);
+  font-size:15px;line-height:1.55;
+  display:flex;flex-direction:column;
+}
+/* ===== Top app bar ===== */
+.appbar{
+  flex:none;display:flex;align-items:center;gap:16px;
+  padding:10px 20px;
+  background:color-mix(in srgb,var(--md-sys-color-surface-container-low) 88%,transparent);
+  border-bottom:1px solid var(--md-sys-color-outline-variant);
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .mark{
+  flex:none;width:42px;height:42px;border-radius:14px;
+  background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);
+  display:grid;place-items:center;box-shadow:var(--shadow-1);
+}
+.brand h1{font-size:19px;font-weight:700;letter-spacing:.02em;margin:0;line-height:1.25;white-space:nowrap}
+.brand p{margin:0;font-size:12.5px;color:var(--md-sys-color-on-surface-variant);white-space:nowrap}
+.appbar .sp{flex:1}
+.summary{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;
+  font-size:13px;color:var(--md-sys-color-on-surface-variant);
+}
+.summary .tag{
+  background:var(--md-sys-color-secondary-container);
+  color:var(--md-sys-color-on-secondary-container);
+  border-radius:var(--md-sys-shape-full);padding:4px 12px;font-weight:600;white-space:nowrap;
+}
+.summary .tag.style{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+/* ===== Layout ===== */
+.layout{
+  flex:1;min-height:0;width:100%;max-width:1480px;margin:0 auto;
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr);
+  gap:16px;padding:16px 20px 20px;
+}
+.card{
+  background:var(--md-sys-color-surface-container-lowest);
+  border:1px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-l);
+  box-shadow:var(--shadow-1);
+  padding:16px 18px;display:flex;flex-direction:column;min-height:0;min-width:0;
+}
+.cardHead{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.step{
+  flex:none;width:26px;height:26px;border-radius:50%;
+  background:var(--md-sys-color-primary-container);
+  color:var(--md-sys-color-on-primary-container);
+  font-size:14px;font-weight:700;display:grid;place-items:center;
+}
+.cardHead h2{font-size:16.5px;font-weight:700;margin:0;letter-spacing:.01em}
+.cardHead .sub{font-size:13px;color:var(--md-sys-color-on-surface-variant)}
+.cardHead .sp{flex:1}
+/* ===== Buttons（M3：filled / tonal / outlined / text） ===== */
+button{
+  font-family:inherit;font-size:15px;font-weight:600;
+  min-height:42px;padding:8px 20px;border-radius:var(--md-sys-shape-full);
+  border:1px solid transparent;background:transparent;
+  color:var(--md-sys-color-primary);cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .15s,box-shadow .15s,transform .05s;
+}
+button svg{flex:none}
+button:hover{filter:brightness(.985)}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--md-sys-color-primary);outline-offset:2px;
+}
+button.filled{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);box-shadow:var(--shadow-1)}
+button.filled:hover{box-shadow:var(--shadow-2)}
+button.tonal{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+button.outlined{border-color:var(--md-sys-color-outline);color:var(--md-sys-color-primary);background:transparent}
+button.text{padding:8px 14px}
+button:disabled{opacity:.45;cursor:wait;box-shadow:none}
+button.small{min-height:36px;padding:5px 14px;font-size:14px}
+/* ===== Segmented button ===== */
+.segmented{
+  display:inline-flex;flex-wrap:wrap;gap:0;
+  border:1px solid var(--md-sys-color-outline);border-radius:var(--md-sys-shape-full);
+  overflow:hidden;background:var(--md-sys-color-surface-container-low);
+}
+.segmented button{
+  border-radius:0;min-height:40px;padding:7px 16px;font-size:14.5px;font-weight:500;
+  color:var(--md-sys-color-on-surface-variant);
+  border-right:1px solid var(--md-sys-color-outline-variant);
+}
+.segmented button:last-child{border-right:none}
+.segmented button:hover{background:var(--md-sys-color-surface-container)}
+.segmented button.on{
+  background:var(--md-sys-color-secondary-container);
+  color:var(--md-sys-color-on-secondary-container);font-weight:700;
+}
+/* ===== Stage ===== */
+.stageWrap{
+  flex:1;min-height:0;position:relative;overflow:hidden;
+  border-radius:var(--md-sys-shape-m);
+  border:1px solid var(--md-sys-color-outline-variant);
+  box-shadow:inset 0 1px 4px rgba(34,39,31,.06);
+}
+canvas.stage{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}
+.bg-paper{background:linear-gradient(160deg,#f8f1de,#eee2c6)}
+.bg-checker{background:repeating-conic-gradient(#c3cbc0 0 25%,#eef0ea 0 50%) 0 0/28px 28px}
+.bg-night{background:linear-gradient(160deg,#33473d,#1d2a24)}
+.transport{
+  flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;
+}
+.transport .group{display:flex;align-items:center;gap:6px}
+.transport label{font-size:14px;color:var(--md-sys-color-on-surface-variant);display:flex;align-items:center;gap:8px}
+.transport .sp{flex:1}
+#fpsv{font-weight:700;color:var(--md-sys-color-on-surface);min-width:2ch;text-align:center}
+input[type=range]{accent-color:var(--md-sys-color-primary);height:28px;cursor:pointer}
+/* ===== Inspector ===== */
+.inspector{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
+.inspector .card{padding:12px 18px}
+.inspector .card.grow{flex:1}
+.fieldGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field>span{font-size:13px;font-weight:600;color:var(--md-sys-color-on-surface-variant);letter-spacing:.02em}
+select,input[type=text],textarea{
+  font-family:inherit;font-size:15px;color:var(--md-sys-color-on-surface);
+  background:var(--md-sys-color-surface-container-low);
+  border:1px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-s);padding:10px 14px;min-height:44px;width:100%;
+}
+select:hover,input[type=text]:hover,textarea:hover{border-color:var(--md-sys-color-outline)}
+.styleBlock{margin-top:12px}
+.styleRow{display:flex;gap:10px;align-items:stretch}
+.styleRow .field{flex:1}
+.styleRow button{align-self:flex-end;min-height:44px}
+#styleDesc{
+  margin-top:8px;font-size:13.5px;line-height:1.5;
+  color:var(--md-sys-color-on-tertiary-container);
+  background:var(--md-sys-color-tertiary-container);
+  border-radius:var(--md-sys-shape-s);padding:8px 12px;
+}
+.styleHint{margin-top:8px;font-size:12.5px;color:var(--md-sys-color-on-surface-variant)}
+/* ===== Editor ===== */
+#editorWrap{
+  flex:1;min-height:72px;position:relative;overflow:hidden;
+  border:1.5px dashed var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-m);
+  background:var(--md-sys-color-surface-container-low);
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .15s,background .15s;
+}
+#editorWrap.paper{background:linear-gradient(160deg,#f8f1de,#eee2c6);border-style:solid;border-color:var(--md-sys-color-outline-variant)}
+#editorWrap.drag{border-color:var(--md-sys-color-primary);background:var(--md-sys-color-primary-container)}
+#editor{max-width:100%;max-height:100%;display:none;touch-action:none;cursor:crosshair}
+#dropHint{text-align:center;padding:18px;color:var(--md-sys-color-on-surface-variant);font-size:14.5px;line-height:1.7}
+#dropHint b{color:var(--md-sys-color-on-surface);font-size:15.5px}
+.toolbar{flex:none;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;margin-top:9px}
+.toolbar .sp{flex:1}
+.toolbar label{font-size:14px;color:var(--md-sys-color-on-surface-variant);display:flex;align-items:center;gap:6px}
+.swatches{display:flex;gap:6px;align-items:center}
+.swatch{
+  width:27px;height:27px;min-height:27px;padding:0;border-radius:50%;
+  border:2px solid var(--md-sys-color-surface-container-lowest);
+  box-shadow:0 0 0 1px var(--md-sys-color-outline-variant);
+}
+.swatch.on{box-shadow:0 0 0 2px var(--md-sys-color-primary)}
+textarea{height:46px;resize:none;line-height:1.55}
+.noteField{margin-top:9px}
+/* ===== Chips（動作勾選） ===== */
+.actionsRow{flex:none;display:flex;align-items:center;gap:9px;flex-wrap:nowrap;margin-top:10px}
+#actionsLabel{font-size:13.5px;font-weight:600;color:var(--md-sys-color-on-surface-variant)}
+.checks{display:flex;gap:8px;flex-wrap:wrap}
+.checks label{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  min-height:36px;padding:5px 14px;border-radius:var(--md-sys-shape-full);
+  border:1px solid var(--md-sys-color-outline);
+  font-size:14.5px;font-weight:500;color:var(--md-sys-color-on-surface-variant);
+  background:var(--md-sys-color-surface-container-lowest);
+  transition:background .15s,color .15s,border-color .15s;user-select:none;
+}
+.checks label:has(input:checked){
+  background:var(--md-sys-color-secondary-container);
+  border-color:transparent;
+  color:var(--md-sys-color-on-secondary-container);font-weight:700;
+}
+.checks input{position:absolute;opacity:0;width:0;height:0}
+.checks label:focus-within{outline:2px solid var(--md-sys-color-primary);outline-offset:2px}
+/* ===== Submit bar ===== */
+.submitBar{
+  flex:none;display:flex;align-items:center;gap:12px;
+  background:var(--md-sys-color-surface-container-lowest);
+  border:1px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-l);box-shadow:var(--shadow-1);
+  padding:12px 16px;
+}
+.submitBar .step{margin-right:-2px}
+.submitBar .grow{flex:1;min-width:0}
+#status{font-size:13px;line-height:1.5;white-space:pre-wrap;max-height:42px;overflow:hidden;color:var(--md-sys-color-on-surface-variant)}
+#status a{color:var(--md-sys-color-primary);font-weight:600;word-break:break-all}
+#status.err{color:var(--md-sys-color-error)}
+#status.ok{color:var(--md-sys-color-primary)}
+#submit{min-height:52px;padding:12px 34px;font-size:16.5px;border-radius:var(--md-sys-shape-full)}
+/* ===== Mobile ===== */
+@media(max-width:900px){
+  .appbar{padding:7px 14px;gap:10px}
+  .brand h1{font-size:16.5px}
+  .brand p{display:none}
+  .brand .mark{width:34px;height:34px;border-radius:11px}
+  .summary{display:none}
+  .layout{grid-template-columns:1fr;grid-template-rows:minmax(0,31%) minmax(0,69%);gap:9px;padding:9px 11px 11px}
+  .card{padding:10px 13px;border-radius:var(--md-sys-shape-m)}
+  .cardHead{margin-bottom:7px;gap:8px;flex-wrap:nowrap}
+  .cardHead .sub{display:none}
+  .cardHead h2{font-size:15.5px;white-space:nowrap}
+  .step{width:23px;height:23px;font-size:13px}
+  .cardHead label.field>span{display:none}
+  #projectSel{min-height:38px;padding:6px 10px;font-size:14px}
+  #loadForEdit{min-height:38px;padding:6px 14px;font-size:13.5px}
+  .segmented button{padding:5px 11px;font-size:13px;min-height:34px}
+  #tabs{margin-bottom:8px !important}
+  .transport{margin-top:7px;gap:5px;flex-wrap:nowrap}
+  .transport .bgGroup{display:none}
+  .transport label{gap:5px;font-size:13px}
+  #fps{width:74px !important}
+  button.small{min-height:34px;padding:5px 12px;font-size:13.5px}
+  .inspector{gap:9px}
+  .inspector .card{padding:9px 13px}
+  .fieldGrid{gap:8px}
+  .field>span{display:none}
+  .noteField>span{display:block;font-size:12px}
+  select,input[type=text]{min-height:38px;padding:7px 11px;font-size:14px}
+  .styleBlock{margin-top:8px}
+  #styleDesc{display:none}
+  .styleHint{display:none}
+  .styleRow button{min-height:38px;padding:7px 12px;font-size:13.5px}
+  #editorWrap{min-height:56px}
+  #dropHint{padding:8px;font-size:12.5px;line-height:1.5}
+  #dropHint br{display:none}
+  #dropHint b{font-size:14px}
+  .toolbar{flex-wrap:nowrap;margin-top:7px;gap:5px}
+  .toolbar label{font-size:0;gap:2px}
+  #brush{width:34px !important}
+  #pickBtn{padding:5px 10px;font-size:13px}
+  .swatches{gap:4px}
+  .swatch{width:24px;height:24px;min-height:24px}
+  #undo,#clear{padding:5px 7px;font-size:12.5px}
+  textarea{height:38px;padding:8px 11px;font-size:14px}
+  .noteField{margin-top:7px}
+  .actionsRow{margin-top:7px;overflow-x:auto;padding-bottom:2px}
+  #actionsLabel{display:none}
+  .actionsRow{overflow-x:visible}
+  .checks{gap:5px}
+  .checks label{padding:4px 10px;font-size:12.5px}
+  .checks{flex-wrap:nowrap}
+  .checks label{min-height:32px;padding:4px 12px;font-size:13px;white-space:nowrap}
+  #submit{min-height:46px;padding:9px 20px;font-size:15px}
+  #download{padding:8px 14px;font-size:13.5px;min-height:42px}
+  .submitBar{padding:9px 11px;border-radius:var(--md-sys-shape-m);gap:8px}
+  .submitBar .step{display:none}
+  #status{font-size:11px;max-height:34px}
+}
 </style>
 </head>
 <body>
-<div class="layout">
-  <section class="card">
-    <div class="headRow">
+<header class="appbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 3.8c-5.5-.6-11 2.2-13.7 7.1C4.4 14.7 3.6 19 3.4 20.6c1.6-.2 5.9-1 9.7-3.1 4.9-2.7 7.7-8.2 7.1-13.7Z"/><path d="M3.4 20.6C6 15.5 10.5 10.5 16 6.5"/></svg>
+    </span>
+    <div>
       <h1>手繪動物動畫工作台</h1>
-      <span class="sp"></span>
-      <label>已完成專案
-        <select id="projectSel"></select>
-      </label>
-      <button id="loadForEdit" class="primary">載入立繪批註</button>
+      <p>上傳照片 → 手繪立繪 → 圈選批註 → 動畫製作</p>
     </div>
-    <div class="tabs" id="tabs"></div>
+  </div>
+  <span class="sp"></span>
+  <div class="summary" id="summary" aria-live="polite"></div>
+</header>
+
+<main class="layout">
+  <!-- 左：舞台預覽 -->
+  <section class="card" aria-label="預覽舞台">
+    <div class="cardHead">
+      <span class="step">2</span>
+      <h2>預覽</h2>
+      <span class="sub">原圖與立繪對照，動作即時播放</span>
+      <span class="sp"></span>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px">
+        <span>已完成專案</span>
+        <select id="projectSel" style="width:auto;min-height:42px"></select>
+      </label>
+      <button id="loadForEdit" class="tonal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <span id="loadForEditLabel">載入立繪批註</span>
+      </button>
+    </div>
+    <div class="segmented" id="tabs" role="tablist" style="margin-bottom:12px;align-self:flex-start"></div>
     <div class="stageWrap bg-paper" id="stageWrap">
       <canvas id="stage" class="stage" width="384" height="320"></canvas>
     </div>
-    <div class="row">
-      <button id="play">暫停</button>
-      <button id="restart">重播</button>
-      <label>FPS <input id="fps" type="range" min="2" max="24" step="1" value="4" style="vertical-align:middle;width:110px"> <span id="fpsv">4</span></label>
-      <span class="sp" style="flex:1"></span>
-      <span>底色</span>
-      <button data-bg="bg-paper" class="bgbtn on">紙面</button>
-      <button data-bg="bg-checker" class="bgbtn">棋盤</button>
-      <button data-bg="bg-night" class="bgbtn">夜色</button>
+    <div class="transport">
+      <div class="group">
+        <button id="play" class="tonal small"></button>
+        <button id="restart" class="text small">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          重播
+        </button>
+      </div>
+      <label>FPS <input id="fps" type="range" min="2" max="24" step="1" value="4" style="width:110px"> <span id="fpsv">4</span></label>
+      <span class="sp"></span>
+      <div class="group bgGroup">
+        <label>底色</label>
+        <div class="segmented">
+          <button data-bg="bg-paper" class="bgbtn on">紙面</button>
+          <button data-bg="bg-checker" class="bgbtn">棋盤</button>
+          <button data-bg="bg-night" class="bgbtn">夜色</button>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="card">
-    <div class="headRow"><h2>上傳圖像・圈選批註</h2></div>
-    <div class="formGrid">
-      <label>專案名稱（動物名）
-        <input type="text" id="project" placeholder="例：小水鴨、石虎、台灣藍鵲">
+  <!-- 右：inspector -->
+  <div class="inspector">
+    <section class="card" aria-label="專案與風格">
+      <div class="cardHead">
+        <span class="step">1</span>
+        <h2>專案與風格</h2>
+        <span class="sub">先決定要做什麼、什麼畫風</span>
+      </div>
+      <div class="fieldGrid">
+        <label class="field"><span>專案名稱（動物名）</span>
+          <input type="text" id="project" placeholder="例：小水鴨、石虎、台灣藍鵲">
+        </label>
+        <label class="field"><span>需求類型</span>
+          <select id="reqType">
+            <option value="製作手繪立繪">製作手繪立繪</option>
+            <option value="批註修改">批註修改</option>
+            <option value="確認定稿做動畫">確認定稿做動畫</option>
+            <option value="換風格重製">換風格重製</option>
+          </select>
+        </label>
+      </div>
+      <div class="styleBlock">
+        <div class="styleRow">
+          <label class="field"><span>立繪風格</span>
+            <select id="styleSel"></select>
+          </label>
+          <button type="button" id="restyleBtn" class="outlined">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+            以所選風格重製
+          </button>
+        </div>
+        <div id="styleDesc"></div>
+        <div class="styleHint">已生成的專案想換風格：選新風格後按「以所選風格重製」，或載入立繪批註後改選風格，類型會自動切換。</div>
+      </div>
+    </section>
+
+    <section class="card grow" aria-label="上傳與圈選批註">
+      <div class="cardHead">
+        <span class="step">2</span>
+        <h2>上傳圖像・圈選批註</h2>
+        <span class="sub">用畫筆圈出要改的地方</span>
+      </div>
+      <div id="editorWrap">
+        <div id="dropHint"><b>把圖拖進來，或點「選擇圖片」</b><br>已完成的動物：左側選專案後按「載入立繪批註」，立繪會進到這裡圈選</div>
+        <canvas id="editor"></canvas>
+      </div>
+      <div class="toolbar">
+        <button type="button" id="pickBtn" class="tonal small">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          選擇圖片
+        </button>
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
+        <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5" style="width:58px"></label>
+        <span class="sp"></span>
+        <button id="undo" class="text small">復原</button>
+        <button id="clear" class="text small">清除</button>
+      </div>
+      <label class="field noteField"><span>批註說明（圈選處要怎麼改）</span>
+        <textarea id="note" placeholder="例：紅圈處眼罩綠色太淡，請加深；尾巴請加長"></textarea>
       </label>
-      <label>需求類型
-        <select id="reqType">
-          <option value="製作手繪立繪">製作手繪立繪</option>
-          <option value="批註修改">批註修改</option>
-          <option value="確認定稿做動畫">確認定稿做動畫</option>
-          <option value="換風格重製">換風格重製</option>
-        </select>
-      </label>
+      <div class="actionsRow">
+        <span id="actionsLabel">想要的動作</span>
+        <div class="checks" id="actionChecks"></div>
+      </div>
+    </section>
+
+    <div class="submitBar">
+      <span class="step">3</span>
+      <div class="grow"><div id="status">確認專案、風格與批註後，按「送出製作」。</div></div>
+      <button id="download" class="outlined">下載標註圖</button>
+      <button id="submit" class="filled">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        送出製作
+      </button>
     </div>
-    <div class="styleRow">
-      <label>立繪風格
-        <select id="styleSel"></select>
-      </label>
-      <span id="styleDesc"></span>
-      <button type="button" id="restyleBtn">以所選風格重製目前專案</button>
-    </div>
-    <div class="styleHint">已生成的專案想換風格：先在上方選新風格，再按「以所選風格重製目前專案」送出即可（或載入立繪批註後改選新風格，類型會自動切為換風格重製）。</div>
-    <div id="editorWrap">
-      <div id="dropHint">把圖拖進來，或點下方「選擇圖片」<br>已完成的動物：左上選專案後按「載入立繪批註修改」，立繪會進到這裡圈選</div>
-      <canvas id="editor"></canvas>
-    </div>
-    <div class="row">
-      <button type="button" id="pickBtn">選擇圖片</button>
-      <input type="file" id="file" accept="image/*" hidden>
-      <button id="undo">復原一筆</button>
-      <button id="clear">清除筆跡</button>
-      <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5" style="vertical-align:middle;width:80px"></label>
-    </div>
-    <label style="display:block;margin-top:8px">批註說明（圈選處要怎麼改）
-      <textarea id="note" placeholder="例：紅圈處眼罩綠色太淡，請加深；尾巴請加長"></textarea>
-    </label>
-    <div class="row">
-      <span id="actionsLabel">想要的動作</span>
-      <div class="checks" id="actionChecks"></div>
-    </div>
-    <div class="row">
-      <button id="submit" class="primary">送出製作</button>
-      <button id="download">下載標註圖</button>
-    </div>
-    <div id="status"></div>
-  </section>
-</div>
+  </div>
+</main>
 
 <script src="assets/sheet-data.js"></script>
 <script src="assets/teal-portrait-data.js"></script>
@@ -175,7 +482,7 @@ function renderTabs() {
         fpsEl.value = fps; fpsv.textContent = fps;
       }
       [...tabs.children].forEach(x => x.className = x.textContent === name ? "on" : "");
-      document.getElementById("loadForEdit").textContent =
+      document.getElementById("loadForEditLabel").textContent =
         ACTIONS.includes(name) ? "載入「" + name + "」批註" : "載入立繪批註";
     };
     tabs.appendChild(b);
@@ -185,12 +492,16 @@ renderTabs();
 sel.onchange = () => {
   proj = PROJECTS[+sel.value]; loadProjectAssets(); frameF = 0;
   view = "立繪";
-  document.getElementById("loadForEdit").textContent = "載入立繪批註";
+  document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
   renderTabs();
 };
 fpsEl.oninput = () => { fps = +fpsEl.value; fpsv.textContent = fps; };
-document.getElementById("play").onclick = e => {
-  playing = !playing; e.target.textContent = playing ? "暫停" : "播放";
+const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>暫停';
+const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5Z"/></svg>播放';
+const playBtn = document.getElementById("play");
+playBtn.innerHTML = ICON_PAUSE;
+playBtn.onclick = () => {
+  playing = !playing; playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
 };
 document.getElementById("restart").onclick = () => { frameF = 0; };
 document.querySelectorAll(".bgbtn").forEach(b => {
@@ -313,6 +624,19 @@ const wrap = document.getElementById("editorWrap");
 const editor = document.getElementById("editor"), ectx = editor.getContext("2d");
 const hint = document.getElementById("dropHint");
 let img = null, strokes = [], current = null, baseProject = "", targetAction = "";
+let brushColor = "#e5322d";
+const BRUSH_COLORS = ["#e5322d", "#1d6fd1", "#1e9e57", "#f59e0b"];
+const swBox = document.getElementById("swatches");
+BRUSH_COLORS.forEach(c => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "swatch" + (c === brushColor ? " on" : "");
+  b.style.background = c; b.title = "畫筆顏色"; b.setAttribute("aria-label", "畫筆顏色 " + c);
+  b.onclick = () => {
+    brushColor = c;
+    [...swBox.children].forEach(x => x.classList.toggle("on", x === b));
+  };
+  swBox.appendChild(b);
+});
 document.getElementById("pickBtn").onclick = () => document.getElementById("file").click();
 document.getElementById("file").onchange = e => { if (e.target.files[0]) loadFile(e.target.files[0]); };
 ["dragover","dragenter"].forEach(ev => wrap.addEventListener(ev, e => { e.preventDefault(); wrap.classList.add("drag"); }));
@@ -394,6 +718,7 @@ function setActionChecks(list) {
   updateActionsLabel();
 }
 function updateActionsLabel() {
+  if (typeof updateSummary === "function") updateSummary();
   const type = document.getElementById("reqType").value;
   document.getElementById("actionsLabel").textContent =
     type === "批註修改" ? "有同樣問題、要一起修的動作"
@@ -404,8 +729,9 @@ function redraw() {
   if (!img) return;
   ectx.clearRect(0, 0, editor.width, editor.height);
   ectx.drawImage(img, 0, 0, editor.width, editor.height);
-  ectx.strokeStyle = "#e5322d"; ectx.lineCap = "round"; ectx.lineJoin = "round";
+  ectx.lineCap = "round"; ectx.lineJoin = "round";
   for (const s of strokes.concat(current ? [current] : [])) {
+    ectx.strokeStyle = s.color || "#e5322d";
     ectx.lineWidth = s.width;
     ectx.beginPath();
     s.points.forEach((p, i) => {
@@ -422,7 +748,7 @@ function pos(e) {
 editor.addEventListener("pointerdown", e => {
   if (!img) return;
   editor.setPointerCapture(e.pointerId);
-  current = { width: +document.getElementById("brush").value, points: [pos(e)] };
+  current = { width: +document.getElementById("brush").value, color: brushColor, points: [pos(e)] };
 });
 editor.addEventListener("pointermove", e => {
   if (!current) return;
@@ -444,9 +770,10 @@ function compositeDataURL() {
   const x = c.getContext("2d");
   if (baseProject) { x.fillStyle = "#f3ecd9"; x.fillRect(0, 0, c.width, c.height); }
   x.drawImage(img, 0, 0, c.width, c.height);
-  x.strokeStyle = "#e5322d"; x.lineCap = "round"; x.lineJoin = "round";
+  x.lineCap = "round"; x.lineJoin = "round";
   const wScale = c.width / editor.width;
   for (const s of strokes) {
+    x.strokeStyle = s.color || "#e5322d";
     x.lineWidth = Math.max(2, s.width * wScale);
     x.beginPath();
     s.points.forEach((p, i) => {
@@ -463,6 +790,21 @@ document.getElementById("download").onclick = () => {
   const a = document.createElement("a");
   a.href = url; a.download = "annotated.png"; a.click();
 };
+
+/* ---------- 頂欄狀態摘要 ---------- */
+function updateSummary() {
+  const el = document.getElementById("summary");
+  if (!el) return;
+  const parts = [];
+  if (proj) parts.push('<span class="tag">' + proj.name + '</span>');
+  parts.push('<span class="tag style">' + currentStyle().label + '</span>');
+  parts.push('<span class="tag">' + document.getElementById("reqType").value + '</span>');
+  el.innerHTML = parts.join("");
+}
+sel.addEventListener("change", updateSummary);
+styleSel.addEventListener("change", updateSummary);
+document.getElementById("reqType").addEventListener("change", updateSummary);
+updateSummary();
 
 /* ---------- 送出 ---------- */
 const statusEl = document.getElementById("status");
