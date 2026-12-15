@@ -162,6 +162,18 @@ canvas.stage{position:absolute;inset:0;width:100%;height:100%;display:block}
   font-size:13px;font-weight:700;border-radius:var(--md-sys-shape-full);padding:5px 14px;box-shadow:var(--shadow-1);
 }
 .stageWrap.annotating .annoBadge{display:block}
+
+/* ===== 新製作：舞台中央上傳 ===== */
+#stageUpload{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+body[data-mode="new"] .stageWrap:not(.hasImg) #stageUpload{display:flex}
+#pickBtn{min-height:58px;padding:14px 38px;font-size:18px;border-radius:var(--md-sys-shape-full)}
+#stageUpload .dropHint{font-size:15px;font-weight:600;color:var(--md-sys-color-on-surface-variant)}
+#stageUpload .dropSub{font-size:13.5px;color:var(--md-sys-color-on-surface-variant);opacity:.85}
+#replaceBtn{position:absolute;top:12px;right:12px;z-index:3;display:none;
+  background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 92%,transparent);
+  border:1px solid var(--md-sys-color-outline-variant);box-shadow:var(--shadow-1)}
+body[data-mode="new"] .stageWrap.hasImg #replaceBtn{display:inline-flex}
 #annoToggle[aria-pressed="true"]{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
 .bg-paper{background:linear-gradient(160deg,#f8f1de,#eee2c6)}
 .bg-checker{background:repeating-conic-gradient(#c3cbc0 0 25%,#eef0ea 0 50%) 0 0/28px 28px}
@@ -341,7 +353,9 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
   .styleBlock{margin-top:8px}
   .styleRow button{min-height:38px;padding:7px 12px;font-size:13.5px}
   .uploadRow{gap:8px}
-  #pickBtn{min-height:38px}
+  #pickBtn{min-height:52px;padding:12px 30px;font-size:16.5px}
+  #stageUpload{gap:10px;padding:16px}
+  #stageUpload .dropHint{font-size:14px}
   .annoBar{bottom:8px;padding:5px 9px;gap:5px}
   .annoBar label{font-size:0;gap:2px}
   #brush{width:32px !important}
@@ -389,6 +403,16 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
       <canvas id="stage" class="stage"></canvas>
       <canvas id="annoCanvas" aria-label="批註畫布"></canvas>
       <div class="annoBadge">批註模式・直接在圖上圈選</div>
+      <div id="stageUpload">
+        <button type="button" id="pickBtn" class="filled">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          上傳圖片
+        </button>
+        <div class="dropHint">或把動物照片拖進來</div>
+        <div class="dropSub">上傳後可直接在圖上圈選要強調的特徵</div>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+      <button type="button" id="replaceBtn" class="text small">換一張</button>
       <div class="annoBar" role="toolbar" aria-label="畫筆工具">
         <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
         <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5" style="width:64px"></label>
@@ -429,19 +453,11 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
       <button type="button" id="modeEdit" role="tab" aria-selected="true" class="on">編輯既有</button>
     </div>
 
-    <section class="card" aria-label="第一步">
+    <section class="card" aria-label="選專案" data-mode-show="edit">
       <div class="cardHead">
         <span class="step">1</span>
-        <h2 data-mode-show="new">上傳圖片</h2>
         <h2 data-mode-show="edit">選專案</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="新製作：上傳動物照片（或把圖拖到左側舞台），圖會放大顯示，可直接圈選要強調的特徵。編輯既有：選已完成專案，按旁邊的「載入批註」把立繪或目前動作幀載入舞台圈選。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
-      </div>
-      <div class="uploadRow" data-mode-show="new">
-        <button type="button" id="pickBtn" class="tonal">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-          上傳圖片
-        </button>
-        <input type="file" id="file" accept="image/*" hidden>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="選已完成專案，按旁邊的「載入批註」把立繪或目前動作幀載入左側舞台圈選。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       </div>
       <div class="projRow" data-mode-show="edit">
         <select id="projectSel" aria-label="已完成專案"></select>
@@ -459,12 +475,12 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
       </label>
     </section>
 
-    <section class="card grow" aria-label="第二步">
+    <section class="card grow" aria-label="名稱風格與動作">
       <div class="cardHead">
-        <span class="step">2</span>
+        <span class="step" id="stepMain">2</span>
         <h2 data-mode-show="new">名稱、風格與動作</h2>
         <h2 data-mode-show="edit">批註與動作</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第二步" data-body="新製作：填動物名、選立繪風格與想要的動作，可在批註說明補充特徵重點。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改，並勾選相關動作；選「換風格重製」時在這裡挑新風格。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="名稱、風格與動作／批註與動作" data-body="新製作：填動物名、選立繪風格與想要的動作，可在批註說明補充特徵重點。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改，並勾選相關動作；選「換風格重製」時在這裡挑新風格。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       </div>
       <label class="field" data-mode-show="new"><span>專案名稱（動物名）</span>
         <input type="text" id="project" placeholder="例：小水鴨、石虎、台灣藍鵲">
@@ -490,7 +506,7 @@ body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgG
     </section>
 
     <div class="submitBar">
-      <span class="step">3</span>
+      <span class="step" id="stepSubmit">3</span>
       <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="送出製作" data-body="確認圈選、批註說明與選項後，按「送出製作」建立製作單；完成後會更新到專案清單。「下載標註圖」可先把圈選圖存到本機。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       <div class="grow"><div id="status">尚未送出。</div></div>
       <button id="download" class="outlined">下載標註圖</button>
@@ -565,6 +581,7 @@ renderTabs();
 sel.onchange = () => {
   proj = PROJECTS[+sel.value]; loadProjectAssets(); frameF = 0;
   img = null; strokes = []; baseProject = ""; targetAction = ""; annoView = "";
+  syncStageUpload();
   applyProjectStyle(); redrawAnno();
   if (annotating) setAnnotating(false);
   view = "立繪";
@@ -673,15 +690,7 @@ function draw(t) {
     sctx.drawImage(img, r.x, r.y, r.w, r.h);
     return;
   }
-  if (mode === "new") {
-    sctx.fillStyle = "#565d4e"; sctx.textAlign = "center";
-    sctx.font = "600 19px 'Noto Sans TC',sans-serif";
-    sctx.fillText("把動物照片拖進來，或按右邊「上傳圖片」", stageW / 2, stageH / 2 - 14);
-    sctx.font = "14.5px 'Noto Sans TC',sans-serif";
-    sctx.fillStyle = "#8a8d7c";
-    sctx.fillText("上傳後可直接在圖上圈選要強調的特徵", stageW / 2, stageH / 2 + 20);
-    return;
-  }
+  if (mode === "new") return; /* 空狀態由舞台中央上傳按鈕呈現 */
   if (view === "立繪" || view === "原圖") {
     const im = view === "原圖" ? originalImg : portraitImg;
     if (im.complete && im.naturalWidth > 1) {
@@ -802,7 +811,11 @@ BRUSH_COLORS.forEach(c => {
   swBox.appendChild(b);
 });
 document.getElementById("pickBtn").onclick = () => document.getElementById("file").click();
-document.getElementById("file").onchange = e => { if (e.target.files[0]) loadFile(e.target.files[0]); };
+document.getElementById("replaceBtn").onclick = () => document.getElementById("file").click();
+function syncStageUpload() {
+  stageWrap.classList.toggle("hasImg", !!img);
+}
+document.getElementById("file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadFile(f); };
 ["dragover","dragenter"].forEach(ev => wrap.addEventListener(ev, e => { e.preventDefault(); wrap.classList.add("drag"); }));
 ["dragleave","drop"].forEach(ev => wrap.addEventListener(ev, e => { e.preventDefault(); wrap.classList.remove("drag"); }));
 wrap.addEventListener("drop", e => {
@@ -811,12 +824,16 @@ wrap.addEventListener("drop", e => {
 });
 function setEditorImage(im, paper, viewName) {
   img = im; strokes = []; editPaper = !!paper; annoView = viewName || view;
+  syncStageUpload();
   setAnnotating(true);
 }
+let currentObjectUrl = "";
 function loadFile(file) {
   const url = URL.createObjectURL(file);
   const im = new Image();
-  im.onload = () => { baseProject = ""; targetAction = ""; setEditorImage(im, false, ""); URL.revokeObjectURL(url);
+  im.onload = () => { baseProject = ""; targetAction = ""; setEditorImage(im, false, "");
+    if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = url; /* 保留 URL，否則畫布逐幀繪製會空白 */
     setStatus("圖片已進左側舞台，直接在圖上圈選要強調或修改的地方，填專案名稱與批註後送出。", "ok"); };
   im.src = url;
 }
@@ -1088,10 +1105,13 @@ function setMode(next) {
       ACTIONS.includes(view) ? "載入「" + view + "」批註" : "載入立繪批註";
     if (!baseProject) applyProjectStyle();
   }
+  document.getElementById("stepMain").textContent = next === "new" ? "1" : "2";
+  document.getElementById("stepSubmit").textContent = next === "new" ? "2" : "3";
+  syncStageUpload();
   syncRestyleType(); updateActionsLabel(); redrawAnno();
   setStatus(next === "new"
     ? (img ? "新製作：圖已在舞台，可圈選特徵，填名稱與風格後送出。"
-           : "新製作：先上傳圖片，再填名稱、選風格與動作。")
+           : "新製作：按左側舞台中央「上傳圖片」（或拖圖進來），再填名稱、選風格與動作。")
     : "編輯既有：選專案後按「載入批註」圈選修改，或選需求類型後送出。", "ok");
 }
 document.getElementById("modeNew").onclick = () => setMode("new");
