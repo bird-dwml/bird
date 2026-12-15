@@ -142,8 +142,9 @@ button.small{min-height:36px;padding:5px 14px;font-size:14px}
   box-shadow:inset 0 1px 4px rgba(34,39,31,.06);
 }
 canvas.stage{position:absolute;inset:0;width:100%;height:100%;display:block}
-#annoCanvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:crosshair}
-.stageWrap.annotating #annoCanvas{display:block}
+#annoCanvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:crosshair;pointer-events:none}
+.stageWrap.annotating #annoCanvas{display:block;pointer-events:auto}
+.stageWrap.hasStrokes #annoCanvas{display:block}
 .stageWrap.annotating{outline:2px solid var(--md-sys-color-primary);outline-offset:-2px}
 .stageWrap.drag{outline:2px dashed var(--md-sys-color-primary);outline-offset:-6px}
 .annoBar{
@@ -260,10 +261,11 @@ textarea{height:52px;resize:none;line-height:1.55}
 }
 /* ===== Info (!) popover ===== */
 .infoBtn{flex:none;width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;
-  border:1.5px solid var(--md-sys-color-outline);color:var(--md-sys-color-on-surface-variant);
-  background:transparent;display:inline-grid;place-items:center;vertical-align:middle}
-.infoBtn:hover,.infoBtn[aria-expanded="true"]{background:var(--md-sys-color-secondary-container);
-  color:var(--md-sys-color-on-secondary-container);border-color:transparent}
+  border:1.5px solid #c99a5b;color:#7a4d16;
+  background:var(--md-sys-color-tertiary-container);display:inline-grid;place-items:center;vertical-align:middle;
+  box-shadow:var(--shadow-1)}
+.infoBtn:hover,.infoBtn[aria-expanded="true"]{background:var(--md-sys-color-tertiary);
+  color:#fff7ea;border-color:var(--md-sys-color-tertiary)}
 #infoPop{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 24px));display:none;
   background:var(--md-sys-color-surface-container-lowest);color:var(--md-sys-color-on-surface);
   border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-m);
@@ -274,6 +276,29 @@ textarea{height:52px;resize:none;line-height:1.55}
 .projGroup{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-left:auto}
 .headRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;min-width:0}
 .field>span .infoBtn{margin-left:4px;width:20px;height:20px;min-height:20px}
+/* ===== 模式切換：新製作 / 編輯既有 ===== */
+.modeSwitch{flex:none;display:flex;background:var(--md-sys-color-surface-container);
+  border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-full);
+  padding:4px;gap:4px;box-shadow:var(--shadow-1)}
+.modeSwitch button{flex:1;min-height:44px;font-size:15.5px;color:var(--md-sys-color-on-surface-variant)}
+.modeSwitch button.on{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);
+  box-shadow:var(--shadow-1);font-weight:700}
+[data-mode-show]{display:none !important}
+body[data-mode="new"] [data-mode-show="new"]{display:block !important}
+body[data-mode="edit"] [data-mode-show="edit"]{display:block !important}
+body[data-mode="new"] .uploadRow[data-mode-show="new"]{display:flex !important}
+body[data-mode="edit"] .projRow[data-mode-show="edit"]{display:flex !important}
+body[data-mode="new"] .fieldGrid[data-mode-show="new"]{display:grid !important}
+.projRow{display:flex;gap:8px;align-items:stretch}
+.projRow select{flex:1;min-width:0}
+.projRow button{flex:none}
+.reqRow{margin-top:10px}
+#styleRowWrap{display:none}
+body[data-mode="new"] #styleRowWrap{display:block}
+body[data-mode="edit"].restyle #styleRowWrap{display:block}
+body[data-mode="new"] #restyleBtn{display:none}
+body[data-mode="new"] #tabs,body[data-mode="new"] .transport .playGroup,
+body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgGroup{display:none}
 /* ===== Mobile ===== */
 @media(max-width:900px){
   .appbar{padding:7px 14px;gap:10px}
@@ -301,7 +326,13 @@ textarea{height:52px;resize:none;line-height:1.55}
   #restart{display:none}
   #annoToggle{padding:5px 12px;font-size:13px}
   button.small{min-height:34px;padding:5px 12px;font-size:13.5px}
-  .inspector{gap:9px}
+  .inspector{gap:8px}
+  .modeSwitch{padding:3px}
+  .modeSwitch button{min-height:38px;font-size:14.5px}
+  .layout{grid-template-rows:minmax(0,37%) minmax(0,63%)}
+  .noteField textarea{min-height:46px}
+  .projRow button{padding:6px 12px;font-size:13.5px;min-height:38px}
+  .reqRow{margin-top:7px}
   .inspector .card{padding:9px 13px}
   .fieldGrid{gap:8px}
   .field>span{display:none}
@@ -331,7 +362,7 @@ textarea{height:52px;resize:none;line-height:1.55}
 }
 </style>
 </head>
-<body>
+<body data-mode="edit">
 <header class="appbar">
   <div class="brand">
     <span class="mark" aria-hidden="true">
@@ -350,20 +381,9 @@ textarea{height:52px;resize:none;line-height:1.55}
   <!-- 左：舞台預覽 -->
   <section class="card" aria-label="預覽舞台">
     <div class="cardHead">
-      <span class="step">2</span>
-      <h2>預覽</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="預覽與批註" data-body="分頁切換原圖／立繪對照，動作分頁即時播放（可調 FPS 與底色）。按「批註模式」或「載入批註」後，直接在圖上圈選要改的地方；畫筆顏色、筆粗、復原、清除在舞台下方工具列。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      <h2 id="stageTitle">預覽</h2>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="預覽與批註" data-body="編輯既有：分頁切換原圖／立繪對照，動作分頁即時播放（可調 FPS 與底色）。新製作：上傳的圖片會顯示在這裡。按「批註模式」後直接在圖上圈選；圈完按「完成圈選」，筆跡會保留，再次打開批註模式可繼續圈，直到按「清除」或換圖／換專案。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       <div class="segmented" id="tabs" role="tablist"></div>
-      <div class="projGroup">
-      <label class="field" style="flex-direction:row;align-items:center;gap:8px">
-        <span>已完成專案</span>
-        <select id="projectSel" style="width:auto;min-height:42px"></select>
-      </label>
-      <button id="loadForEdit" class="tonal">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-        <span id="loadForEditLabel">載入立繪批註</span>
-      </button>
-      </div>
     </div>
     <div class="stageWrap bg-paper" id="stageWrap">
       <canvas id="stage" class="stage"></canvas>
@@ -378,14 +398,14 @@ textarea{height:52px;resize:none;line-height:1.55}
       </div>
     </div>
     <div class="transport">
-      <div class="group">
+      <div class="group playGroup">
         <button id="play" class="tonal small"></button>
         <button id="restart" class="text small">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
           重播
         </button>
       </div>
-      <label>FPS <input id="fps" type="range" min="2" max="24" step="1" value="4" style="width:110px"> <span id="fpsv">4</span></label>
+      <label class="fpsGroup">FPS <input id="fps" type="range" min="2" max="24" step="1" value="4" style="width:110px"> <span id="fpsv">4</span></label>
       <button id="annoToggle" class="tonal small" type="button" aria-pressed="false">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
         批註模式
@@ -402,28 +422,54 @@ textarea{height:52px;resize:none;line-height:1.55}
     </div>
   </section>
 
-  <!-- 右：inspector -->
+  <!-- 右：inspector（先分新製作 / 編輯既有） -->
   <div class="inspector">
-    <section class="card" aria-label="專案與風格">
+    <div class="modeSwitch" role="tablist" aria-label="工作模式">
+      <button type="button" id="modeNew" role="tab" aria-selected="false">新製作</button>
+      <button type="button" id="modeEdit" role="tab" aria-selected="true" class="on">編輯既有</button>
+    </div>
+
+    <section class="card" aria-label="第一步">
       <div class="cardHead">
         <span class="step">1</span>
-        <h2>專案與風格</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="專案與風格" data-body="先填動物名、選需求類型與立繪風格。需求類型：製作手繪立繪（新動物）、批註修改（改已生成的立繪或動作）、確認定稿做動畫、換風格重製。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+        <h2 data-mode-show="new">上傳圖片</h2>
+        <h2 data-mode-show="edit">選專案</h2>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="新製作：上傳動物照片（或把圖拖到左側舞台），圖會放大顯示，可直接圈選要強調的特徵。編輯既有：選已完成專案，按旁邊的「載入批註」把立繪或目前動作幀載入舞台圈選。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       </div>
-      <div class="fieldGrid">
-        <label class="field"><span>專案名稱（動物名）</span>
-          <input type="text" id="project" placeholder="例：小水鴨、石虎、台灣藍鵲">
-        </label>
-        <label class="field"><span>需求類型</span>
-          <select id="reqType">
-            <option value="製作手繪立繪">製作手繪立繪</option>
-            <option value="批註修改">批註修改</option>
-            <option value="確認定稿做動畫">確認定稿做動畫</option>
-            <option value="換風格重製">換風格重製</option>
-          </select>
-        </label>
+      <div class="uploadRow" data-mode-show="new">
+        <button type="button" id="pickBtn" class="tonal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          上傳圖片
+        </button>
+        <input type="file" id="file" accept="image/*" hidden>
       </div>
-      <div class="styleBlock">
+      <div class="projRow" data-mode-show="edit">
+        <select id="projectSel" aria-label="已完成專案"></select>
+        <button id="loadForEdit" class="tonal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          <span id="loadForEditLabel">載入立繪批註</span>
+        </button>
+      </div>
+      <label class="field reqRow" data-mode-show="edit"><span>需求類型</span>
+        <select id="reqType">
+          <option value="批註修改">批註修改</option>
+          <option value="確認定稿做動畫">確認定稿做動畫</option>
+          <option value="換風格重製">換風格重製</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="card grow" aria-label="第二步">
+      <div class="cardHead">
+        <span class="step">2</span>
+        <h2 data-mode-show="new">名稱、風格與動作</h2>
+        <h2 data-mode-show="edit">批註與動作</h2>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第二步" data-body="新製作：填動物名、選立繪風格與想要的動作，可在批註說明補充特徵重點。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改，並勾選相關動作；選「換風格重製」時在這裡挑新風格。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      </div>
+      <label class="field" data-mode-show="new"><span>專案名稱（動物名）</span>
+        <input type="text" id="project" placeholder="例：小水鴨、石虎、台灣藍鵲">
+      </label>
+      <div class="styleBlock" id="styleRowWrap">
         <div class="styleRow">
           <label class="field"><span>立繪風格 <button type="button" class="infoBtn" id="styleInfo" aria-label="風格說明" aria-expanded="false"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></span>
             <select id="styleSel"></select>
@@ -433,21 +479,6 @@ textarea{height:52px;resize:none;line-height:1.55}
             以所選風格重製
           </button>
         </div>
-      </div>
-    </section>
-
-    <section class="card grow" aria-label="上傳與批註選項">
-      <div class="cardHead">
-        <span class="step">2</span>
-        <h2>上傳與批註</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="上傳與批註" data-body="新動物：上傳或把圖拖到左側舞台，圖會放大顯示並自動進入批註模式。已完成的動物：左上選專案，按專案旁的「載入立繪批註」。圈選後在批註說明寫圈選處要怎麼改，並勾選相關動作。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
-      </div>
-      <div class="uploadRow">
-        <button type="button" id="pickBtn" class="tonal">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-          上傳新圖片
-        </button>
-        <input type="file" id="file" accept="image/*" hidden>
       </div>
       <label class="field noteField"><span>批註說明（圈選處要怎麼改）</span>
         <textarea id="note" placeholder="例：紅圈處眼罩綠色太淡，請加深；尾巴請加長"></textarea>
@@ -460,7 +491,7 @@ textarea{height:52px;resize:none;line-height:1.55}
 
     <div class="submitBar">
       <span class="step">3</span>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="送出製作" data-body="確認專案名稱、風格、圈選與批註說明後，按「送出製作」建立製作單；完成後會更新到本頁專案清單。「下載標註圖」可先把圈選圖存到本機。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="送出製作" data-body="確認圈選、批註說明與選項後，按「送出製作」建立製作單；完成後會更新到專案清單。「下載標註圖」可先把圈選圖存到本機。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       <div class="grow"><div id="status">尚未送出。</div></div>
       <button id="download" class="outlined">下載標註圖</button>
       <button id="submit" class="filled">
@@ -503,6 +534,7 @@ loadProjectAssets();
 let view = "立繪", action = 0, playing = true, fps = FPS[0], frameF = 0, lastT = performance.now();
 let img = null, strokes = [], current = null, baseProject = "", targetAction = "";
 let annotating = false, wasPlaying = true, editPaper = false;
+let mode = "edit", annoView = ""; /* 筆跡所屬分頁，切走隱藏、切回保留 */
 const stage = document.getElementById("stage"), sctx = stage.getContext("2d");
 const tabs = document.getElementById("tabs");
 const fpsEl = document.getElementById("fps"), fpsv = document.getElementById("fpsv");
@@ -515,7 +547,7 @@ function renderTabs() {
     b.textContent = name;
     if (name === view) b.className = "on";
     b.onclick = () => {
-      if (annotating) setAnnotating(false);
+      if (annotating) setAnnotating(false); /* 筆跡保留，切回該分頁仍顯示 */
       view = name; frameF = 0;
       if (ACTIONS.includes(name)) {
         action = ACTIONS.indexOf(name); fps = FPS[action];
@@ -524,6 +556,7 @@ function renderTabs() {
       [...tabs.children].forEach(x => x.className = x.textContent === name ? "on" : "");
       document.getElementById("loadForEditLabel").textContent =
         ACTIONS.includes(name) ? "載入「" + name + "」批註" : "載入立繪批註";
+      redrawAnno();
     };
     tabs.appendChild(b);
   });
@@ -531,7 +564,8 @@ function renderTabs() {
 renderTabs();
 sel.onchange = () => {
   proj = PROJECTS[+sel.value]; loadProjectAssets(); frameF = 0;
-  img = null; strokes = []; baseProject = ""; targetAction = "";
+  img = null; strokes = []; baseProject = ""; targetAction = ""; annoView = "";
+  applyProjectStyle(); redrawAnno();
   if (annotating) setAnnotating(false);
   view = "立繪";
   document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
@@ -582,10 +616,14 @@ function setAnnotating(on) {
   else { playing = wasPlaying; playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; }
   redrawAnno();
 }
+function strokesVisible() {
+  return !!img && strokes.length > 0 && (mode === "new" || view === annoView);
+}
 function redrawAnno() {
   actx.setTransform(dpr, 0, 0, dpr, 0, 0);
   actx.clearRect(0, 0, stageW, stageH);
-  if (!img) return;
+  stageWrap.classList.toggle("hasStrokes", strokesVisible());
+  if (!img || !(annotating || strokesVisible())) return;
   const dims = imgDims(img);
   const r = fitRect(dims[0], dims[1]);
   actx.lineCap = "round"; actx.lineJoin = "round";
@@ -602,7 +640,15 @@ function redrawAnno() {
 }
 document.getElementById("annoToggle").onclick = () => {
   if (annotating) return setAnnotating(false);
-  if (img) return setAnnotating(true);
+  if (img) {
+    if (mode === "edit" && annoView && view !== annoView) {
+      view = annoView; renderTabs();
+      document.getElementById("loadForEditLabel").textContent =
+        ACTIONS.includes(view) ? "載入「" + view + "」批註" : "載入立繪批註";
+    }
+    return setAnnotating(true); /* 筆跡保留，繼續圈 */
+  }
+  if (mode === "new") return document.getElementById("pickBtn").click();
   document.getElementById("loadForEdit").click();
 };
 document.getElementById("annoExit").onclick = () => {
@@ -617,7 +663,7 @@ function draw(t) {
   lastT = t;
   sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   sctx.clearRect(0, 0, stageW, stageH);
-  if (annotating && img) {
+  if (img && (annotating || strokesVisible() || mode === "new")) {
     const dims = imgDims(img);
     const r = fitRect(dims[0], dims[1]);
     if (editPaper) {
@@ -625,6 +671,15 @@ function draw(t) {
       sctx.fillRect(r.x, r.y, r.w, r.h);
     }
     sctx.drawImage(img, r.x, r.y, r.w, r.h);
+    return;
+  }
+  if (mode === "new") {
+    sctx.fillStyle = "#565d4e"; sctx.textAlign = "center";
+    sctx.font = "600 19px 'Noto Sans TC',sans-serif";
+    sctx.fillText("把動物照片拖進來，或按右邊「上傳圖片」", stageW / 2, stageH / 2 - 14);
+    sctx.font = "14.5px 'Noto Sans TC',sans-serif";
+    sctx.fillStyle = "#8a8d7c";
+    sctx.fillText("上傳後可直接在圖上圈選要強調的特徵", stageW / 2, stageH / 2 + 20);
     return;
   }
   if (view === "立繪" || view === "原圖") {
@@ -701,7 +756,7 @@ function updateStyleDesc() {
   const b = document.getElementById("styleInfo");
   b.dataset.title = st.label;
   b.dataset.body = st.form + " × " + st.medium + "｜" + st.desc +
-    " 已生成的專案想換風格：選新風格後按「以所選風格重製」，或載入立繪批註後改選風格，類型會自動切換。";
+    " 編輯既有專案想換風格：需求類型選「換風格重製」，在這裡挑新風格後按「以所選風格重製」。";
   if (window.__infoFor === b) showInfo(b);
 }
 styleSel.onchange = () => { updateStyleDesc(); syncRestyleType(); };
@@ -710,16 +765,12 @@ updateStyleDesc();
 function baseProjectObj() {
   return PROJECTS.find(p => p.name === baseProject) || null;
 }
+function currentReqType() {
+  return mode === "new" ? "製作手繪立繪" : document.getElementById("reqType").value;
+}
 function syncRestyleType() {
-  const bp = baseProjectObj();
-  if (!bp || !bp.style) return;
-  const req = document.getElementById("reqType");
-  if (styleSel.value !== bp.style && req.value !== "換風格重製") {
-    req.value = "換風格重製"; updateActionsLabel();
-    setStatus("風格已改為「" + currentStyle().label + "」，類型自動切為換風格重製，送出後會以新風格重製「" + bp.name + "」。", "ok");
-  } else if (styleSel.value === bp.style && req.value === "換風格重製") {
-    req.value = "批註修改"; updateActionsLabel();
-  }
+  document.body.classList.toggle("restyle",
+    mode === "edit" && document.getElementById("reqType").value === "換風格重製");
 }
 function applyProjectStyle() {
   if (proj && proj.style && STYLES.some(st => st.id === proj.style)) {
@@ -756,34 +807,47 @@ document.getElementById("file").onchange = e => { if (e.target.files[0]) loadFil
 ["dragleave","drop"].forEach(ev => wrap.addEventListener(ev, e => { e.preventDefault(); wrap.classList.remove("drag"); }));
 wrap.addEventListener("drop", e => {
   const f = e.dataTransfer.files && e.dataTransfer.files[0];
-  if (f) loadFile(f);
+  if (f) { if (mode !== "new") setMode("new"); loadFile(f); }
 });
-function setEditorImage(im, paper) {
-  img = im; strokes = []; editPaper = !!paper;
+function setEditorImage(im, paper, viewName) {
+  img = im; strokes = []; editPaper = !!paper; annoView = viewName || view;
   setAnnotating(true);
 }
 function loadFile(file) {
   const url = URL.createObjectURL(file);
   const im = new Image();
-  im.onload = () => { baseProject = ""; targetAction = ""; setEditorImage(im, false); URL.revokeObjectURL(url);
+  im.onload = () => { baseProject = ""; targetAction = ""; setEditorImage(im, false, ""); URL.revokeObjectURL(url);
     setStatus("圖片已進左側舞台，直接在圖上圈選要強調或修改的地方，填專案名稱與批註後送出。", "ok"); };
   im.src = url;
 }
 /* 已完成專案：把立繪載入批註區修改（原圖分頁也載入立繪，方便對照後批註） */
 function loadPortraitForEdit(type) {
   if (!proj) return;
+  if (img && baseProject === proj.name && !targetAction) {
+    /* 已載入同一張立繪：保留筆跡，只更新類型後重開批註 */
+    view = "立繪"; renderTabs();
+    document.getElementById("reqType").value = type;
+    if (type !== "換風格重製") applyProjectStyle();
+    syncRestyleType(); updateActionsLabel();
+    setAnnotating(true);
+    setStatus(strokes.length
+      ? "筆跡保留中（" + strokes.length + " 處），可繼續圈選，寫好批註說明後送出。"
+      : "直接在圖上圈出要改的地方，寫批註後送出。", "ok");
+    return;
+  }
   const im = new Image();
   im.onload = () => {
     baseProject = proj.name; targetAction = "";
-    setEditorImage(im, true);
-    document.getElementById("project").value = proj.name;
+    view = "立繪"; renderTabs();
+    setEditorImage(im, true, "立繪");
     document.getElementById("reqType").value = type;
     if (type !== "換風格重製") applyProjectStyle();
+    syncRestyleType();
     setActionChecks(ACTIONS);
     updateActionsLabel();
     setStatus(type === "換風格重製"
       ? "已載入「" + proj.name + "」立繪，將以「" + currentStyle().label + "」重製，可圈選保留/強調的特徵，寫批註後送出。"
-      : "已載入「" + proj.name + "」立繪到左側舞台，直接在圖上圈出要改的地方，寫批註後送出。想換風格的話改選右上風格即可。", "ok");
+      : "已載入「" + proj.name + "」立繪到左側舞台，直接在圖上圈出要改的地方，寫批註後送出。", "ok");
   };
   im.src = proj.portrait;
 }
@@ -802,6 +866,13 @@ document.getElementById("restyleBtn").onclick = () => {
 /* 已完成動作：把目前分頁的動作幀載入批註區修改 */
 function loadActionForEdit() {
   if (!proj) return;
+  if (img && baseProject === proj.name && targetAction === view) {
+    setAnnotating(true);
+    setStatus(strokes.length
+      ? "筆跡保留中（" + strokes.length + " 處），可繼續圈選，寫好批註說明後送出。"
+      : "圈出要改的地方，寫批註後送出。", "ok");
+    return;
+  }
   if (!sheet.complete || !sheet.naturalWidth) return setStatus("動作圖還在載入，稍等一下。", "err");
   let f = Math.floor(frameF);
   f = LOOP[action] ? f % 12 : Math.min(f, 11);
@@ -813,9 +884,9 @@ function loadActionForEdit() {
   const im = new Image();
   im.onload = () => {
     baseProject = proj.name; targetAction = view;
-    setEditorImage(im, true);
-    document.getElementById("project").value = proj.name;
+    setEditorImage(im, true, view);
     document.getElementById("reqType").value = "批註修改";
+    syncRestyleType();
     applyProjectStyle();
     setActionChecks([view]);
     setStatus("已載入「" + proj.name + "・" + view + "」動作幀，圈出要改的地方，寫批註後送出，我會重做這個動作。", "ok");
@@ -828,12 +899,12 @@ function setActionChecks(list) {
 }
 function updateActionsLabel() {
   if (typeof updateSummary === "function") updateSummary();
-  const type = document.getElementById("reqType").value;
+  const type = currentReqType();
   document.getElementById("actionsLabel").textContent =
     type === "批註修改" ? "有同樣問題、要一起修的動作"
     : type === "換風格重製" ? "重製後想要的動作" : "想要的動作";
 }
-document.getElementById("reqType").onchange = updateActionsLabel;
+document.getElementById("reqType").onchange = () => { syncRestyleType(); updateActionsLabel(); };
 function pos(e) {
   const cr = annoCanvas.getBoundingClientRect();
   const dims = imgDims(img);
@@ -865,18 +936,19 @@ document.getElementById("undo").onclick = () => { strokes.pop(); redrawAnno(); }
 document.getElementById("clear").onclick = () => { strokes = []; redrawAnno(); };
 
 function compositeDataURL() {
-  if (!img) return null;
-  const dims = imgDims(img);
+  const src = img || (mode === "edit" && portraitImg.complete && portraitImg.naturalWidth > 1 ? portraitImg : null);
+  if (!src) return null;
+  const dims = imgDims(src);
   const scale = Math.min(1, 1600 / dims[0]);
   const c = document.createElement("canvas");
   c.width = Math.round(dims[0] * scale);
   c.height = Math.round(dims[1] * scale);
   const x = c.getContext("2d");
-  if (baseProject) { x.fillStyle = "#f3ecd9"; x.fillRect(0, 0, c.width, c.height); }
-  x.drawImage(img, 0, 0, c.width, c.height);
+  if (baseProject || src === portraitImg) { x.fillStyle = "#f3ecd9"; x.fillRect(0, 0, c.width, c.height); }
+  x.drawImage(src, 0, 0, c.width, c.height);
   x.lineCap = "round"; x.lineJoin = "round";
   const wScale = c.width / 800;
-  for (const s of strokes) {
+  for (const s of (img ? strokes : [])) {
     x.strokeStyle = s.color || "#e5322d";
     x.lineWidth = Math.max(2, s.width * wScale);
     x.beginPath();
@@ -890,7 +962,7 @@ function compositeDataURL() {
 }
 document.getElementById("download").onclick = () => {
   const url = compositeDataURL();
-  if (!url) return setStatus("請先上傳圖片，或按「載入立繪批註」。", "err");
+  if (!url) return setStatus(mode === "new" ? "請先上傳圖片。" : "請先選專案並按「載入批註」。", "err");
   const a = document.createElement("a");
   a.href = url; a.download = "annotated.png"; a.click();
 };
@@ -900,9 +972,11 @@ function updateSummary() {
   const el = document.getElementById("summary");
   if (!el) return;
   const parts = [];
-  if (proj) parts.push('<span class="tag">' + proj.name + '</span>');
+  parts.push('<span class="tag">' + (mode === "new"
+    ? (document.getElementById("project").value.trim() || "新製作")
+    : (proj ? proj.name : "編輯既有")) + '</span>');
   parts.push('<span class="tag style">' + currentStyle().label + '</span>');
-  parts.push('<span class="tag">' + document.getElementById("reqType").value + '</span>');
+  parts.push('<span class="tag">' + currentReqType() + '</span>');
   el.innerHTML = parts.join("");
 }
 sel.addEventListener("change", updateSummary);
@@ -921,10 +995,15 @@ async function loadConfig() {
   return { github_owner: "bird-dwml", github_repo: "bird" };
 }
 document.getElementById("submit").onclick = async () => {
-  const project = document.getElementById("project").value.trim();
+  const project = mode === "new"
+    ? document.getElementById("project").value.trim()
+    : (proj ? proj.name : "");
   if (!project) return setStatus("請先填專案名稱。", "err");
-  if (!img) return setStatus("請先上傳圖片，或按「載入立繪批註」把圖載入舞台。", "err");
-  const reqType = document.getElementById("reqType").value;
+  if (mode === "new" && !img) return setStatus("請先上傳圖片。", "err");
+  if (mode === "edit" && !proj) return setStatus("請先選專案。", "err");
+  const reqType = currentReqType();
+  if (reqType === "換風格重製" && proj && proj.style && styleSel.value === proj.style)
+    return setStatus("「" + proj.name + "」目前就是「" + currentStyle().label + "」，請先選一個不同的風格再送出。", "err");
   const bp = baseProjectObj();
   const fromStyle = (reqType === "換風格重製" && bp && bp.style)
     ? (() => { const st = STYLES.find(s => s.id === bp.style);
@@ -932,7 +1011,7 @@ document.getElementById("submit").onclick = async () => {
     : undefined;
   const metadata = {
     project,
-    base_project: baseProject || undefined,
+    base_project: (mode === "edit" ? (baseProject || project) : baseProject) || undefined,
     target_action: targetAction || undefined,
     type: reqType,
     from_style: fromStyle,
@@ -940,7 +1019,7 @@ document.getElementById("submit").onclick = async () => {
       return { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt }; })(),
     note: document.getElementById("note").value.trim(),
     actions: [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
-    stroke_count: strokes.length,
+    stroke_count: img ? strokes.length : 0,
     submitted_at: new Date().toISOString()
   };
   const dataUrl = compositeDataURL();
@@ -974,6 +1053,52 @@ document.getElementById("submit").onclick = async () => {
     btn.disabled = false;
   }
 };
+/* ---------- 模式切換：新製作 / 編輯既有（各自保留圈選狀態） ---------- */
+const modeState = { new: null, edit: null };
+function snapshotMode() {
+  return { img, strokes, baseProject, targetAction, annoView, editPaper, view,
+           note: document.getElementById("note").value };
+}
+function setMode(next) {
+  if (next === mode) return;
+  modeState[mode] = snapshotMode();
+  if (annotating) setAnnotating(false);
+  mode = next;
+  document.body.dataset.mode = next;
+  document.getElementById("modeNew").classList.toggle("on", next === "new");
+  document.getElementById("modeEdit").classList.toggle("on", next === "edit");
+  document.getElementById("modeNew").setAttribute("aria-selected", next === "new" ? "true" : "false");
+  document.getElementById("modeEdit").setAttribute("aria-selected", next === "edit" ? "true" : "false");
+  document.getElementById("stageTitle").textContent = next === "new" ? "上傳預覽" : "預覽";
+  const st = modeState[next];
+  if (st) {
+    img = st.img; strokes = st.strokes; baseProject = st.baseProject;
+    targetAction = st.targetAction; annoView = st.annoView;
+    editPaper = st.editPaper; view = st.view;
+    document.getElementById("note").value = st.note;
+  } else {
+    img = null; strokes = []; baseProject = ""; targetAction = "";
+    annoView = ""; editPaper = false;
+    if (next === "edit") { view = "立繪"; applyProjectStyle(); }
+    document.getElementById("note").value = "";
+  }
+  if (next === "edit") {
+    renderTabs();
+    document.getElementById("loadForEditLabel").textContent =
+      ACTIONS.includes(view) ? "載入「" + view + "」批註" : "載入立繪批註";
+    if (!baseProject) applyProjectStyle();
+  }
+  syncRestyleType(); updateActionsLabel(); redrawAnno();
+  setStatus(next === "new"
+    ? (img ? "新製作：圖已在舞台，可圈選特徵，填名稱與風格後送出。"
+           : "新製作：先上傳圖片，再填名稱、選風格與動作。")
+    : "編輯既有：選專案後按「載入批註」圈選修改，或選需求類型後送出。", "ok");
+}
+document.getElementById("modeNew").onclick = () => setMode("new");
+document.getElementById("modeEdit").onclick = () => setMode("edit");
+document.getElementById("project").addEventListener("input", updateSummary);
+applyProjectStyle(); syncRestyleType(); updateActionsLabel();
+
 /* ---------- 說明彈窗（! 圖示，hover / 點按） ---------- */
 const infoPop = document.getElementById("infoPop");
 window.__infoFor = null;
