@@ -117,6 +117,7 @@
 
 <script src="assets/sheet-data.js"></script>
 <script src="assets/teal-portrait-data.js"></script>
+<script src="assets/pheasant-portrait-data.js"></script>
 <script src="assets/projects-data.js"></script>
 <script>
 "use strict";
@@ -135,7 +136,7 @@ let proj = PROJECTS[0] || null;
 const sheet = new Image(), portraitImg = new Image();
 function loadProjectAssets() {
   if (!proj) return;
-  sheet.src = proj.sheet;
+  sheet.src = proj.sheet || "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
   portraitImg.src = proj.portrait;
 }
 loadProjectAssets();
@@ -143,23 +144,33 @@ let view = "立繪", action = 0, playing = true, fps = FPS[0], frameF = 0, lastT
 const stage = document.getElementById("stage"), sctx = stage.getContext("2d");
 const tabs = document.getElementById("tabs");
 const fpsEl = document.getElementById("fps"), fpsv = document.getElementById("fpsv");
-["立繪"].concat(ACTIONS).forEach(name => {
-  const b = document.createElement("button");
-  b.textContent = name;
-  if (name === view) b.className = "on";
-  b.onclick = () => {
-    view = name; frameF = 0;
-    if (name !== "立繪") {
-      action = ACTIONS.indexOf(name); fps = FPS[action];
-      fpsEl.value = fps; fpsv.textContent = fps;
-    }
-    [...tabs.children].forEach(x => x.className = x.textContent === name ? "on" : "");
-    document.getElementById("loadForEdit").textContent =
-      name === "立繪" ? "載入立繪批註" : "載入「" + name + "」批註";
-  };
-  tabs.appendChild(b);
-});
-sel.onchange = () => { proj = PROJECTS[+sel.value]; loadProjectAssets(); frameF = 0; };
+function renderTabs() {
+  tabs.innerHTML = "";
+  const names = proj && proj.sheet ? ["立繪"].concat(ACTIONS) : ["立繪"];
+  names.forEach(name => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    if (name === view) b.className = "on";
+    b.onclick = () => {
+      view = name; frameF = 0;
+      if (name !== "立繪") {
+        action = ACTIONS.indexOf(name); fps = FPS[action];
+        fpsEl.value = fps; fpsv.textContent = fps;
+      }
+      [...tabs.children].forEach(x => x.className = x.textContent === name ? "on" : "");
+      document.getElementById("loadForEdit").textContent =
+        name === "立繪" ? "載入立繪批註" : "載入「" + name + "」批註";
+    };
+    tabs.appendChild(b);
+  });
+}
+renderTabs();
+sel.onchange = () => {
+  proj = PROJECTS[+sel.value]; loadProjectAssets(); frameF = 0;
+  view = "立繪";
+  document.getElementById("loadForEdit").textContent = "載入立繪批註";
+  renderTabs();
+};
 fpsEl.oninput = () => { fps = +fpsEl.value; fpsv.textContent = fps; };
 document.getElementById("play").onclick = e => {
   playing = !playing; e.target.textContent = playing ? "暫停" : "播放";
@@ -186,7 +197,7 @@ function draw(t) {
   }
   let f = Math.floor(frameF);
   f = LOOP[action] ? f % 12 : Math.min(f, 11);
-  if (sheet.complete && sheet.naturalWidth)
+  if (sheet.complete && sheet.naturalWidth >= CW * 12)
     sctx.drawImage(sheet, f * CW + 1, action * CH + 1, CW - 2, CH - 2, 0, 0, CW, CH);
 }
 requestAnimationFrame(draw);
