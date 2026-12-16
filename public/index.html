@@ -612,7 +612,7 @@ body[data-mode="new"] #actionSel{display:none !important}
   <!-- 第一欄（2）：商品清單 -->
   <nav class="card typeNav" aria-label="商品清單">
     <div class="cardHead"><h2>商品</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品" data-body="第一欄是商品類型：冰貼浮雕、3D 列印公仔、動畫 QR。選商品後，中間預覽上方頁籤就是該商品需要的資產（立繪／剪影／深度圖／三視圖／動畫等），點頁籤看資產、缺的在右邊產製。上方「原圖」顯示目前專案的既有參考照片；做新動物請按右上「新製作」上傳，其餘商品是編輯既有專案。剪影 SVG 是雷切／列印底板素材，屬於冰貼等商品的資產。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品" data-body="第一欄是商品類型：冰貼浮雕、3D 列印公仔、動畫 QR。選商品後，中間預覽上方頁籤就是該商品需要的資產（立繪／剪影／深度圖／三視圖／動畫等），點頁籤看資產、缺的按右下「送出製作」產製。上方「原圖」顯示目前專案的既有參考照片；做新動物請按右上「新製作」上傳，其餘商品是編輯既有專案。剪影 SVG 是雷切／列印底板素材，屬於冰貼等商品的資產。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="商品清單"></div>
   </nav>
@@ -644,7 +644,7 @@ body[data-mode="new"] #actionSel{display:none !important}
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
       <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
-        <div class="eHint" id="emptyAssetHint">在右邊按「產製」送出製作單，完成後會顯示在這裡。</div></div>
+        <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div></div>
       <div id="assetBar"><span id="assetBarLabel"></span>
         <button type="button" id="assetDownload" class="tonal small">下載</button>
         <button type="button" id="assetClose" class="text small">關閉預覽</button>
@@ -754,7 +754,7 @@ body[data-mode="new"] #actionSel{display:none !important}
       <div class="cardHead">
         <span class="step" data-stepnum>2</span>
         <h2>商品資產</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、正／背／側三視圖（生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作按「產製」送出製作單；形態特徵會查 Wiki 核對。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、正／背／側三視圖（生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作的資產切到該頁籤後按右下「送出製作」送出產製單；形態特徵會查 Wiki 核對。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       </div>
       <div class="variantRow">
         <label for="variantSel">風格變體</label>
@@ -985,6 +985,13 @@ const ASSET_DEFS = [
     produceType: "確認定稿做動畫" },
   { key: "qr", label: "QR 觀看頁", tabLabel: "QR 頁", use: "掃碼看動畫／解說", kind: "link" }
 ];
+/* 目前頁籤是尚未製作、且可由下方「送出製作」直接產製的資產（深度圖／三視圖／動畫）；
+   風格變體未製作（pendingStyleId）時先走換風格重製，不在此列 */
+function missingProduceDef() {
+  if (mode !== "edit" || !proj || pendingStyleId || assetKey === "original") return null;
+  const def = ASSET_DEFS.find(a => a.key === assetKey);
+  return (def && def.produceType && !assetValue(assetKey)) ? def : null;
+}
 let assetType = "portrait"; /* 目前預覽資產（由商品頁籤決定） */
 let productId = "uv-relief"; /* 第一欄所選商品 */
 let assetKey = "portrait"; /* 預覽上方頁籤所選資產 key */
@@ -1182,7 +1189,7 @@ function showViewPreview() {
   showEmptyAsset(def.label + "・尚未製作",
     pendingStyleId
       ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（需求類型已切換，寫批註後按右下「送出製作」），立繪完成後再產製三視圖。"
-      : "產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。在右邊按「產製三視圖」送出製作單。");
+      : "產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。按右下「送出製作」將送出「製作三視圖」單。");
 }
 function keyToAssetType(key) {
   return { original:"original", portrait:"portrait", silhouette:"silhouette",
@@ -1232,6 +1239,9 @@ function setAssetKey(key, keepProduct) {
   renderTabs(); renderTypeNav(); renderAssetAction(); redrawAnno(); updateSilhouette();
   renderOrigThumbs();
   try { updateSummary(); } catch (e) {}
+  const pd = missingProduceDef();
+  if (pd) setStatus("「" + pd.label + "」尚未製作：按下方「送出製作」將送出「" +
+    pd.produceType + "」單。", "ok");
 }
 function showAssetKey() {
   hideEmptyAsset();
@@ -1262,7 +1272,7 @@ function showAssetKey() {
     else showEmptyAsset("深度灰階圖・尚未製作",
       pendingStyleId
         ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，立繪完成後再產製深度圖。"
-        : "以目前風格變體立繪產生黑白浮雕高度圖。在右邊按「產製深度灰階圖」送出製作單。");
+        : "以目前風格變體立繪產生黑白浮雕高度圖。按右下「送出製作」將送出「製作深度灰階圖」單。");
   }
   else if (["viewFront","viewBack","viewSide"].includes(key)) {
     view = "立繪";
@@ -1272,7 +1282,7 @@ function showAssetKey() {
   else if (key === "sheet") {
     closeAssetPreview();
     if (!assetValue("sheet")) showEmptyAsset("動畫・尚未製作",
-      "確認立繪定稿後，在右邊送「確認定稿做動畫」，六個動作抽幀完成後會在這裡播放。");
+      "確認立繪定稿後，按右下「送出製作」將送出「確認定稿做動畫」單，六個動作抽幀完成後會在這裡播放。");
     if (!ACTIONS.includes(view)) { view = ACTIONS[0]; action = 0; }
     fps = FPS[action]; fpsEl.value = fps; fpsv.textContent = fps;
     document.getElementById("loadForEditLabel").textContent = "批註編輯・" + view;
@@ -1345,9 +1355,8 @@ function renderAssetAction() {
       ? "黑白浮雕高度圖，交給 UV 印刷機製作立體浮雕冰貼。"
       : pendingStyleId
         ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，立繪完成後再產製深度圖。"
-        : "尚未製作。產製會以目前風格變體立繪產生黑白深度圖。";
+        : "尚未製作。按下方「送出製作」將送出「製作深度灰階圖」單，以目前風格變體立繪產生黑白深度圖。";
     if (assetValue("depth")) mk("下載深度圖", "filled", () => downloadAsset(def));
-    else if (!pendingStyleId) mk("產製深度灰階圖", "filled", e => produceAsset(def, e.currentTarget));
   } else if (assetType === "views") {
     const key = { front:"viewFront", back:"viewBack", side:"viewSide" }[viewSide];
     const def = ASSET_DEFS.find(a => a.key === key);
@@ -1356,9 +1365,8 @@ function renderAssetAction() {
       ? "給外部工具生成 3D 模型用，比例與特徵須與立繪一致。"
       : pendingStyleId
         ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（寫批註後按右下「送出製作」），立繪完成後再產製三視圖。"
-        : "尚未製作。產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。";
+        : "尚未製作。按下方「送出製作」將送出「製作三視圖」單，產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。";
     if (assetValue(key)) mk("下載" + def.label, "filled", () => downloadAsset(def));
-    else if (!pendingStyleId) mk("產製三視圖", "filled", e => produceAsset(def, e.currentTarget));
   } else if (assetType === "qr") {
     title.textContent = "QR 觀看頁";
     desc.textContent = assetValue("qr")
@@ -1590,6 +1598,9 @@ function baseProjectObj() {
 function currentReqType() {
   /* 原圖檢視第一步一定先作立繪 */
   if (mode === "new" || isOriginalView()) return "製作手繪立繪";
+  /* 未製作資產脈絡：下方「送出製作」直接送產製單，優先於需求類型下拉 */
+  const pd = missingProduceDef();
+  if (pd) return pd.produceType;
   return document.getElementById("reqType").value;
 }
 function syncRestyleType() {
@@ -1920,6 +1931,9 @@ document.getElementById("reqType").onchange = e => {
     setStatus("已取消換風格重製，回到目前風格變體。", "ok");
   }
   syncRestyleType(); updateActionsLabel();
+  const pd = missingProduceDef();
+  if (pd) setStatus("「" + pd.label + "」尚未製作：下方「送出製作」將送出「" +
+    pd.produceType + "」單（以目前資產脈絡為準，不依需求類型下拉）。", "ok");
 };
 function pos(e) {
   const cr = annoCanvas.getBoundingClientRect();
@@ -2023,6 +2037,8 @@ function buildSubmitMetadata() {
     ? (() => { const st = STYLES.find(s2 => s2.id === fromStyleId);
         return st ? { id: st.id, label: st.label } : { id: fromStyleId, label: fromStyleId }; })()
     : undefined;
+  const pd = missingProduceDef();
+  if (pd) return buildProduceMetadata(pd);
   return {
     project,
     base_project: (mode === "edit" ? (baseProject || project) : baseProject) || undefined,
@@ -2063,6 +2079,13 @@ document.getElementById("submit").onclick = async () => {
     return setStatus("請先上傳參考圖，再按「製作立繪」。", "err");
   if (metadata.type === "換風格重製" && proj && variantIndexForStyle(styleSel.value) >= 0)
     return setStatus("「" + proj.name + "」已經有「" + currentStyle().label + "」變體，請在立繪旁風格下拉選一個未製作的風格再送出。", "err");
+  const pd = missingProduceDef();
+  if (pd) {
+    /* 未製作資產：下方送出直接送產製單（附目前風格變體立繪） */
+    setStatus("送出「" + pd.produceType + "」製作單中…");
+    await produceAsset(pd, document.getElementById("submit"));
+    return;
+  }
   if (isOriginalView()) {
     /* 附圖 = 批註圈選圖（未圈選則目前原圖）；原圖多圖全部一併附上 */
     let dataUrl = (img && annoView === "原圖") ? compositeDataURL() : null;
@@ -2255,12 +2278,8 @@ function renderProduct() {
         dl.onclick = () => downloadAsset(def);
         row.append(pv, dl);
       }
-    } else if (def.produceType) {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "filled"; b.textContent = "產製";
-      b.onclick = () => produceAsset(def, b);
-      row.appendChild(b);
     }
+    /* 未製作資產不放產製按鈕：切到該資產頁籤後用下方「送出製作」送單 */
     mx.appendChild(row);
   });
   /* 形態核對列 */
@@ -2374,10 +2393,14 @@ function buildProduceMetadata(def) {
     species: proj.species || undefined,
     note: "產製「" + def.label + "」（" + def.use + "）。形態正確性最重要：製作前上網搜 Wiki 比對" +
       (proj.species && proj.species.scientific ? " " + proj.species.scientific : "") +
-      " 形態特徵，核對結果填回專案 species 欄位。",
-    actions: ACTIONS.slice(),
+      " 形態特徵，核對結果填回專案 species 欄位。" +
+      (document.getElementById("note").value.trim()
+        ? "\n使用者批註：" + document.getElementById("note").value.trim() : ""),
+    actions: (() => { const picked =
+        [...checksBox.querySelectorAll("input:checked")].map(i => i.value);
+      return picked.length ? picked : ACTIONS.slice(); })(),
     originals: originalsMetadata(),
-    stroke_count: 0,
+    stroke_count: img ? strokes.length : 0,
     submitted_at: new Date().toISOString()
   };
 }
