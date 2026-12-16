@@ -1435,6 +1435,19 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 .step{width:auto;height:auto;min-width:0;padding:0;border:0;border-radius:0;
   background:transparent;box-shadow:none;color:var(--pink-deep);
   font-family:var(--font-title);font-size:16px;font-weight:900;line-height:1}
+
+/* ===== 送出區：去掉 tooltip 旁狀態文字，i 靠右與編號 3 同行 =====
+   狀態全文在 i tooltip（setStatus 寫入 data-body）；常駐文字不再顯示，
+   僅錯誤訊息與送出成功的「查看製作單」連結例外顯示，避免使用者看不到。 */
+.submitBar{row-gap:8px}
+.submitBar>.step{order:0}
+.submitBar>.infoBtn{order:1;margin-left:auto;align-self:center}
+.submitBar .grow{order:2;flex:1 1 100%;height:0;overflow:hidden;padding-right:0}
+.submitBar .grow:has(#status.err),.submitBar .grow:has(#status a){height:auto}
+.submitBar #status{display:none}
+.submitBar #status.err,.submitBar #status:has(a){display:block;white-space:normal}
+.submitBar #download{order:3;margin-left:auto}
+.submitBar #submit{order:4}
 </style>
 <script>try{var t=localStorage.getItem("handdrawn-theme");if(t&&t!=="macaron")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -3864,7 +3877,7 @@ updateSummary();
 const statusEl = document.getElementById("status");
 const submitInfo = document.getElementById("submitInfo");
 const SUBMIT_INFO_BASE = "確認圈選、批註說明與選項後，按「送出製作」建立製作單；完成後會更新到專案清單。「下載標註圖」可先把圈選圖存到本機。";
-/* 送出區常駐只留極短狀態，完整說明收進右上角 i tooltip */
+/* 送出區不常駐狀態文字（僅錯誤／成功連結例外顯示），完整狀態收進靠右 i tooltip */
 function shortStatus(msg, cls) {
   if (cls === "err") {
     if (msg.includes("未加入") || msg.includes("超過")) return msg;
