@@ -749,6 +749,71 @@ body[data-mode="new"] #productCard{display:none !important}
   #tabs button .derived{display:none}
 }
 
+
+/* ===== 百葉窗折疊＋黑色 ! tooltip＋圖示 ===== */
+.infoBtn{background:#141414 !important;color:#fff !important;border:1.5px solid #141414 !important;
+  box-shadow:0 4px 12px -4px rgba(0,0,0,.55)}
+.infoBtn:hover,.infoBtn[aria-expanded="true"]{background:#000 !important;color:#fff !important;
+  border-color:#000 !important;transform:translateY(-1px) scale(1.06)}
+.infoBtn svg{stroke:#fff}
+#infoPop{background:#141414 !important;color:#fff !important;border:1px solid #000 !important;
+  border-radius:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);padding:12px 15px}
+#infoPop h3{color:#fff;font-size:13.5px;letter-spacing:.04em}
+#infoPop p{color:#e9e9e9}
+.flowNote,.outputNote,.dropSub,.currentStyle small{display:none !important}
+#assetActionDesc{display:none !important}
+#emptyAssetHint{display:none !important}
+.ico{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;
+  background:#e7eee0;color:var(--forest-deep)}
+.ico svg{width:17px;height:17px}
+.ico.sm{width:26px;height:26px;border-radius:8px}
+.ico.sm svg{width:15px;height:15px}
+.stageItem .ico{background:rgba(255,253,247,.75)}
+.stageItem.on .ico{background:#fffdf7}
+.stageItem.locked .ico{background:#eee7d6;color:#93876c}
+#tabs button .ico{width:22px;height:22px;border-radius:7px;background:rgba(46,90,76,.1)}
+#tabs button.on .ico{background:rgba(255,255,255,.2);color:#fff}
+#tabs button .ico svg{width:13px;height:13px}
+.assetMatrix{gap:8px}
+.checkCard{padding:0;overflow:hidden}
+.accHead{display:flex;align-items:center;gap:4px;padding:6px 8px 6px 6px}
+.accToggle{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;
+  min-height:46px;padding:6px 8px;border-radius:12px;background:transparent;color:inherit}
+.accToggle:hover{background:rgba(255,253,247,.65)}
+.checkCard.ready .accToggle:hover{background:rgba(255,253,247,.55)}
+.accToggle .cName{flex:1;min-width:0;font-size:15px;font-weight:800;letter-spacing:.03em;
+  color:var(--forest-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.accToggle .cState{flex:none;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;
+  background:#f0e2c8;color:#6d4c1e}
+.checkCard.ready .accToggle .cState{background:var(--forest);color:#fff}
+.accChevron{flex:none;display:grid;place-items:center;width:26px;height:26px;color:var(--ink-soft);
+  transition:transform .28s ease}
+.accChevron svg{width:16px;height:16px}
+.checkCard.open .accChevron{transform:rotate(180deg)}
+.accBody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+.checkCard.open .accBody{grid-template-rows:1fr}
+.accInner{overflow:hidden;min-height:0;padding:0 13px}
+.checkCard.open .accInner{padding-bottom:11px}
+.checkRow{gap:9px;padding:7px 0}
+.checkRow .cAsset{font-size:13.5px}
+.checkRow .cStateChip{flex:none;font-size:11px;font-weight:700;color:var(--ink-soft)}
+.checkRow.has .cStateChip{color:var(--forest)}
+.checkRow button{display:inline-flex;align-items:center;gap:5px}
+.checkRow button svg{width:14px;height:14px}
+.checkCard .dlAll{display:flex;align-items:center;justify-content:center;gap:7px}
+.checkCard .dlAll svg{width:15px;height:15px}
+.accHead .infoBtn{width:22px;height:22px;min-height:22px}
+.checkRow .infoBtn{width:20px;height:20px;min-height:20px}
+@media(max-width:900px){
+  .stageItem .ico{display:none}
+  .accToggle{min-height:42px}
+  .checkRow .cStateChip{display:none}
+}
+
+.infoBtn{padding:0 !important;aspect-ratio:1;flex:none}
+.checkRow .infoBtn,.accHead .infoBtn{padding:0 !important}
+.checkRow .ico{background:rgba(255,253,247,.8)}
+@media(max-width:900px){.brand .infoBtn{display:none}}
 </style>
 </head>
 <body data-mode="edit" data-asset="portrait" data-stage="portrait">
@@ -781,8 +846,7 @@ body[data-mode="new"] #productCard{display:none !important}
       <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="製作流程" data-body="一條流水線：原圖 → 立繪（定稿同時自動衍生剪影 SVG 與深度灰階圖）→ 三視圖 → 動畫 → 商品輸出檢核。風格在頂欄全域切換，每個風格各自一組資產；目前風格還沒有立繪時，三視圖與動畫會鎖定，先回原圖／立繪階段製作。商品輸出是檢核表，缺項點了跳回對應階段補。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="工作流階段"></div>
-    <p class="flowNote">剪影與深度圖由立繪定稿自動衍生，不需另外製作。</p>
-  </nav>
+      </nav>
 
   <!-- 第二欄（5）：舞台預覽 -->
   <section class="card" aria-label="預覽舞台">
@@ -800,8 +864,7 @@ body[data-mode="new"] #productCard{display:none !important}
           上傳圖片
         </button>
         <div class="dropHint">或把動物照片拖進來（可多張）</div>
-        <div class="dropSub">第一張為主圖、其餘為參考圖；上傳後可直接圈選特徵</div>
-        <input type="file" id="file" accept="image/*" multiple hidden>
+                <input type="file" id="file" accept="image/*" multiple hidden>
       </div>
       <button type="button" id="replaceBtn" class="text small">加參考圖</button>
       <div id="silWrap" aria-label="剪影預覽">
@@ -811,7 +874,7 @@ body[data-mode="new"] #productCard{display:none !important}
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
       <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
-        <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div></div>
+        <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div><button type="button" class="infoBtn" id="emptyInfo" aria-label="說明" aria-expanded="false" data-title="尚未製作" data-body=""><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></div>
       <div id="assetBar"><span id="assetBarLabel"></span>
         <button type="button" id="assetDownload" class="tonal small">下載</button>
         <button type="button" id="assetClose" class="text small">關閉預覽</button>
@@ -916,13 +979,12 @@ body[data-mode="new"] #productCard{display:none !important}
         <h2>商品輸出檢核</h2>
         <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、正／背／側三視圖（生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作的資產切到該頁籤後按右下「送出製作」送出產製單；形態特徵會查 Wiki 核對。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       </div>
-      <p class="outputNote">目前風格：<strong data-current-style>—</strong>。備齊的商品可下載資產；缺項點「去製作」跳回對應階段。</p>
-      <div class="prodTypes" id="prodTypes"></div>
+            <div class="prodTypes" id="prodTypes"></div>
       <div class="assetMatrix" id="assetMatrix"></div>
     </section>
 
     <section class="card" id="assetActionCard" aria-label="資產操作">
-      <div class="cardHead"><span class="step" data-stepnum>2</span><h2 id="assetActionTitle">資產操作</h2></div>
+      <div class="cardHead"><span class="step" data-stepnum>2</span><h2 id="assetActionTitle">資產操作</h2><button type="button" class="infoBtn" id="assetActionInfo" aria-label="說明" aria-expanded="false" data-title="資產操作" data-body=""><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></div>
       <div id="assetActionDesc"></div>
       <div class="origExtras" id="origExtras">
         <div class="field"><span>製作目標風格（頂欄切換）</span>
@@ -1122,6 +1184,40 @@ document.getElementById("silDownload").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   setStatus("已下載「" + a.download + "」。", "ok");
 };
+
+/* 線條圖示（inline SVG，風格一致） */
+const _ic = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const ICONS = {
+  original:_ic('<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/>'),
+  portrait:_ic('<circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/>'),
+  silhouette:_ic('<path d="M5 20c-1-5 1-11 6-14 1-2 4-3 6-2l2 2-2.4.6c1 4-.6 9-4 11.4L12 20Z"/><circle cx="14.6" cy="6.4" r=".7" fill="currentColor"/>'),
+  depth:_ic('<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>'),
+  views:_ic('<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/>'),
+  viewFront:_ic('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/>'),
+  viewBack:_ic('<circle cx="12" cy="12" r="7"/><path d="M5 12h14"/>'),
+  viewSide:_ic('<circle cx="12" cy="12" r="7"/><path d="M12 5v14"/>'),
+  sheet:_ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 15h4M17 10h4M17 15h4"/>'),
+  animation:_ic('<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5Z"/>'),
+  qr:_ic('<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><path d="M13 13h3v3h-3zM19 16v4h-4"/>'),
+  magnet:_ic('<path d="M7 3v9a5 5 0 0 0 10 0V3"/><path d="M7 3h4v5H7zM13 3h4v5h-4z"/>'),
+  cube:_ic('<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'),
+  output:_ic('<path d="M4 8h16v12H4z"/><path d="M4 8l2-4h12l2 4M9 13h6"/>'),
+  download:_ic('<path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/>'),
+  external:_ic('<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/>'),
+  make:_ic('<path d="M12 5v14M5 12h14"/>'),
+  check:_ic('<path d="m4.5 12.5 5 5 10-11"/>'),
+  ruler:_ic('<path d="M3 17 17 3l4 4L7 21Z"/><path d="m8 16 1.5 1.5M11 13l1.5 1.5M14 10l1.5 1.5"/>'),
+  chevron:_ic('<path d="m6 9 6 6 6-6"/>')
+};
+const PRODUCT_ICONS = { "uv-relief":"magnet", "print-3d":"cube", "anim-qr":"qr" };
+const STAGE_ICONS = { original:"original", portrait:"portrait", views:"views", animation:"animation", output:"output" };
+function iconSpan(name, sm) { return '<span class="ico' + (sm ? " sm" : "") + '" aria-hidden="true">' + (ICONS[name] || ICONS.portrait) + "</span>"; }
+function infoBtnHTML(title, body) {
+  return '<button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="' +
+    title.replace(/"/g, "&quot;") + '" data-body="' + body.replace(/"/g, "&quot;") + '">' +
+    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>';
+}
+
 const PRODUCT_TYPES = [
   { id: "uv-relief", label: "冰貼浮雕", needs: ["portrait", "silhouette", "depth"] },
   { id: "print-3d", label: "3D 列印公仔", needs: ["viewFront", "viewBack", "viewSide"] },
@@ -1261,8 +1357,9 @@ function renderTypeNav() {
     const num = locked
       ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
       : (done ? "✓" : String(i + 1));
-    b.innerHTML = '<span class="stageNum">' + num + '</span><span class="tName">' + st.label +
-      '<span class="tUse">' + (locked ? "先製作立繪" : st.use) + '</span></span>' +
+    b.title = st.label + "・" + st.use + "（" + state + "）" + (locked ? "；先製作立繪" : "");
+    b.innerHTML = '<span class="stageNum">' + num + '</span>' + iconSpan(STAGE_ICONS[st.id]) +
+      '<span class="tName">' + st.label + '</span>' +
       '<span class="tState">' + state + "</span>";
     b.onclick = () => setStage(st.id);
     box.appendChild(b);
@@ -1313,7 +1410,9 @@ function setMaterial(id) {
 function stageTabBtn(label, on, fn, has, derived) {
   const b = document.createElement("button");
   b.type = "button";
-  b.innerHTML = '<span class="tabDot" aria-hidden="true"></span>' + label +
+  b.innerHTML = '<span class="tabDot" aria-hidden="true"></span>' +
+    iconSpan({ "立繪":"portrait","剪影":"silhouette","深度圖":"depth","正面":"viewFront",
+      "背面":"viewBack","側面":"viewSide","動畫":"animation","QR 頁":"qr" }[label] || "portrait", true) + label +
     (derived ? '<span class="derived">自動衍生</span>' : "");
   b.classList.toggle("missing", !has);
   b.title = label + (has ? "（已有）" : "（尚未製作）");
@@ -1391,6 +1490,8 @@ function showEmptyAsset(title, hint) {
   document.getElementById("assetBar").classList.remove("show");
   document.getElementById("emptyAssetTitle").textContent = title;
   document.getElementById("emptyAssetHint").textContent = hint;
+  const ei = document.getElementById("emptyInfo");
+  if (ei) { ei.dataset.title = title; ei.dataset.body = hint; }
   document.getElementById("emptyAsset").classList.add("show");
   previewDef = null;
 }
@@ -1590,6 +1691,8 @@ function renderAssetAction() {
       : "規劃中：3D 模型 Blender 綁骨動畫完成後建置觀看頁，再產生 QR Code。";
     if (assetValue("qr")) mk("開啟觀看頁", "filled", () => window.open(assetValue("qr"), "_blank", "noopener"));
   }
+  const ai = document.getElementById("assetActionInfo");
+  if (ai) { ai.dataset.title = title.textContent; ai.dataset.body = desc.textContent; }
   updateSteps();
 }
 renderTabs();
@@ -2442,95 +2545,133 @@ function styleLabel(id) {
   const st = STYLES.find(x => x.id === id);
   return st ? st.label : id;
 }
-/* 商品輸出檢核：備齊可下載、缺項跳回對應階段 */
+/* 商品輸出檢核：百葉窗折疊（同時只開一個），備齊可下載、缺項跳回對應階段；
+   說明文字收進黑色 ! tooltip */
+let openCheckId = null; /* 目前展開的商品 id；null=尚未決定（預設第一個備齊，否則第一個） */
 function renderProduct() {
   if (!proj) return;
   document.querySelectorAll("[data-current-style]").forEach(el => {
     el.textContent = currentStyle().label;
   });
   const pt = document.getElementById("prodTypes");
-  pt.innerHTML = "";
-  PRODUCT_TYPES.forEach(t => {
-    const missing = t.needs.filter(k => !assetValue(k));
-    const chip = document.createElement("span");
-    chip.className = "prodType" + (missing.length ? "" : " ready");
-    chip.innerHTML = '<span class="dot"></span>' + t.label +
-      (missing.length ? "・缺 " + missing.length + " 項" : "・已備齊");
-    pt.appendChild(chip);
-  });
+  if (pt) pt.innerHTML = "";
   const mx = document.getElementById("assetMatrix");
   mx.innerHTML = "";
+  if (openCheckId === null) {
+    const ready = PRODUCT_TYPES.find(t => t.needs.every(k => assetValue(k)));
+    openCheckId = (ready || PRODUCT_TYPES[0]).id;
+  }
+  const mkCard = (id, icon, name, stateText, isReady, infoBody, buildBody) => {
+    const card = document.createElement("div");
+    card.className = "checkCard" + (isReady ? " ready" : "") + (openCheckId === id ? " open" : "");
+    card.dataset.checkId = id;
+    const head = document.createElement("div");
+    head.className = "accHead";
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "accToggle";
+    toggle.setAttribute("aria-expanded", openCheckId === id ? "true" : "false");
+    toggle.innerHTML = iconSpan(icon) + '<span class="cName">' + name + '</span>' +
+      '<span class="cState">' + stateText + '</span>' +
+      '<span class="accChevron">' + ICONS.chevron + "</span>";
+    toggle.onclick = () => {
+      openCheckId = (openCheckId === id) ? "" : id;
+      renderProduct();
+    };
+    head.appendChild(toggle);
+    const ib = document.createElement("span");
+    ib.innerHTML = infoBtnHTML(name, infoBody);
+    head.appendChild(ib.firstChild);
+    card.appendChild(head);
+    const body = document.createElement("div");
+    body.className = "accBody";
+    const inner = document.createElement("div");
+    inner.className = "accInner";
+    buildBody(inner);
+    body.appendChild(inner);
+    card.appendChild(body);
+    mx.appendChild(card);
+  };
   PRODUCT_TYPES.forEach(t => {
     const missing = t.needs.filter(k => !assetValue(k));
-    const card = document.createElement("div");
-    card.className = "checkCard" + (missing.length ? "" : " ready");
-    const head = document.createElement("div");
-    head.className = "checkHead";
-    head.innerHTML = '<span class="cName">' + t.label + '</span>' +
-      '<span class="cState">' + (missing.length ? "缺 " + missing.length + " 項" : "已備齊") + "</span>";
-    card.appendChild(head);
-    t.needs.forEach(key => {
-      const def = ASSET_DEFS.find(a => a.key === key);
-      const val = assetValue(key);
-      const row = document.createElement("div");
-      row.className = "checkRow" + (val ? " has" : "");
-      let state = val ? "已有" : "未製作";
-      if (key === "qr" && !val) state = (proj.qr && proj.qr.status) || "規劃中";
-      row.innerHTML = '<span class="cDot"></span><span class="cAsset">' + def.label +
-        "<small>" + def.use + "・" + state + "</small></span>";
-      const b = document.createElement("button");
-      b.type = "button";
-      if (val && def.kind === "link") {
-        b.className = "tonal"; b.textContent = "開啟";
-        b.onclick = () => window.open(val, "_blank", "noopener");
-      } else if (val) {
-        b.className = "tonal"; b.textContent = "下載";
-        b.onclick = () => downloadAsset(def);
-      } else {
-        b.className = "outlined"; b.textContent = "去製作";
-        b.onclick = () => {
-          const target = stageForAssetKey(key);
-          if (stageLocked(target)) {
-            setStage("portrait", "portrait");
-            setStatus("目前風格尚無立繪，先在立繪階段製作／換風格重製，完成後再做「" + def.label + "」。", "err");
-          } else setStage(target, key);
-        };
-      }
-      row.appendChild(b);
-      card.appendChild(row);
-    });
-    if (!missing.length) {
-      const dl = document.createElement("button");
-      dl.type = "button"; dl.className = "filled dlAll";
-      dl.textContent = "下載全部資產";
-      dl.onclick = () => {
-        t.needs.forEach((key, i) => {
+    const uses = t.needs.map(k => {
+      const d = ASSET_DEFS.find(a => a.key === k);
+      return d.label + "：" + d.use;
+    }).join("；");
+    mkCard(t.id, PRODUCT_ICONS[t.id] || "output", t.label,
+      missing.length ? "缺 " + missing.length + " 項" : "已備齊", !missing.length,
+      "目前風格：" + currentStyle().label + "。" + uses +
+        "。備齊可下載資產；缺項點「去製作」跳回對應階段。",
+      inner => {
+        t.needs.forEach(key => {
           const def = ASSET_DEFS.find(a => a.key === key);
-          if (def.kind !== "link") setTimeout(() => downloadAsset(def), i * 400);
+          const val = assetValue(key);
+          const row = document.createElement("div");
+          row.className = "checkRow" + (val ? " has" : "");
+          let state = val ? "已有" : "未製作";
+          if (key === "qr" && !val) state = (proj.qr && proj.qr.status) || "規劃中";
+          row.innerHTML = iconSpan(def.key, true) +
+            '<span class="cAsset">' + def.label + "</span>" +
+            '<span class="cStateChip">' + state + "</span>" +
+            infoBtnHTML(def.label, def.use + "・" + state +
+              (val ? "，可直接下載。" : "，點「去製作」跳回對應階段補齊。"));
+          const b = document.createElement("button");
+          b.type = "button";
+          if (val && def.kind === "link") {
+            b.className = "tonal"; b.innerHTML = ICONS.external + "開啟";
+            b.onclick = () => window.open(val, "_blank", "noopener");
+          } else if (val) {
+            b.className = "tonal"; b.innerHTML = ICONS.download + "下載";
+            b.onclick = () => downloadAsset(def);
+          } else {
+            b.className = "outlined"; b.innerHTML = ICONS.make + "去製作";
+            b.onclick = () => {
+              const target = stageForAssetKey(key);
+              if (stageLocked(target)) {
+                setStage("portrait", "portrait");
+                setStatus("目前風格尚無立繪，先在立繪階段製作／換風格重製，完成後再做「" + def.label + "」。", "err");
+              } else setStage(target, key);
+            };
+          }
+          row.appendChild(b);
+          inner.appendChild(row);
         });
-        setStatus("開始下載「" + t.label + "」資產（" + t.needs.length + " 項）。", "ok");
-      };
-      card.appendChild(dl);
-    }
-    mx.appendChild(card);
+        if (!missing.length) {
+          const dl = document.createElement("button");
+          dl.type = "button"; dl.className = "filled dlAll";
+          dl.innerHTML = ICONS.download + "下載全部資產";
+          dl.onclick = () => {
+            t.needs.forEach((key, i) => {
+              const def = ASSET_DEFS.find(a => a.key === key);
+              if (def.kind !== "link") setTimeout(() => downloadAsset(def), i * 400);
+            });
+            setStatus("開始下載「" + t.label + "」資產（" + t.needs.length + " 項）。", "ok");
+          };
+          inner.appendChild(dl);
+        }
+      });
   });
-  /* 形態核對列 */
+  /* 形態核對（同為折疊列） */
   const sp = proj.species || {};
-  const srow = document.createElement("div");
-  srow.className = "checkCard" + (sp.verified ? " ready" : "");
-  srow.innerHTML = '<div class="checkHead"><span class="cName">形態核對' +
-    (sp.scientific ? "（" + sp.scientific + "）" : "") + '</span>' +
-    '<span class="cState">' + (sp.verified ? "已核對" : "待核對") + "</span></div>" +
-    '<div class="checkRow' + (sp.verified ? " has" : "") + '"><span class="cDot"></span>' +
-    '<span class="cAsset">' + (sp.features && sp.features.length
-      ? sp.features.join("、") : "製作時查 Wiki 比對形態特徵") + "</span></div>";
-  if (sp.wiki) {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "outlined dlAll"; b.textContent = "形態來源";
-    b.onclick = () => window.open(sp.wiki, "_blank", "noopener");
-    srow.appendChild(b);
-  }
-  mx.appendChild(srow);
+  mkCard("__species", "ruler",
+    "形態核對" + (sp.scientific ? "（" + sp.scientific + "）" : ""),
+    sp.verified ? "已核對" : "待核對", !!sp.verified,
+    "形態正確性最重要：製作立繪／三視圖／動畫前查 Wiki 比對形態特徵" +
+      (sp.scientific ? "（" + sp.scientific + "）" : "") + "，核對結果填回專案。",
+    inner => {
+      const row = document.createElement("div");
+      row.className = "checkRow" + (sp.verified ? " has" : "");
+      row.innerHTML = iconSpan("check", true) + '<span class="cAsset">' +
+        (sp.features && sp.features.length
+          ? sp.features.join("、") : "製作時查 Wiki 比對形態特徵") + "</span>";
+      inner.appendChild(row);
+      if (sp.wiki) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "outlined dlAll";
+        b.innerHTML = ICONS.external + "形態來源";
+        b.onclick = () => window.open(sp.wiki, "_blank", "noopener");
+        inner.appendChild(b);
+      }
+    });
 }
 function setProductView(on) {
   document.body.classList.toggle("productView", on);
@@ -2675,20 +2816,33 @@ function hideInfo() {
   window.__infoFor = null;
   infoPop.classList.remove("show");
 }
-document.querySelectorAll(".infoBtn").forEach(btn => {
-  btn.addEventListener("mouseenter", () => showInfo(btn));
-  btn.addEventListener("mouseleave", () => { if (!btn.dataset.pinned) hideInfo(); });
-  btn.addEventListener("focus", () => showInfo(btn));
-  btn.addEventListener("blur", () => { if (!btn.dataset.pinned) hideInfo(); });
-  btn.addEventListener("click", e => {
-    e.preventDefault(); e.stopPropagation();
-    if (btn.dataset.pinned) { delete btn.dataset.pinned; hideInfo(); }
-    else {
-      document.querySelectorAll(".infoBtn").forEach(x => delete x.dataset.pinned);
-      btn.dataset.pinned = "1"; showInfo(btn);
-    }
-  });
+/* 事件委派：動態產生的 !（折疊列／資產列）也適用 */
+document.addEventListener("mouseover", e => {
+  const btn = e.target.closest && e.target.closest(".infoBtn");
+  if (btn && window.__infoFor !== btn) showInfo(btn);
 });
+document.addEventListener("mouseout", e => {
+  const btn = e.target.closest && e.target.closest(".infoBtn");
+  if (btn && !btn.dataset.pinned && !(e.relatedTarget && btn.contains(e.relatedTarget))) hideInfo();
+});
+document.addEventListener("focusin", e => {
+  const btn = e.target.closest && e.target.closest(".infoBtn");
+  if (btn) showInfo(btn);
+});
+document.addEventListener("focusout", e => {
+  const btn = e.target.closest && e.target.closest(".infoBtn");
+  if (btn && !btn.dataset.pinned) hideInfo();
+});
+document.addEventListener("click", e => {
+  const btn = e.target.closest && e.target.closest(".infoBtn");
+  if (!btn) return;
+  e.preventDefault(); e.stopPropagation();
+  if (btn.dataset.pinned) { delete btn.dataset.pinned; hideInfo(); }
+  else {
+    document.querySelectorAll(".infoBtn").forEach(x => delete x.dataset.pinned);
+    btn.dataset.pinned = "1"; showInfo(btn);
+  }
+}, true);
 document.addEventListener("click", e => {
   if (!infoPop.contains(e.target)) {
     document.querySelectorAll(".infoBtn").forEach(x => delete x.dataset.pinned);
