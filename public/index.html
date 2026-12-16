@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>手繪動物動畫工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
 <style>
 /* ===== Material Design 3 tokens（馬卡龍粉彩） ===== */
 :root{
@@ -1121,6 +1124,105 @@ button.mark .themeDots i:nth-child(3){background:var(--sky)}
   .card>.cardHead>.infoBtn,.submitBar>.infoBtn,.checkCard>.accHead>.infoBtn{
     position:static;top:auto;right:auto}
   #emptyAsset>.infoBtn{position:absolute;top:10px;right:10px}
+}
+
+
+/* ===== 按鈕 padding-y 收緊＋六主題一致幾何＋字體統一（最終覆寫層） =====
+   主題（html[data-theme]）只換色票變數；高度/圓角/字重/間距/陰影規則
+   全部集中在此層，六主題共用，不隨主題改變。 */
+:root{
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --font-title:"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif;
+  --btn-py:8px; --btn-px:18px; --btn-h:38px; --btn-radius:999px;
+  --btn-py-s:6px; --btn-h-s:34px;
+  --tab-py:7px; --tab-h:36px;
+  --ctl-py:8px; --ctl-h:38px; --ctl-radius:12px;
+  --chip-py:6px; --chip-h:34px;
+  --btn-shadow:0 4px 12px -6px rgba(var(--ac-rgb),.45);
+  --btn-shadow-hover:0 8px 18px -8px rgba(var(--ac-rgb),.55);
+}
+/* 內文：黑體 400 */
+body,input,select,textarea,option,optgroup{
+  font-family:var(--font-body);font-weight:400}
+body{line-height:1.55}
+p,small,.tUse,.tDesc,.eHint,.dropHint,.flowNote,.cardHead .sub,
+.checkRow .cAsset small,.assetRow .aUse,.currentStyle small,#status{
+  font-family:var(--font-body);font-weight:400}
+/* 標題與粗體：一律 Noto Serif TC 900 */
+h1,h2,h3,h4,h5,h6,b,strong,
+.brand h1,.cardHead h2,.flowHead h2,#themeMenu h3,#infoPop h3,
+.stageItem .tName,.typeItem .tName,
+.accToggle .cName,.checkHead .cName,.themeOpt .tName,
+#emptyAsset .eTitle,.currentStyle strong,
+button.filled,button.tonal,button.outlined,#newBtn,#submit,#pickBtn,
+.summary .tag,.stageItem .tState,.typeItem .tState,
+.accToggle .cState,.checkHead .cState,.assetRow .aState,
+#tabs button.on,.segmented button.on,.checks label:has(input:checked),
+.field>span,.headField>span,.typeSection,#actionsLabel,.variantRow label,
+.assetRow .aName,.checkRow .cAsset,.prodType,.annoBadge{
+  font-family:var(--font-title);font-weight:900}
+/* 一般按鈕文字（非主/次）與未選頁籤維持內文字體，避免整排過重 */
+button,#tabs button,.segmented button,.checks label{
+  font-family:var(--font-body);font-weight:400}
+button.filled,button.tonal,button.outlined,#newBtn,#submit,#pickBtn,
+#tabs button.on,.segmented button.on,.checks label:has(input:checked){
+  font-family:var(--font-title);font-weight:900}
+
+/* 按鈕：padding-y 收緊、高度一致 */
+button{
+  min-height:var(--btn-h);padding:var(--btn-py) var(--btn-px);
+  border-radius:var(--btn-radius);line-height:1.3}
+button.text{padding:var(--btn-py) 14px}
+button.small{min-height:var(--btn-h-s);padding:var(--btn-py-s) 14px}
+button.filled{box-shadow:var(--btn-shadow)}
+button.filled:hover{box-shadow:var(--btn-shadow-hover)}
+#newBtn{min-height:var(--btn-h);padding:var(--btn-py) 18px}
+#submit{min-height:44px;padding:9px 30px}
+#pickBtn{min-height:48px;padding:10px 34px}
+#download{padding:var(--btn-py) 16px}
+/* 頁籤 / segmented */
+#tabs button{min-height:var(--tab-h);padding:var(--tab-py) 15px;line-height:1.3}
+.assetTabBar{min-height:40px}
+.segmented button{min-height:var(--tab-h);padding:var(--tab-py) 15px;line-height:1.3}
+.silBar .segmented button{min-height:32px;padding:5px 13px}
+.navModeSwitch button{min-height:34px;padding:6px 10px}
+/* 下拉 / 輸入 */
+select,input[type=text]{
+  min-height:var(--ctl-h);padding:var(--ctl-py) 13px;line-height:1.35}
+.headControls select,.headControls #projectSel{
+  min-height:var(--ctl-h);padding:var(--ctl-py) 34px var(--ctl-py) 13px}
+#styleSel{min-height:var(--ctl-h);padding:var(--ctl-py) 34px var(--ctl-py) 13px}
+#actionSel{min-height:var(--tab-h);padding:var(--tab-py) 30px var(--tab-py) 13px}
+#portraitStyleSel{min-height:var(--tab-h);padding:var(--tab-py) 30px var(--tab-py) 12px}
+.variantRow select{min-height:var(--ctl-h);padding:var(--ctl-py) 12px}
+textarea{padding:9px 13px;line-height:1.55}
+/* chip */
+.checks label{min-height:var(--chip-h);padding:var(--chip-py) 14px;line-height:1.35}
+.summary .tag{padding:4px 12px;line-height:1.35}
+.prodType{padding:4px 11px;line-height:1.35}
+/* 列型按鈕（階段/折疊/主題選項）：同樣收緊垂直 padding */
+.stageItem{min-height:56px;padding:9px 13px}
+.accToggle{min-height:42px;padding:6px 8px}
+.themeOpt{padding:7px 10px}
+.assetRow button,.checkRow button{min-height:32px;padding:5px 13px}
+/* 圖示型按鈕不受一般按鈕尺寸影響 */
+button.mark{padding:0;min-height:42px}
+.infoBtn,.accHead .infoBtn,.checkRow .infoBtn,.field>span .infoBtn{
+  width:24px;height:24px;min-height:24px;padding:0}
+.origThumb{padding:0;min-height:42px}
+.origThumb .del{padding:0;min-height:18px}
+.origAdd{padding:0;min-height:42px}
+.thumbArrow{padding:0;min-height:40px}
+.silSwatches button,.annoBar .swatch{padding:0}
+@media(max-width:900px){
+  :root{--btn-py:7px;--btn-h:36px;--tab-py:6px;--tab-h:34px;
+        --ctl-py:7px;--ctl-h:36px;--chip-py:5px;--chip-h:32px}
+  button{padding:var(--btn-py) 15px}
+  button.small{padding:5px 12px}
+  #submit{min-height:42px;padding:8px 22px}
+  #pickBtn{min-height:46px;padding:9px 28px}
+  .stageItem{min-height:42px;padding:6px 12px 6px 8px}
+  .accToggle{min-height:40px;padding:5px 8px}
 }
 
 </style>
