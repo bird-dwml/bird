@@ -4112,14 +4112,11 @@ function buildSubmitMetadata() {
       variant_style: v.style || (proj && proj.style),
       style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
       species: (proj && proj.species) || undefined,
-      views_reference: viewsReferenceMetadata(),
       note: "外部 3D 綁骨動畫：模型檔見 model_file（Google Drive 資料夾／直傳分段／inbox 分段），請先下載校驗後以 Blender 減面綁骨製作勾選動作，"
-        + "形態特徵查 Wiki 核對；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。"
-        + viewsReferenceNote()
+        + "形態特徵查 Wiki 核對，並直接讀專案資產庫的立繪與三視圖對照（本單不附參考圖）；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。"
         + (document.getElementById("note").value.trim()
           ? "\n使用者批註（要綁骨的動作需求）：" + document.getElementById("note").value.trim() : ""),
       actions: picked.length ? picked : ACTIONS.slice(),
-      originals: originalsMetadata(),
       stroke_count: (img && annoAssetKey === "sheet") ? strokes.length : 0,
       annotation_base: (img && annoAssetKey === "sheet" && strokes.length) ? "portrait" : undefined,
       submitted_at: new Date().toISOString()
@@ -4205,11 +4202,10 @@ document.getElementById("submit").onclick = async () => {
       return setStatus("請至少勾選一個要綁骨的動作。", "err");
     setStatus(driveLinkMode ? "送出「外部3D綁骨動畫」製作單中（Drive 資料夾）…"
       : "送出「外部3D綁骨動畫」製作單中（上傳模型檔）…");
-    let dataUrl = (img && annoAssetKey === "sheet" && strokes.length)
+    /* 綁骨單不附參考圖（立繪/三視圖/原圖製作端讀資產庫）；僅使用者有圈選批註時附批註圖 */
+    const dataUrl = (img && annoAssetKey === "sheet" && strokes.length)
       ? compositeDataURL() : null;
-    if (!dataUrl) dataUrl = await srcToDataURL(assetValue("portrait"));
-    await submitOrder(metadata, dataUrl, document.getElementById("submit"),
-      (await viewsReferenceExtras()).concat(sessionOriginalExtras()), effModel);
+    await submitOrder(metadata, dataUrl, document.getElementById("submit"), [], effModel);
     return;
   }
   const pd = missingProduceDef();
@@ -4435,9 +4431,9 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
   const project = metadata.project;
   if (btn) btn.disabled = true;
   setStatus("送出中…");
-  const rawImages = [{ image_base64: (dataUrl || "").split(",")[1] || "",
+  const rawImages = dataUrl ? [{ image_base64: dataUrl.split(",")[1] || "",
                        ext: dataUrlExt(dataUrl), name: "annotated.png",
-                       role: "annotated", kind: "annotated" }];
+                       role: "annotated", kind: "annotated" }] : [];
   const refImages = [];   /* 已背景上傳原檔：只帶路徑，不重傳、不壓縮 */
   const pushRawOrRef = im => {
     if (im && (im.path || (im.parts && im.parts.length))) refImages.push(im);
@@ -5601,7 +5597,9 @@ sel.addEventListener("change",()=>setTimeout(()=>{
 /* ---------- metadata＋送單附主體遮罩 ---------- */
 const _buildMetadata=buildSubmitMetadata;
 buildSubmitMetadata=function(){
-  const md=_buildMetadata(), masks=allMasks();
+  const md=_buildMetadata();
+  if(md.type==="外部3D綁骨動畫") return md;
+  const masks=allMasks();
   const cur=savedMask(entry());
   md.subject_mask={present:!!cur,coverage:cur?cur.coverage:0,
     items:masks.map(m=>({index:m.index,role:m.role,name:m.name,
@@ -5614,6 +5612,8 @@ buildSubmitMetadata=function(){
 window.__buildSubmitMetadata=()=>buildSubmitMetadata();
 const _submitOrder=submitOrder;
 submitOrder=async function(metadata,dataUrl,btn,extraImages,model){
+  if(metadata.type==="外部3D綁骨動畫")
+    return _submitOrder(metadata,dataUrl,btn,extraImages,model);
   const masks=allMasks().map(m=>({
     image_base64:(m.mask.dataUrl||"").split(",")[1]||"",ext:"png",
     name:"subject-mask-"+(m.index+1)+".png",role:"subject-mask",

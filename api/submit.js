@@ -217,7 +217,8 @@ export default async function handler(req, res) {
     .filter(im => im && (im.image_base64 || im.path ||
       (Array.isArray(im.parts) && im.parts.length)));
   const isDeleteOrder = ["移至回收筒", "還原", "刪除專案", "刪除產出"].includes(metadata.type);
-  if (!metadata.project || (!images.length && !isDeleteOrder)) {
+  const isRigOrder = metadata.type === "外部3D綁骨動畫";
+  if (!metadata.project || (!images.length && !isDeleteOrder && !isRigOrder)) {
     return res.status(400).json({ error: "缺少 metadata.project 或圖片" });
   }
   if (isDeleteOrder && !images.length) {
@@ -301,8 +302,9 @@ export default async function handler(req, res) {
         im.image_base64);
       committed.push({ ...base, path, url });
     }
-    const path = committed[0].path;
-    const imageUrl = committed[0].url;
+    const path = committed.length ? committed[0].path
+      : "inbox/" + stamp + "-" + slugify(metadata.project) + "-order.json";
+    const imageUrl = committed.length ? committed[0].url : "";
 
     // 外部 3D 模型檔：分段路徑（前端已分段上傳）或直接 binary 欄位
     let modelInfo = null;
@@ -419,10 +421,11 @@ export default async function handler(req, res) {
           ? ["模型分段檔（依序串接還原）：" + modelInfo.parts.join("、")]
           : ["模型檔路徑：" + modelInfo.path])] : []),
       "",
-      ...(metadata.originals
+      ...(metadata.originals && !isRigOrder
         ? ["原圖參考：" + metadata.originals.count + " 張（" +
            (metadata.originals.items || []).map(o => o.name + "/" + o.role).join("、") + "）"]
         : []),
+      ...(isRigOrder ? ["參考圖：不附圖，製作端直接讀專案資產庫的立繪與三視圖對照形態。"] : []),
       "",
       ...committed.flatMap(c => [
         (c.kind === "original" ? "原圖參考（" + c.role + "）：" + c.name : "標註圖"),
@@ -459,7 +462,7 @@ export default async function handler(req, res) {
     // 逐圖/分段先上傳時前面只有 upload: commit，補一個 inbox: 標記 commit
     // 觸發自動接單（標記內容含製作單編號與圖片路徑）
     let markerWarning = "";
-    if (images.some(im => !im.image_base64)) {
+    if (!images.length || images.some(im => !im.image_base64)) {
       try {
         const markerPath = "inbox/" + stamp + "-" + slugify(metadata.project) + "-order.json";
         await commitFile(markerPath,
