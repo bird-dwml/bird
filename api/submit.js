@@ -1,8 +1,11 @@
 // Vercel serverless function: POST /api/submit
 // 把標註圖 commit 到 repo 的 inbox/，再開 GitHub issue 當製作單。
 // 需要環境變數：GITHUB_TOKEN、GITHUB_OWNER、GITHUB_REPO（可選 GITHUB_BRANCH，預設 main）
-// 外部 3D 綁骨：model_chunk 分段上傳 GLB/FBX 至 inbox/（前端分段避開單次請求大小上限，
-// 支援至 20 MB），最後送單 model_file 帶分段路徑；也支援 model_file.content_base64 直接 binary。
+// 大檔防 413＋顧免費版用量：Vercel 單次請求約 4.5 MB 上限。能合併就單次送完；
+// 超限時 image_batch 把多張圖打包成接近上限的批次上傳，file_chunk 分段上傳
+// （每段約 2.8 MB binary，GLB/FBX 模型與過大圖片共用，model_chunk 為舊名相容），
+// 最終送單 images[] 只帶已上傳路徑；也支援舊版單次 images[] base64 與
+// model_file.content_base64 直接 binary。
 export const config = { maxDuration: 60 };
 const MODEL_MAX_BYTES = 20 * 1024 * 1024;
 
@@ -61,33 +64,96 @@ export default async function handler(req, res) {
 
   const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
 
-  // 外部 3D 模型分段上傳：只 commit 分段檔，不開 issue
-  if (body.model_chunk) {
-    const mc = body.model_chunk;
+  const commitFile = async (path, message, contentB64) => {
+    const put = await gh(
+      "/repos/" + owner + "/" + repo + "/contents/" +
+        encodeURIComponent(path).replace(/%2F/g, "/"),
+      token,
+      { method: "PUT", body: JSON.stringify({ message, content: contentB64, branch }) }
+    );
+    return (put.content && put.content.download_url) ||
+      "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branch + "/" + path;
+  };
+  const safeStamp = v => String(v || new Date().toISOString())
+    .replace(/[^0-9A-Za-z-]/g, "-").slice(0, 40);
+
+  // 分段上傳（模型 GLB/FBX 或過大圖片）：只 commit 分段檔，不開 issue。
+  // 每段 base64 上限 4.0M 字元（前端送 3.9M ≈ 2.8 MB binary），接近但不超 4.5 MB。
+  const chunkReq = body.file_chunk || body.model_chunk;
+  if (chunkReq) {
+    const mc = chunkReq;
     const ext = String(mc.format || "").toLowerCase();
     const total = Number(mc.total) || 0;
     const index = Number(mc.index);
-    if (!["glb", "fbx"].includes(ext) || !mc.content_base64 ||
+    const group = slugify(mc.group || "model");
+    if (!["glb", "fbx", "png", "webp", "jpg", "jpeg", "gif"].includes(ext) ||
+        !mc.content_base64 ||
         !(total >= 1 && total <= 64) || !(index >= 0 && index < total) ||
         mc.content_base64.length > 4000000) {
-      return res.status(400).json({ error: "model_chunk 參數不正確（格式須 glb/fbx、分段大小過大或序號錯誤）" });
+      return res.status(400).json({ error: "分段上傳參數不正確（格式不支援、分段太大或序號錯誤），請重新送出" });
     }
     try {
-      const stamp = String(mc.stamp || new Date().toISOString())
-        .replace(/[^0-9A-Za-z-]/g, "-").slice(0, 40);
       const part = String(index + 1).padStart(2, "0");
-      const path = "inbox/" + stamp + "-" + slugify(mc.project) +
-        "-model." + ext + ".part" + part;
-      await gh(
-        "/repos/" + owner + "/" + repo + "/contents/" +
-          encodeURIComponent(path).replace(/%2F/g, "/"),
-        token,
-        { method: "PUT", body: JSON.stringify({
-            message: "inbox: 外部3D模型 " + (mc.project || "") +
-              " (" + (index + 1) + "/" + total + ")",
-            content: mc.content_base64, branch }) }
-      );
-      return res.status(200).json({ ok: true, path, index, total });
+      const path = "inbox/" + safeStamp(mc.stamp) + "-" + slugify(mc.project) +
+        "-" + group + "." + ext + ".part" + part;
+      const url = await commitFile(path,
+        "upload: " + group + " " + (mc.project || "") +
+          " (" + (index + 1) + "/" + total + ")",
+        mc.content_base64);
+      return res.status(200).json({ ok: true, path, url, index, total });
+    } catch (err) {
+      return res.status(502).json({ error: String(err.message || err) });
+    }
+  }
+
+  // 逐圖先上傳（大 payload 時前端逐圖送，最終送單只帶路徑）：不開 issue
+  if (body.image_upload) {
+    const iu = body.image_upload;
+    const ext = String(iu.ext || "png").toLowerCase();
+    const total = Number(iu.total) || 1;
+    const index = Number(iu.index) || 0;
+    if (!["png", "webp", "jpg", "jpeg", "gif"].includes(ext) ||
+        !iu.content_base64 || iu.content_base64.length > 4100000 ||
+        !(index >= 0 && index < Math.max(total, 1))) {
+      return res.status(400).json({ error: "圖片上傳參數不正確或單張太大，請減少原圖張數或改用較小的圖" });
+    }
+    try {
+      const path = "inbox/" + safeStamp(iu.stamp) + "-" + slugify(iu.project) +
+        "-" + (index + 1) + "." + ext;
+      const url = await commitFile(path,
+        "upload: 圖片 " + (iu.project || "") + " (" + (index + 1) + "/" + total + ")",
+        iu.content_base64);
+      return res.status(200).json({ ok: true, path, url, index, total });
+    } catch (err) {
+      return res.status(502).json({ error: String(err.message || err) });
+    }
+  }
+
+  // 批次圖片上傳：多張圖合併成接近上限的一次請求，逐張 commit 後回路徑
+  if (body.image_batch) {
+    const ib = body.image_batch;
+    const list = Array.isArray(ib.images) ? ib.images : [];
+    const totalB64 = list.reduce((n, im) => n + ((im && im.content_base64) || "").length, 0);
+    if (!list.length || list.length > 24 || totalB64 > 4100000 ||
+        list.some(im => !im || !im.content_base64 ||
+          !["png", "webp", "jpg", "jpeg", "gif"]
+            .includes(String(im.ext || "png").toLowerCase()))) {
+      return res.status(400).json({ error: "批次圖片參數不正確或總量太大，請減少原圖張數或改用較小的圖" });
+    }
+    try {
+      const stamp = safeStamp(ib.stamp);
+      const out = [];
+      for (let i = 0; i < list.length; i++) {
+        const im = list[i];
+        const ext = String(im.ext || "png").toLowerCase();
+        const path = "inbox/" + stamp + "-" + slugify(ib.project) +
+          "-" + (i + 1) + "-" + Math.random().toString(36).slice(2, 7) + "." + ext;
+        const url = await commitFile(path,
+          "upload: 圖片批次 " + (ib.project || "") + " (" + (i + 1) + "/" + list.length + ")",
+          im.content_base64);
+        out.push({ path, url });
+      }
+      return res.status(200).json({ ok: true, images: out });
     } catch (err) {
       return res.status(502).json({ error: String(err.message || err) });
     }
@@ -103,41 +169,56 @@ export default async function handler(req, res) {
   const images = (Array.isArray(body.images) && body.images.length
     ? body.images
     : [{ image_base64: imageBase64, name: "annotated.png", role: "annotated", kind: "annotated" }])
-    .filter(im => im && im.image_base64);
+    .filter(im => im && (im.image_base64 || im.path ||
+      (Array.isArray(im.parts) && im.parts.length)));
   if (!metadata.project || !images.length) {
-    return res.status(400).json({ error: "缺少 metadata.project 或 image_base64" });
+    return res.status(400).json({ error: "缺少 metadata.project 或圖片" });
+  }
+  const inlineB64 = images.reduce((n, im) => n + (im.image_base64 || "").length, 0);
+  if (inlineB64 > 4100000) {
+    return res.status(413).json({
+      error: "圖片總量太大，超過伺服器單次上傳上限（約 4.5 MB），請改分段上傳或減少原圖張數" });
   }
 
   try {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 
-    // 1) 全部圖片 commit 到 inbox/（標註圖 + 原圖參考多張）
+    // 1) 圖片 commit 到 inbox/（標註圖 + 原圖參考多張）；
+    //    已逐圖/分段先上傳的只帶路徑，不重複上傳
     const committed = [];
     for (let i = 0; i < images.length; i++) {
       const im = images[i];
-      const suffix = images.length > 1 ? "-" + (i + 1) : "";
-      const path = "inbox/" + stamp + "-" + slugify(metadata.project) + suffix + ".png";
-      const put = await gh(
-        "/repos/" + owner + "/" + repo + "/contents/" + encodeURIComponent(path).replace(/%2F/g, "/"),
-        token,
-        {
-          method: "PUT",
-          body: JSON.stringify({
-            message: "inbox: " + (metadata.type || "製作") + " " + metadata.project +
-              (images.length > 1 ? " (" + (i + 1) + "/" + images.length + ")" : ""),
-            content: im.image_base64,
-            branch,
-          }),
-        }
-      );
-      committed.push({
-        path,
-        url: (put.content && put.content.download_url) ||
-          "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branch + "/" + path,
-        name: im.name || path.split("/").pop(),
+      const ext = ["png", "webp", "jpg", "jpeg", "gif"]
+        .includes(String(im.ext || "").toLowerCase())
+        ? String(im.ext).toLowerCase() : "png";
+      const base = { name: im.name || ("image-" + (i + 1) + "." + ext),
         role: im.role || (i === 0 ? "annotated" : "reference"),
-        kind: im.kind || (i === 0 ? "annotated" : "original"),
-      });
+        kind: im.kind || (i === 0 ? "annotated" : "original"), ext };
+      if (Array.isArray(im.parts) && im.parts.length) {
+        const parts = im.parts.filter(x =>
+          typeof x === "string" && x.startsWith("inbox/") && !x.includes(".."));
+        if (parts.length !== im.parts.length) {
+          return res.status(400).json({ error: "圖片分段路徑不正確，請重新送出" });
+        }
+        committed.push({ ...base, path: parts[0], parts, url: "" });
+        continue;
+      }
+      if (im.path) {
+        if (!String(im.path).startsWith("inbox/") || String(im.path).includes("..")) {
+          return res.status(400).json({ error: "圖片路徑不正確，請重新送出" });
+        }
+        committed.push({ ...base, path: im.path,
+          url: im.url || ("https://raw.githubusercontent.com/" + owner + "/" +
+            repo + "/" + branch + "/" + im.path) });
+        continue;
+      }
+      const suffix = images.length > 1 ? "-" + (i + 1) : "";
+      const path = "inbox/" + stamp + "-" + slugify(metadata.project) + suffix + "." + ext;
+      const url = await commitFile(path,
+        "inbox: " + (metadata.type || "製作") + " " + metadata.project +
+          (images.length > 1 ? " (" + (i + 1) + "/" + images.length + ")" : ""),
+        im.image_base64);
+      committed.push({ ...base, path, url });
     }
     const path = committed[0].path;
     const imageUrl = committed[0].url;
@@ -223,7 +304,9 @@ export default async function handler(req, res) {
       "",
       ...committed.flatMap(c => [
         (c.kind === "original" ? "原圖參考（" + c.role + "）：" + c.name : "標註圖"),
-        "![" + metadata.project + " " + c.name + "](" + c.url + ")",
+        ...(c.parts
+          ? ["圖片分段檔（依序串接還原）：" + c.parts.join("、")]
+          : ["![" + metadata.project + " " + c.name + "](" + c.url + ")"]),
         "",
       ]),
       "",
@@ -251,8 +334,25 @@ export default async function handler(req, res) {
       });
     }
 
+    // 逐圖/分段先上傳時前面只有 upload: commit，補一個 inbox: 標記 commit
+    // 觸發自動接單（標記內容含製作單編號與圖片路徑）
+    let markerWarning = "";
+    if (images.some(im => !im.image_base64)) {
+      try {
+        const markerPath = "inbox/" + stamp + "-" + slugify(metadata.project) + "-order.json";
+        await commitFile(markerPath,
+          "inbox: " + (metadata.type || "製作") + " " + metadata.project,
+          Buffer.from(JSON.stringify({ metadata: fullMeta,
+            issue_number: issue.number, issue_url: issue.html_url }, null, 2))
+            .toString("base64"));
+      } catch (e) {
+        markerWarning = "製作單已建立，但自動接單標記寫入失敗：" + e.message;
+      }
+    }
+
     return res.status(200).json({
       ok: true,
+      ...(markerWarning ? { warning: markerWarning } : {}),
       issue_url: issue.html_url,
       issue_number: issue.number,
       image_path: path,

@@ -3290,55 +3290,201 @@ document.getElementById("submit").onclick = async () => {
   } else dataUrl = compositeDataURL();
   await submitOrder(metadata, dataUrl, document.getElementById("submit"));
 };
+/* ---------- 送出大小防護（避免 Vercel 單次請求約 4.5 MB 上限回 413） ----------
+   根源：手機原圖未壓縮直接 base64（膨脹約 33%），多張原圖＋標註圖擠在同一個
+   請求，且舊版 image_base64 又與 images[0] 重複一份，總量很容易超過上限。
+   對策（顧 Vercel 免費版用量，請求數與流量盡量少）：
+   送出前圖片一律縮到長邊 1600、WebP/JPEG 0.85 壓縮，能合併就單一請求送完；
+   估算 payload 超限先加強壓縮（長邊 1200／0.75）再試合併；仍超限才把圖片
+   打包成接近上限的批次上傳（每批 JSON ≤ 約 4.2 MB），最終送單只帶路徑；
+   模型檔分段每段約 2.8 MB binary（base64 約 3.9 MB）減少段數；
+   收到 413 自動降級重試一次。 */
+const SUBMIT_SAFE_CHARS = 4200000;   /* 單次 JSON 上限（字元≈bytes），接近但不超 4.5 MB */
+const FILE_CHUNK_B64 = 3900000;      /* base64 字元數 ≈ 2.8 MB binary，請求約 3.9 MB 不超上限 */
+function dataUrlExt(du) {
+  const m = /^data:image\/([a-z0-9.+-]+)/i.exec(du || "");
+  if (!m) return "png";
+  const t = m[1].toLowerCase();
+  return t === "jpeg" ? "jpg" : (["png", "webp", "jpg", "gif"].includes(t) ? t : "png");
+}
+function compressDataURL(du, maxEdge, quality) {
+  maxEdge = maxEdge || 1600; quality = quality || 0.85;
+  if (!du || !du.startsWith("data:image/")) return Promise.resolve(du || "");
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const scale = Math.min(1, maxEdge / Math.max(im.naturalWidth, im.naturalHeight, 1));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(im.naturalWidth * scale));
+        c.height = Math.max(1, Math.round(im.naturalHeight * scale));
+        const x = c.getContext("2d");
+        x.drawImage(im, 0, 0, c.width, c.height);
+        let out = c.toDataURL("image/webp", quality);
+        if (!out.startsWith("data:image/webp")) {
+          const c2 = document.createElement("canvas");
+          c2.width = c.width; c2.height = c.height;
+          const x2 = c2.getContext("2d");
+          x2.fillStyle = "#fff9f2"; x2.fillRect(0, 0, c2.width, c2.height);
+          x2.drawImage(c, 0, 0);
+          out = c2.toDataURL("image/jpeg", quality);
+        }
+        /* 壓縮後反而變大（小圖）就用原圖 */
+        res(out.length < du.length ? out : du);
+      } catch (e) { res(du); }
+    };
+    im.onerror = () => res(du);
+    im.src = du;
+  });
+}
+async function prepareSubmitImages(rawImages, maxEdge, quality) {
+  const out = [], seen = new Set();
+  for (const im of rawImages) {
+    if (!im || !im.image_base64) continue;
+    const du = await compressDataURL(
+      "data:image/" + (im.ext || "png") + ";base64," + im.image_base64, maxEdge, quality);
+    const b64 = du.split(",")[1] || "";
+    if (!b64 || seen.has(b64)) continue;   /* 完全相同的圖只送一份 */
+    seen.add(b64);
+    const ext = dataUrlExt(du);
+    out.push({ image_base64: b64, ext,
+      name: String(im.name || "image").replace(/\.[a-z0-9]+$/i, "") + "." + ext,
+      role: im.role || "reference", kind: im.kind || "original",
+      bytes: Math.floor(b64.length * 3 / 4) });
+  }
+  return out;
+}
+async function postSubmit(payload) {
+  const r = await fetch("/api/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const err = new Error(data.error || ("HTTP " + r.status));
+    err.status = r.status;
+    throw err;
+  }
+  return data;
+}
+async function uploadImagesBatched(metadata, images, stamp) {
+  /* 貪婪打包：多張圖合併成接近上限的批次，請求數最少；
+     單張壓縮後仍超過一批容量才切分段（每段約 2.8 MB binary） */
+  const refs = new Array(images.length);
+  let batch = [], batchChars = 0;
+  const flush = async () => {
+    if (!batch.length) return;
+    const d = await postSubmit({ image_batch: {
+      project: metadata.project, stamp,
+      images: batch.map(({ im }) => ({ name: im.name, role: im.role,
+        kind: im.kind, ext: im.ext, content_base64: im.image_base64 })) } });
+    batch.forEach(({ idx }, k) => {
+      refs[idx] = { path: d.images[k].path, url: d.images[k].url,
+        name: images[idx].name, role: images[idx].role,
+        kind: images[idx].kind, ext: images[idx].ext };
+    });
+    batch = []; batchChars = 0;
+  };
+  for (let i = 0; i < images.length; i++) {
+    const im = images[i];
+    if (im.image_base64.length > SUBMIT_SAFE_CHARS - 100000) {
+      await flush();
+      const parts = [];
+      const n = Math.ceil(im.image_base64.length / FILE_CHUNK_B64);
+      for (let k = 0; k < n; k++) {
+        const d = await postSubmit({ file_chunk: {
+          project: metadata.project, stamp, group: "img" + (i + 1),
+          format: im.ext, index: k, total: n,
+          content_base64: im.image_base64.slice(
+            k * FILE_CHUNK_B64, (k + 1) * FILE_CHUNK_B64) } });
+        parts.push(d.path);
+      }
+      refs[i] = { parts, name: im.name, role: im.role, kind: im.kind, ext: im.ext };
+      continue;
+    }
+    if (batchChars + im.image_base64.length > SUBMIT_SAFE_CHARS - 100000)
+      await flush();
+    batch.push({ im, idx: i });
+    batchChars += im.image_base64.length;
+  }
+  await flush();
+  return refs;
+}
 async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
   const project = metadata.project;
   if (btn) btn.disabled = true;
   setStatus("送出中…");
+  const rawImages = [{ image_base64: (dataUrl || "").split(",")[1] || "",
+                       ext: dataUrlExt(dataUrl), name: "annotated.png",
+                       role: "annotated", kind: "annotated" }];
+  if (extraImages) extraImages.forEach(im => rawImages.push(im));
+  else sessionOriginals.forEach(o => rawImages.push({
+    image_base64: (o.dataUrl || "").split(",")[1] || "",
+    ext: dataUrlExt(o.dataUrl), name: o.name, role: o.role, kind: "original" }));
+  let largest = null;
   try {
-    const images = [{ image_base64: dataUrl.split(",")[1], name: "annotated.png",
-                      role: "annotated", kind: "annotated" }];
-    if (extraImages) extraImages.forEach(im => images.push(im));
-    else sessionOriginals.forEach(o => images.push({
-      image_base64: (o.dataUrl || "").split(",")[1] || "",
-      name: o.name, role: o.role, kind: "original" }));
+    /* 模型檔先分段上傳（每段約 1 MB），最終送單只帶分段路徑 */
     let modelPayload = null;
     if (model && model.contentBase64) {
-      /* 模型檔分段上傳至 inbox（每段約 1.9 MB），最後送單只帶分段路徑 */
-      const CHUNK = 2500000; /* base64 字元數 */
-      const total = Math.ceil(model.contentBase64.length / CHUNK);
+      const total = Math.ceil(model.contentBase64.length / FILE_CHUNK_B64);
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       const parts = [];
       for (let i = 0; i < total; i++) {
-        setStatus("上傳模型檔中（" + (i + 1) + "/" + total + "）…");
-        const cr = await fetch("/api/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model_chunk: {
-            project: metadata.project, stamp, name: model.name,
-            format: model.format, index: i, total,
-            content_base64: model.contentBase64.slice(i * CHUNK, (i + 1) * CHUNK)
-          } })
-        });
-        const cdata = await cr.json().catch(() => ({}));
-        if (!cr.ok || !cdata.path)
-          throw new Error("模型檔上傳失敗（第 " + (i + 1) + " 段）：" +
-            (cdata.error || ("HTTP " + cr.status)));
-        parts.push(cdata.path);
+        setStatus("上傳模型檔中（" + (i + 1) + "/" + total + "，每段約 2.8 MB）…");
+        try {
+          const d = await postSubmit({ file_chunk: {
+            project: metadata.project, stamp, group: "model",
+            name: model.name, format: model.format, index: i, total,
+            content_base64: model.contentBase64.slice(
+              i * FILE_CHUNK_B64, (i + 1) * FILE_CHUNK_B64) } });
+          parts.push(d.path);
+        } catch (e) {
+          throw new Error("模型檔「" + model.name + "」（" + fmtBytes(model.size) +
+            "）第 " + (i + 1) + "/" + total + " 段上傳失敗：" + e.message);
+        }
       }
       modelPayload = { name: model.name, size: model.size,
                        format: model.format, parts };
-      metadata.model_file = { name: model.name, size: model.size,
-                              format: model.format, parts };
-      setStatus("送出中…");
+      metadata.model_file = modelPayload;
     }
-    const r = await fetch("/api/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ metadata, image_base64: dataUrl.split(",")[1],
-                             images, model_file: modelPayload })
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+    let data = null, lastErr = null;
+    for (let attempt = 0; attempt < 2 && !data; attempt++) {
+      const strong = attempt > 0;   /* 413 後降級：更強壓縮＋批次上傳 */
+      if (strong) setStatus("檔案太大被伺服器退回，已自動加強壓縮並改批次上傳重試中…");
+      let images = await prepareSubmitImages(rawImages, 1600, 0.85);
+      let payload = { metadata, images, model_file: modelPayload };
+      let estChars = JSON.stringify(payload).length;
+      if (estChars > SUBMIT_SAFE_CHARS) {
+        /* 先加強壓縮試著合併成單一請求，省請求數；不行才批次上傳 */
+        const smaller = await prepareSubmitImages(rawImages, 1200, 0.75);
+        const est2 = JSON.stringify(
+          { metadata, images: smaller, model_file: modelPayload }).length;
+        if (est2 < estChars) { images = smaller; estChars = est2; }
+      }
+      largest = images.slice().sort((a, b) => b.bytes - a.bytes)[0] || null;
+      const chunked = strong || estChars > SUBMIT_SAFE_CHARS;
+      window.__lastSubmitStats = { attempt, images: images.length,
+        imageBytes: images.map(i => i.bytes), estChars, chunked,
+        modelChunkB64: FILE_CHUNK_B64 };
+      try {
+        if (chunked) {
+          const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+          setStatus("圖片較大，已自動壓縮並打包批次上傳中…");
+          const refs = await uploadImagesBatched(metadata, images, stamp);
+          data = await postSubmit({ metadata, images: refs,
+                                    model_file: modelPayload });
+        } else {
+          data = await postSubmit(
+            { metadata, images, model_file: modelPayload });
+        }
+      } catch (e) {
+        lastErr = e;
+        if (e.status !== 413 || attempt > 0) throw e;
+        /* 413：不直接失敗，降級重試一次 */
+      }
+    }
+    if (!data) throw lastErr || new Error("送出失敗");
     statusEl.innerHTML = '已送出，<a href="' + data.issue_url +
       '" target="_blank" rel="noopener">查看製作單</a>';
     statusEl.title = "已送出，製作單：" + data.issue_url;
@@ -3361,8 +3507,14 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
     const url = "https://github.com/" + cfg.github_owner + "/" + cfg.github_repo +
       "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
     window.open(url, "_blank");
-    setStatus("自動送出失敗（" + err.message + "），已開啟 GitHub issue 預填頁，" +
-      "請按「下載標註圖」後把圖拖進 issue 附上再送出。", "err");
+    const plain = err.status === 413
+      ? "送出失敗：圖片或模型檔太大，超過伺服器單次上傳上限（約 4.5 MB）" +
+        (largest ? "，最大一張是「" + largest.name + "」約 " + fmtBytes(largest.bytes) : "") +
+        "。系統已自動壓縮圖片並分段重試仍失敗，請減少原圖張數或改用較小的圖，再重新送出；" +
+        "已開啟 GitHub issue 預填頁，也可按「下載標註圖」把圖拖進 issue 附上。"
+      : "自動送出失敗（" + err.message + "），已開啟 GitHub issue 預填頁，" +
+        "請按「下載標註圖」後把圖拖進 issue 附上再送出。";
+    setStatus(plain, "err");
   } finally {
     if (btn) btn.disabled = false;
   }
