@@ -4129,8 +4129,8 @@ document.getElementById("submit").onclick = async () => {
   if (isRigAnim()) {
     if (!modelFile)
       return setStatus("請先上傳 GLB / FBX 模型檔，再按「送出製作」送出綁骨單。", "err");
-    if (modelFile.size > MODEL_MAX_BYTES)
-      return setStatus("模型檔超過 20 MB 上限，請先壓縮模型，或改用影片抽幀方式。", "err");
+    if (modelFile.size > DRIVE_MODEL_MAX_BYTES)
+      return setStatus("模型檔超過 600 MB 上限，請先減面／壓縮貼圖後再上傳。", "err");
     if (!metadata.actions.length)
       return setStatus("請至少勾選一個要綁骨的動作。", "err");
     setStatus("送出「外部3D綁骨動畫」製作單中（上傳模型檔）…");
