@@ -27,8 +27,8 @@ window.PROJECTS=[
  {name:"東方澤鵟",style:"realistic-watercolor",
   portrait:window.HARRIER_PORTRAIT,original:window.HARRIER_ORIGINAL,
   originals:[{src:window.HARRIER_ORIGINAL,label:"主圖",role:"main"}],
-  silhouette:window.HARRIER_SILHOUETTE,sheet:"",
-  actions:["飛行"],
+  silhouette:window.HARRIER_SILHOUETTE,sheet:window.HARRIER_SHEET,
+  actions:["待機","走路","游泳","理毛","拍翅","飛行"],
   variants:[{style:"realistic-watercolor",portrait:window.HARRIER_PORTRAIT,
     silhouette:window.HARRIER_SILHOUETTE,depth:window.HARRIER_DEPTH,
     views:{
