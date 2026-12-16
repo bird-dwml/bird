@@ -1099,6 +1099,30 @@ button.mark .themeDots i:nth-child(3){background:var(--sky)}
 .themeOpt.on .tCheck{opacity:1;transform:none}
 @media(max-width:900px){#themeMenu{width:236px}}
 
+/* ===== tooltip i 放大 24px＋與所在行文字垂直置中 ===== */
+/* i 回到所在列的 flex 流內靠右，由 align-items:center 與標題/列文字同行置中，
+   不再絕對定位貼區塊右上角（會與文字行錯位） */
+.infoBtn,.accHead .infoBtn,.checkRow .infoBtn,.field>span .infoBtn{
+  width:24px;height:24px;min-height:24px}
+.infoBtn svg,.checkRow .infoBtn svg,.accHead .infoBtn svg{width:15px;height:15px}
+.cardHead{padding-right:0}
+.card>.cardHead>.infoBtn{position:static;order:99;margin-left:auto;align-self:center}
+.cardHead>button.tonal{margin-left:auto;align-self:center}
+.cardHead:has(>button.tonal)>.infoBtn{margin-left:0}
+.accHead{padding-right:10px}
+.checkCard>.accHead>.infoBtn{position:static;align-self:center}
+.checkRow{padding-right:0}
+.checkRow>.infoBtn{position:static;align-self:center}
+.submitBar>.infoBtn{position:static;align-self:center}
+.submitBar .grow{flex:1 1 calc(100% - 78px);padding-right:0}
+.field .infoBtn{position:static;vertical-align:middle;margin-left:6px}
+#emptyAsset>.infoBtn{position:absolute;top:12px;right:12px;z-index:6}
+@media(max-width:900px){
+  .card>.cardHead>.infoBtn,.submitBar>.infoBtn,.checkCard>.accHead>.infoBtn{
+    position:static;top:auto;right:auto}
+  #emptyAsset>.infoBtn{position:absolute;top:10px;right:10px}
+}
+
 </style>
 <script>try{var t=localStorage.getItem("handdrawn-theme");if(t&&t!=="macaron")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
