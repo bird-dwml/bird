@@ -236,7 +236,8 @@ export default async function handler(req, res) {
       const issueBody = [metadata.note || "", "",
         "類型：" + metadata.type,
         "範圍 scope：" + (metadata.scope || "") + "／stage：" + (metadata.stage || "") +
-          "／asset：" + (metadata.asset || "") + "／variant_style：" + (metadata.variant_style || ""),
+          "／asset：" + (metadata.asset || "") + "／pose：" + (metadata.pose || "") +
+          "／variant_style：" + (metadata.variant_style || ""),
         "連帶 cascade：" + metadata.cascade + (metadata.orphan_downstream ? "（只刪本體，下游標示孤兒）" : ""),
         "", "```json", JSON.stringify(fullMeta, null, 2).replace(/```/g, "``\\`"), "```"].join("\n");
       let issue;
@@ -403,6 +404,11 @@ export default async function handler(req, res) {
         ? ["風格變更：" + (metadata.from_style.label || metadata.from_style.id) +
            " → " + (metadata.style.label || metadata.style.id) +
            (metadata.base_project ? "（原專案：" + metadata.base_project + "）" : "")]
+        : []),
+      ...(metadata.pose
+        ? ["三視圖姿勢 pose：" + metadata.pose + (metadata.pose === "spread"
+            ? "（展翅・綁骨版，資產欄位 viewsSpread；翅膀完全展開與身體分離、中性姿勢、整組一張生成裁三面、每面衍生剪影+深度）"
+            : "（合翅・列印版，資產欄位 views；翅膀收摺站立、整組一張生成裁三面、每面衍生剪影+深度）")]
         : []),
       "想要的動作：" + ((metadata.actions || []).join("、") || "未指定"),
       ...(modelInfo ? ["外部 3D 模型檔：" + modelInfo.name + "（" +

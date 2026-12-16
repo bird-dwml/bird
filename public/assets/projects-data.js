@@ -1,5 +1,5 @@
 /* 專案資產模型：variants[] 為多風格變體（每變體含立繪/剪影/深度圖/三視圖；
-   views 每面為 {image,silhouette,depth}，剪影/深度圖為該面自動衍生，相容舊字串格式），
+   views=合翅列印版、viewsSpread=展翅綁骨版，兩組分開保存；每面為 {image,silhouette,depth}，剪影/深度圖為該面自動衍生，相容舊字串格式），
    頂層 portrait/silhouette/style 為舊欄位相容（= 第一個變體）。
    species：形態核對狀態與來源（自動接單查 Wiki 後填入 features/wiki/verified）。
    qr：動畫觀看頁連結（未建置時 url 空字串、status 規劃中）。 */
@@ -11,7 +11,7 @@ window.PROJECTS=[
   actions:["待機","走路","游泳","理毛","拍翅","飛行"],
   variants:[{style:"natural-history",portrait:window.PHEASANT_PORTRAIT,
     silhouette:window.PHEASANT_SILHOUETTE,depth:window.PHEASANT_DEPTH,
-    views:{front:"",back:"",side:""}}],
+    views:{front:"",back:"",side:""},viewsSpread:{front:"",back:"",side:""}}],
   species:{scientific:"Lophura swinhoii",wiki:"",features:[],verified:false},
   qr:{url:"",status:"規劃中"}},
  {name:"小水鴨",style:"natural-history",
@@ -21,7 +21,7 @@ window.PROJECTS=[
   actions:["待機","走路","游泳","理毛","拍翅","飛行"],
   variants:[{style:"natural-history",portrait:window.TEAL_PORTRAIT,
     silhouette:window.TEAL_SILHOUETTE,depth:window.TEAL_DEPTH,
-    views:{front:"",back:"",side:""}}],
+    views:{front:"",back:"",side:""},viewsSpread:{front:"",back:"",side:""}}],
   species:{scientific:"Anas crecca",wiki:"",features:[],verified:false},
   qr:{url:"",status:"規劃中"}},
  {name:"東方澤鵟",style:"realistic-watercolor",
@@ -34,7 +34,7 @@ window.PROJECTS=[
     views:{
       front:{image:window.HARRIER_VIEW_FRONT,silhouette:window.HARRIER_VIEW_FRONT_SILHOUETTE,depth:window.HARRIER_VIEW_FRONT_DEPTH},
       back:{image:window.HARRIER_VIEW_BACK,silhouette:window.HARRIER_VIEW_BACK_SILHOUETTE,depth:window.HARRIER_VIEW_BACK_DEPTH},
-      side:{image:window.HARRIER_VIEW_SIDE,silhouette:window.HARRIER_VIEW_SIDE_SILHOUETTE,depth:window.HARRIER_VIEW_SIDE_DEPTH}}}],
+      side:{image:window.HARRIER_VIEW_SIDE,silhouette:window.HARRIER_VIEW_SIDE_SILHOUETTE,depth:window.HARRIER_VIEW_SIDE_DEPTH}},viewsSpread:{front:"",back:"",side:""}}],
   species:{scientific:"Circus spilonotus",
     wiki:"https://zh.wikipedia.org/wiki/%E7%99%BD%E8%85%B9%E9%B9%9E",
     features:["雌鳥型斑駁褐色（非雄鳥黑白灰）","頭頸淡皮黃色密布褐色縱紋、顏盤輪廓","飛羽灰褐色具深色橫帶、翼尖深色","尾褐色具深色橫帶","喙灰色、蠟膜與腳黃色","雙翼淺V形飛行姿態"],
@@ -49,7 +49,7 @@ window.PROJECTS=[
   actions:["飛行"],
   variants:[{style:"chibi-figure-watercolor",portrait:window.STORK_PORTRAIT,
     silhouette:window.STORK_SILHOUETTE,depth:window.STORK_DEPTH,
-    views:{front:"",back:"",side:""}}],
+    views:{front:"",back:"",side:""},viewsSpread:{front:"",back:"",side:""}}],
   species:{scientific:"Ciconia boyciana",
     wiki:"https://en.wikipedia.org/wiki/Oriental_stork",
     features:["全身白色（頭、頸、胸、腹、翼覆羽）","黑色飛羽集中於摺翼後半與尾端，黑白強烈對比","喙黑色、長直而尖（非紅喙）","眼周紅色裸皮、虹膜淡粉白","下頸長矛狀蓬鬆羽","腳鮮紅色"],
