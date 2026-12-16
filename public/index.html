@@ -194,7 +194,6 @@ body[data-mode="new"] .stageWrap:not(.hasImg) #stageUpload{display:flex}
   background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 92%,transparent);
   border:1px solid var(--md-sys-color-outline-variant);box-shadow:var(--shadow-1)}
 body[data-mode="new"] .stageWrap.hasImg #replaceBtn{display:inline-flex}
-#annoToggle[aria-pressed="true"]{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
 .bg-paper{background:linear-gradient(160deg,#f8f1de,#eee2c6)}
 .bg-checker{background:repeating-conic-gradient(#c3cbc0 0 25%,#eef0ea 0 50%) 0 0/28px 28px}
 .bg-night{background:linear-gradient(160deg,#33473d,#1d2a24)}
@@ -412,8 +411,6 @@ body[data-mode="new"] #mainCard{display:flex !important}
 #assetActionDesc{font-size:13px;color:var(--md-sys-color-on-surface-variant);line-height:1.6}
 body:not([data-asset="animation"]) .transport .playGroup,
 body:not([data-asset="animation"]) .transport .fpsGroup{display:none}
-body[data-asset="depth"] #annoToggle,body[data-asset="views"] #annoToggle,
-body[data-asset="silhouette"] #annoToggle,body[data-asset="overview"] #annoToggle{display:none}
 body[data-mode="new"] .transport .playGroup,body[data-mode="new"] .transport .fpsGroup{display:none}
 
 .typeSection{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--md-sys-color-on-surface-variant);margin:6px 2px 0}
@@ -423,15 +420,14 @@ body[data-mode="new"] .transport .playGroup,body[data-mode="new"] .transport .fp
 body[data-mode="new"] .stageTabs{display:none}
 #actionSel{position:absolute;top:12px;right:12px;z-index:4;background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 92%,transparent);box-shadow:var(--shadow-1)}
 .stageWrap.annotating #actionSel{display:none}
-.transport #annoToggle{margin-left:auto;order:9}
-.transport .bgGroup{order:8}
+.transport .bgGroup{order:8;margin-left:auto}
+#loadForEdit{margin-left:auto;flex:none}
 .subTabsWrap{display:flex;justify-content:flex-start;min-height:0}
 .subTabs:empty{display:none}
 .subTabs button{padding:4px 11px;font-size:12.5px;min-height:30px}
 #tabs button .tabState{font-size:10.5px;font-weight:700;margin-left:5px;opacity:.75}
 body[data-asset="qr"] #assetActionCard{display:flex}
 body[data-asset="qr"] #mainCard{display:none}
-body[data-asset="qr"] #annoToggle{display:none}
 body.productView #assetActionCard{display:none !important}
 /* 未製作資產空狀態（不拿其他圖充數） */
 #emptyAsset{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;
@@ -501,7 +497,6 @@ body[data-mode="new"] #actionSel{display:none !important}
   .transport label{gap:5px;font-size:13px}
   #fps{width:52px !important}
   #restart{display:none}
-  #annoToggle{padding:5px 12px;font-size:13px}
   button.small{min-height:34px;padding:5px 12px;font-size:13.5px}
   .inspector{gap:8px}
   .modeSwitch{padding:3px}
@@ -512,7 +507,6 @@ body[data-mode="new"] #actionSel{display:none !important}
   .modeSwitch button{min-height:34px}
   .inspector .card{padding:8px 12px}
   .transport{margin-top:4px}
-  #annoToggle{min-height:30px}
   .layout>section.card .cardHead{flex-wrap:nowrap;overflow:hidden}
   .layout>section.card .cardHead h2{font-size:14.5px}
   #tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -604,7 +598,7 @@ body[data-mode="new"] #actionSel{display:none !important}
     <div class="stageWrap bg-paper" id="stageWrap">
       <canvas id="stage" class="stage"></canvas>
       <canvas id="annoCanvas" aria-label="批註畫布"></canvas>
-      <div class="annoBadge">批註模式・直接在圖上圈選</div>
+      <div class="annoBadge">批註編輯中・直接在圖上圈選</div>
       <div class="stageTabs">
         <div class="segmented" id="tabs" role="tablist" aria-label="商品所需資產"></div>
         <div class="subTabsWrap"><div class="segmented subTabs" id="subTabs" role="tablist" aria-label="素材切換"></div></div>
@@ -665,10 +659,6 @@ body[data-mode="new"] #actionSel{display:none !important}
         </button>
       </div>
       <label class="fpsGroup">FPS <input id="fps" type="range" min="2" max="24" step="1" value="4" style="width:110px"> <span id="fpsv">4</span></label>
-      <button id="annoToggle" class="tonal small" type="button" aria-pressed="false">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-        批註模式
-      </button>
       <span class="sp"></span>
       <div class="group bgGroup">
         <label>底色</label>
@@ -692,14 +682,8 @@ body[data-mode="new"] #actionSel{display:none !important}
     <section class="card" aria-label="選專案" data-mode-show="edit">
       <div class="cardHead">
         <span class="step">1</span>
-        <h2 data-mode-show="edit">載入批註</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="選已完成專案，按旁邊的「載入批註」把立繪或目前動作幀載入左側舞台圈選。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
-      </div>
-      <div class="projRow" data-mode-show="edit">
-        <button id="loadForEdit" class="tonal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-          <span id="loadForEditLabel">載入立繪批註</span>
-        </button>
+        <h2 data-mode-show="edit">編輯模式</h2>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="選已完成專案與需求類型；按下方「批註與動作」標題旁的「批註編輯」，把立繪或目前動作幀載入左側舞台圈選。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       </div>
       <label class="field reqRow" data-mode-show="edit"><span>需求類型</span>
         <select id="reqType">
@@ -716,6 +700,10 @@ body[data-mode="new"] #actionSel{display:none !important}
         <h2 data-mode-show="new">名稱、風格與動作</h2>
         <h2 data-mode-show="edit">批註與動作</h2>
         <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="名稱、風格與動作／批註與動作" data-body="新製作：填動物名、選立繪風格與想要的動作，可在批註說明補充特徵重點。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改，並勾選相關動作；選「換風格重製」時在這裡挑新風格。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+        <button id="loadForEdit" class="tonal small" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          <span id="loadForEditLabel">批註編輯・立繪</span>
+        </button>
       </div>
       <label class="field" data-mode-show="new"><span>專案名稱（動物名）</span>
         <input type="text" id="project" placeholder="例：小水鴨、石虎、台灣藍鵲">
@@ -1131,7 +1119,7 @@ function showAssetKey() {
   else if (key === "portrait") {
     closeAssetPreview(); view = "立繪";
     portraitImg.src = v.portrait || proj.portrait;
-    document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
+    document.getElementById("loadForEditLabel").textContent = "批註編輯・立繪";
   }
   else if (key === "silhouette") { closeAssetPreview(); view = "剪影";
     if (!curSilhouette()) showEmptyAsset("剪影 SVG・尚未製作",
@@ -1154,7 +1142,7 @@ function showAssetKey() {
       "確認立繪定稿後，在右邊送「確認定稿做動畫」，六個動作抽幀完成後會在這裡播放。");
     if (!ACTIONS.includes(view)) { view = ACTIONS[0]; action = 0; }
     fps = FPS[action]; fpsEl.value = fps; fpsv.textContent = fps;
-    document.getElementById("loadForEditLabel").textContent = "載入「" + view + "」批註";
+    document.getElementById("loadForEditLabel").textContent = "批註編輯・" + view;
   }
   else if (key === "qr") {
     view = "立繪";
@@ -1201,6 +1189,7 @@ function renderAssetAction() {
     title.textContent = "原圖參考（" + origs.length + " 張）";
     desc.textContent = "可上傳多張：第一張主圖、其餘參考圖。舞台下方縮圖列切換預覽與刪除；送出製作時會一併附上新增的圖。";
     mk("上傳參考圖（多選）", "filled", () => document.getElementById("file").click());
+    mk("批註編輯・立繪", "tonal", () => loadPortraitForEdit("批註修改"));
     if (origs.length) mk("下載目前原圖", "tonal", () =>
       triggerDownload(origs[Math.min(origIdx, origs.length - 1)].src,
         proj.name + "-原圖" + (origIdx + 1) + ".png"));
@@ -1251,7 +1240,7 @@ sel.onchange = () => {
   setAssetKey("original", true);
   updateSummary();
   const n = currentOriginals().length;
-  setStatus(n ? "已選「" + proj.name + "」，顯示既有原圖（" + n + " 張）；右邊可載入批註或選需求類型。"
+  setStatus(n ? "已選「" + proj.name + "」，顯示既有原圖（" + n + " 張）；右邊可按「批註編輯」或選需求類型。"
               : "已選「" + proj.name + "」，此專案尚無原圖；右邊按「上傳參考圖」新增。", "ok");
 };
 fpsEl.oninput = () => { fps = +fpsEl.value; fpsv.textContent = fps; };
@@ -1267,7 +1256,7 @@ actionSel.onchange = () => {
   if (i < 0) return;
   view = ACTIONS[i]; action = i; frameF = 0; fps = FPS[i];
   fpsEl.value = fps; fpsv.textContent = fps;
-  document.getElementById("loadForEditLabel").textContent = "載入「" + view + "」批註";
+  document.getElementById("loadForEditLabel").textContent = "批註編輯・" + view;
   redrawAnno(); updateSilhouette();
 };
 const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>暫停';
@@ -1309,7 +1298,6 @@ function imgDims(im) { return [im.naturalWidth || im.width, im.naturalHeight || 
 function setAnnotating(on) {
   annotating = on;
   stageWrap.classList.toggle("annotating", on);
-  document.getElementById("annoToggle").setAttribute("aria-pressed", on ? "true" : "false");
   if (on) { wasPlaying = playing; playing = false; playBtn.innerHTML = ICON_PLAY; }
   else { playing = wasPlaying; playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; }
   redrawAnno();
@@ -1336,24 +1324,11 @@ function redrawAnno() {
     actx.stroke();
   }
 }
-document.getElementById("annoToggle").onclick = () => {
-  if (annotating) return setAnnotating(false);
-  if (img) {
-    if (mode === "edit" && annoView && view !== annoView) {
-      view = annoView; renderTabs();
-      document.getElementById("loadForEditLabel").textContent =
-        ACTIONS.includes(view) ? "載入「" + view + "」批註" : "載入立繪批註";
-    }
-    return setAnnotating(true); /* 筆跡保留，繼續圈 */
-  }
-  if (mode === "new") return document.getElementById("pickBtn").click();
-  document.getElementById("loadForEdit").click();
-};
 document.getElementById("annoExit").onclick = () => {
   setAnnotating(false);
   setStatus(strokes.length
-    ? "已圈選 " + strokes.length + " 處，寫好批註說明後按「送出製作」。想再改可按「批註模式」繼續圈。"
-    : "尚未圈選。按「批註模式」可在圖上圈出要改的地方。", "ok");
+    ? "已圈選 " + strokes.length + " 處，寫好批註說明後按「送出製作」。想再改可按「批註編輯」繼續圈。"
+    : "尚未圈選。按「批註編輯」可在圖上圈出要改的地方。", "ok");
 };
 function draw(t) {
   requestAnimationFrame(draw);
@@ -1639,6 +1614,10 @@ function deleteOriginal(i) {
     showEmptyAsset("原圖・尚未上傳", "右邊按「上傳參考圖」可多選上傳。"); }
   renderOrigThumbs(); renderTypeNav(); renderAssetAction();
 }
+function syncLoadLabel() {
+  document.getElementById("loadForEditLabel").textContent =
+    ACTIONS.includes(view) ? "批註編輯・" + view : "批註編輯・立繪";
+}
 /* 已完成專案：把立繪載入批註區修改（原圖分頁也載入立繪，方便對照後批註） */
 function loadPortraitForEdit(type) {
   if (!proj) return;
@@ -1671,7 +1650,16 @@ function loadPortraitForEdit(type) {
   im.src = proj.portrait;
 }
 document.getElementById("loadForEdit").onclick = () => {
+  if (annotating) return;
+  if (mode === "new") {
+    if (img) return setAnnotating(true); /* 筆跡保留，繼續圈 */
+    return document.getElementById("pickBtn").click();
+  }
   if (!proj) return;
+  if (img && annoView && view !== annoView && strokes.length) {
+    view = annoView; renderTabs(); syncLoadLabel();
+    return setAnnotating(true); /* 回到筆跡所在資產繼續圈 */
+  }
   if (ACTIONS.includes(view)) return loadActionForEdit();
   loadPortraitForEdit("批註修改");
 };
@@ -1781,7 +1769,7 @@ function compositeDataURL() {
 }
 document.getElementById("download").onclick = () => {
   const url = compositeDataURL();
-  if (!url) return setStatus(mode === "new" ? "請先上傳圖片。" : "請先選專案並按「載入批註」。", "err");
+  if (!url) return setStatus(mode === "new" ? "請先上傳圖片。" : "請先選專案並按「批註編輯」。", "err");
   const a = document.createElement("a");
   a.href = url; a.download = "annotated.png"; a.click();
 };
@@ -1913,7 +1901,7 @@ function setMode(next) {
   if (next === "edit") {
     renderTabs();
     document.getElementById("loadForEditLabel").textContent =
-      ACTIONS.includes(view) ? "載入「" + view + "」批註" : "載入立繪批註";
+      ACTIONS.includes(view) ? "批註編輯・" + view : "批註編輯・立繪";
     if (!baseProject) applyProjectStyle();
   }
   document.getElementById("stepMain").textContent = next === "new" ? "1" : "2";
@@ -1926,7 +1914,7 @@ function setMode(next) {
   setStatus(next === "new"
     ? (img ? "新製作：圖已在舞台，可圈選特徵，填名稱與風格後送出。"
            : "新製作：按左側舞台中央「上傳圖片」（或拖圖進來），再填名稱、選風格與動作。")
-    : "編輯既有：選專案後按「載入批註」圈選修改，或選需求類型後送出。", "ok");
+    : "編輯既有：選專案後按「批註編輯」圈選修改，或選需求類型後送出。", "ok");
 }
 document.getElementById("newBtn").onclick = () => enterNew();
 document.getElementById("project").addEventListener("input", updateSummary);
