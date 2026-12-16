@@ -152,33 +152,33 @@ canvas.stage{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stageWrap.annotating{outline:2px solid var(--md-sys-color-primary);outline-offset:-2px}
 .stageWrap.drag{outline:2px dashed var(--md-sys-color-primary);outline-offset:-6px}
 .annoBar{
-  position:absolute;right:14px;bottom:14px;
-  display:none;align-items:center;gap:8px;flex-wrap:nowrap;max-width:calc(100% - 20px);
+  flex:none;
+  display:none;align-items:center;gap:8px;flex-wrap:nowrap;
   background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 92%,transparent);
   border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-full);
   box-shadow:var(--shadow-2);padding:7px 12px;backdrop-filter:blur(6px);z-index:3;
 }
-.stageWrap.annotating .annoBar{display:flex}
-.stageWrap.annotating .silBar,.stageWrap.annotating #assetBar{display:none !important}
+body.annotating .annoBar{display:flex}
+body.annotating .silBar,body.annotating #assetBar{display:none !important}
 .annoBar label{font-size:13.5px;color:var(--md-sys-color-on-surface-variant);display:flex;align-items:center;gap:6px}
 .annoBadge{
-  position:absolute;top:12px;right:12px;z-index:3;display:none;
+  flex:none;white-space:nowrap;display:none;
   background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);
   font-size:13px;font-weight:700;border-radius:var(--md-sys-shape-full);padding:5px 14px;box-shadow:var(--shadow-1);
 }
-.stageWrap.annotating .annoBadge{display:block}
+body.annotating .annoBadge{display:block}
 /* ===== 剪影分頁 ===== */
 #silWrap{position:absolute;inset:0;z-index:1;display:none;padding:20px;box-sizing:border-box}
 .stageWrap.showSil #silWrap{display:block}
 #silSvg{width:100%;height:100%;display:block}
 .silBar{
-  position:absolute;right:14px;bottom:14px;
-  display:none;align-items:center;gap:10px;flex-wrap:nowrap;max-width:calc(100% - 20px);
+  flex:none;
+  display:none;align-items:center;gap:10px;flex-wrap:nowrap;
   background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 92%,transparent);
   border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-full);
   box-shadow:var(--shadow-2);padding:7px 12px;backdrop-filter:blur(6px);z-index:3;
 }
-.stageWrap.showSil .silBar{display:flex}
+section.card:has(>.stageWrap.showSil) .silBar{display:flex}
 .silBar .segmented{flex:none;flex-wrap:nowrap}
 .silBar .segmented button{min-height:34px;padding:5px 14px;font-size:13.5px}
 .silBar>*{flex:none}
@@ -191,16 +191,21 @@ body[data-mode="new"] .stageWrap:not(.hasImg) #stageUpload{display:flex}
 #pickBtn{min-height:58px;padding:14px 38px;font-size:18px;border-radius:var(--md-sys-shape-full)}
 #stageUpload .dropHint{font-size:15px;font-weight:600;color:var(--md-sys-color-on-surface-variant)}
 #stageUpload .dropSub{font-size:13.5px;color:var(--md-sys-color-on-surface-variant);opacity:.85}
-#replaceBtn{position:absolute;top:56px;right:12px;z-index:3;display:none;
+#replaceBtn{flex:none;display:none;
   background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 92%,transparent);
   border:1px solid var(--md-sys-color-outline-variant);box-shadow:var(--shadow-1)}
-body[data-mode="new"] .stageWrap.hasImg #replaceBtn{display:inline-flex}
+body[data-mode="new"] section.card:has(>.stageWrap.hasImg) #replaceBtn{display:inline-flex}
 .bg-paper{background:linear-gradient(160deg,#f8f1de,#eee2c6)}
 .bg-checker{background:repeating-conic-gradient(#c3cbc0 0 25%,#eef0ea 0 50%) 0 0/28px 28px}
 .bg-night{background:linear-gradient(160deg,#33473d,#1d2a24)}
 .transport{
-  flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;
+  flex:none;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-top:10px;
+  height:54px;min-height:54px;overflow:hidden;
 }
+.transport>*{flex:none}
+.transport .sp{flex:1 1 auto;min-width:0}
+body.annotating .transport .bgGroup,body[data-asset="silhouette"] .transport .bgGroup,
+body.annotating .transport .playGroup,body.annotating .transport .fpsGroup{display:none}
 .transport .group{display:flex;align-items:center;gap:6px}
 .transport label{font-size:14px;color:var(--md-sys-color-on-surface-variant);display:flex;align-items:center;gap:8px}
 .transport .sp{flex:1}
@@ -373,7 +378,7 @@ body[data-mode="edit"].productView .inspector>.card:first-of-type .cardHead{disp
 #assetPreview{position:absolute;inset:0;z-index:2;display:none;align-items:center;justify-content:center;padding:20px}
 #assetPreview.show{display:flex}
 #assetPreview img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
-#assetBar{position:absolute;right:14px;bottom:14px;z-index:3;display:none;
+#assetBar{flex:none;display:none;
   align-items:center;gap:10px;flex-wrap:nowrap;max-width:calc(100% - 20px);
   background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 94%,transparent);
   border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-full);
@@ -451,7 +456,7 @@ body[data-mode="new"] .assetTabBar{display:none}
   color:var(--md-sys-color-on-tertiary-container);border-color:transparent}
 #actionSel{flex:none;margin-left:auto;background:var(--md-sys-color-surface-container-low);box-shadow:var(--shadow-1)}
 body.annotating #actionSel{display:none !important}
-.transport .bgGroup{order:8;margin-left:auto}
+.transport .bgGroup{margin-left:0}
 #loadForEdit{margin-left:auto;flex:none}
 #restyleStyleRow{margin-top:10px}
 #restyleStyleRow[hidden]{display:none !important}
@@ -528,7 +533,9 @@ body[data-mode="new"] #actionSel{display:none !important}
   #loadForEdit{min-height:38px;padding:6px 14px;font-size:13.5px}
   .segmented button{padding:5px 11px;font-size:13px;min-height:34px}
   #tabs button{padding:5px 8px;font-size:12.5px;min-height:32px}
-  .transport{margin-top:7px;gap:5px;flex-wrap:nowrap}
+  .transport{margin-top:7px;gap:5px;flex-wrap:nowrap;height:46px;min-height:46px}
+  body.annotating #origThumbWrap{display:none}
+  .annoBadge{display:none !important}
   .transport .bgGroup{display:none}
   .transport label{gap:5px;font-size:13px}
   #fps{width:52px !important}
@@ -562,8 +569,8 @@ body[data-mode="new"] #actionSel{display:none !important}
   #pickBtn{min-height:52px;padding:12px 30px;font-size:16.5px}
   #stageUpload{gap:10px;padding:16px}
   #stageUpload .dropHint{font-size:14px}
-  .annoBar{bottom:8px;right:8px;padding:5px 9px;gap:5px}
-  .silBar{bottom:8px;right:8px;padding:5px 8px;gap:5px;max-width:calc(100% - 12px)}
+  .annoBar{padding:5px 9px;gap:5px}
+  .silBar{padding:5px 8px;gap:5px}
   .silBar .segmented button{padding:4px 8px;font-size:12px;min-height:32px}
   .silSwatches{gap:4px}
   #silDownload{padding:5px 9px;font-size:12.5px;min-height:32px}
@@ -595,7 +602,7 @@ body[data-mode="new"] #actionSel{display:none !important}
   .prodType{font-size:11.5px;padding:3px 9px}
   .variantRow{margin-bottom:7px}
   .variantRow select{min-height:36px}
-  #assetBar{bottom:8px;right:8px;padding:5px 10px;font-size:12.5px}
+  #assetBar{padding:5px 10px;font-size:12.5px}
   #assetBarLabel{max-width:38vw;overflow:hidden;text-overflow:ellipsis}
   body[data-mode="edit"].productView .layout{grid-template-rows:auto minmax(0,26%) minmax(0,1fr)}
 }
@@ -866,7 +873,6 @@ body[data-mode="new"] #productCard{display:none !important}
     <div class="stageWrap bg-paper" id="stageWrap">
       <canvas id="stage" class="stage"></canvas>
       <canvas id="annoCanvas" aria-label="批註畫布"></canvas>
-      <div class="annoBadge">批註編輯中・直接在圖上圈選</div>
       <div id="stageUpload">
         <button type="button" id="pickBtn" class="filled">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -875,7 +881,6 @@ body[data-mode="new"] #productCard{display:none !important}
         <div class="dropHint">或把動物照片拖進來（可多張）</div>
                 <input type="file" id="file" accept="image/*" multiple hidden>
       </div>
-      <button type="button" id="replaceBtn" class="text small">加參考圖</button>
       <div id="silWrap" aria-label="剪影預覽">
         <svg id="silSvg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="立繪剪影">
           <path id="silPath" stroke-linejoin="round"></path>
@@ -883,11 +888,16 @@ body[data-mode="new"] #productCard{display:none !important}
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
       <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
-        <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div><button type="button" class="infoBtn" id="emptyInfo" aria-label="說明" aria-expanded="false" data-title="尚未製作" data-body=""><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></div>
-      <div id="assetBar"><span id="assetBarLabel"></span>
-        <button type="button" id="assetDownload" class="tonal small">下載</button>
-        <button type="button" id="assetClose" class="text small">關閉預覽</button>
+        <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div><button type="button" class="infoBtn" id="emptyInfo" aria-label="說明" aria-expanded="false" data-title="尚未製作" data-body=""><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></div></div>
+    <div class="transport">
+      <div id="origThumbWrap">
+        <button type="button" id="thumbPrev" class="thumbArrow" aria-label="縮圖向左捲動">‹</button>
+        <div id="origThumbs" aria-label="原圖參考縮圖"></div>
+        <button type="button" id="thumbNext" class="thumbArrow" aria-label="縮圖向右捲動">›</button>
       </div>
+
+      <span class="sp"></span>
+      <div class="annoBadge">批註編輯中</div>
       <div class="silBar" role="toolbar" aria-label="剪影工具">
         <div class="segmented" id="silModeSeg" role="group" aria-label="剪影模式">
           <button type="button" data-silmode="fill" class="on">填色剪影</button>
@@ -906,13 +916,11 @@ body[data-mode="new"] #productCard{display:none !important}
         <button id="clear" class="text small" type="button">清除</button>
         <button id="annoExit" class="tonal small" type="button">完成圈選</button>
       </div>
-    </div>
-    <div class="transport">
-      <div id="origThumbWrap">
-        <button type="button" id="thumbPrev" class="thumbArrow" aria-label="縮圖向左捲動">‹</button>
-        <div id="origThumbs" aria-label="原圖參考縮圖"></div>
-        <button type="button" id="thumbNext" class="thumbArrow" aria-label="縮圖向右捲動">›</button>
+      <div id="assetBar"><span id="assetBarLabel"></span>
+        <button type="button" id="assetDownload" class="tonal small">下載</button>
+        <button type="button" id="assetClose" class="text small">關閉預覽</button>
       </div>
+      <button type="button" id="replaceBtn" class="text small">加參考圖</button>
       <div class="group playGroup">
         <button id="play" class="tonal small"></button>
         <button id="restart" class="text small">
@@ -921,7 +929,6 @@ body[data-mode="new"] #productCard{display:none !important}
         </button>
       </div>
       <label class="fpsGroup">FPS <input id="fps" type="range" min="2" max="24" step="1" value="4" style="width:110px"> <span id="fpsv">4</span></label>
-      <span class="sp"></span>
       <div class="group bgGroup">
         <label>底色</label>
         <div class="segmented">
