@@ -1,6 +1,10 @@
 // Vercel serverless function: POST /api/submit
 // 把標註圖 commit 到 repo 的 inbox/，再開 GitHub issue 當製作單。
 // 需要環境變數：GITHUB_TOKEN、GITHUB_OWNER、GITHUB_REPO（可選 GITHUB_BRANCH，預設 main）
+// 外部 3D 綁骨：model_chunk 分段上傳 GLB/FBX 至 inbox/（前端分段避開單次請求大小上限，
+// 支援至 20 MB），最後送單 model_file 帶分段路徑；也支援 model_file.content_base64 直接 binary。
+export const config = { maxDuration: 60 };
+const MODEL_MAX_BYTES = 20 * 1024 * 1024;
 
 function slugify(s) {
   const slug = String(s || "project")
@@ -56,6 +60,39 @@ export default async function handler(req, res) {
   }
 
   const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+
+  // 外部 3D 模型分段上傳：只 commit 分段檔，不開 issue
+  if (body.model_chunk) {
+    const mc = body.model_chunk;
+    const ext = String(mc.format || "").toLowerCase();
+    const total = Number(mc.total) || 0;
+    const index = Number(mc.index);
+    if (!["glb", "fbx"].includes(ext) || !mc.content_base64 ||
+        !(total >= 1 && total <= 64) || !(index >= 0 && index < total) ||
+        mc.content_base64.length > 4000000) {
+      return res.status(400).json({ error: "model_chunk 參數不正確（格式須 glb/fbx、分段大小過大或序號錯誤）" });
+    }
+    try {
+      const stamp = String(mc.stamp || new Date().toISOString())
+        .replace(/[^0-9A-Za-z-]/g, "-").slice(0, 40);
+      const part = String(index + 1).padStart(2, "0");
+      const path = "inbox/" + stamp + "-" + slugify(mc.project) +
+        "-model." + ext + ".part" + part;
+      await gh(
+        "/repos/" + owner + "/" + repo + "/contents/" +
+          encodeURIComponent(path).replace(/%2F/g, "/"),
+        token,
+        { method: "PUT", body: JSON.stringify({
+            message: "inbox: 外部3D模型 " + (mc.project || "") +
+              " (" + (index + 1) + "/" + total + ")",
+            content: mc.content_base64, branch }) }
+      );
+      return res.status(200).json({ ok: true, path, index, total });
+    } catch (err) {
+      return res.status(502).json({ error: String(err.message || err) });
+    }
+  }
+
   const metadata = body.metadata || {};
   // 立繪風格：向後相容，沒帶就預設手繪自然史
   if (!metadata.style || !metadata.style.id) {
@@ -105,6 +142,47 @@ export default async function handler(req, res) {
     const path = committed[0].path;
     const imageUrl = committed[0].url;
 
+    // 外部 3D 模型檔：分段路徑（前端已分段上傳）或直接 binary 欄位
+    let modelInfo = null;
+    const mf = body.model_file || metadata.model_file;
+    if (mf && (mf.parts || mf.content_base64)) {
+      const ext = String(mf.format || "").toLowerCase();
+      if (!["glb", "fbx"].includes(ext)) {
+        return res.status(400).json({ error: "model_file 格式須為 glb 或 fbx" });
+      }
+      if (mf.size && Number(mf.size) > MODEL_MAX_BYTES) {
+        return res.status(400).json({ error: "model_file 超過 20 MB 上限，請壓縮模型後再上傳" });
+      }
+      if (Array.isArray(mf.parts) && mf.parts.length) {
+        const parts = mf.parts.filter(x =>
+          typeof x === "string" && x.startsWith("inbox/") && !x.includes(".."));
+        if (parts.length !== mf.parts.length) {
+          return res.status(400).json({ error: "model_file.parts 路徑不正確" });
+        }
+        modelInfo = { name: mf.name || ("model." + ext), size: Number(mf.size) || null,
+                      format: ext, parts };
+      } else if (mf.content_base64) {
+        if (mf.content_base64.length > Math.ceil(MODEL_MAX_BYTES * 4 / 3) + 1024) {
+          return res.status(400).json({ error: "model_file 超過 20 MB 上限，請壓縮模型後再上傳" });
+        }
+        const modelPath = "inbox/" + stamp + "-" + slugify(metadata.project) +
+          "-model." + ext;
+        const put = await gh(
+          "/repos/" + owner + "/" + repo + "/contents/" +
+            encodeURIComponent(modelPath).replace(/%2F/g, "/"),
+          token,
+          { method: "PUT", body: JSON.stringify({
+              message: "inbox: " + (metadata.type || "外部3D綁骨動畫") + " " +
+                metadata.project + " 模型檔",
+              content: mf.content_base64, branch }) }
+        );
+        modelInfo = { name: mf.name || ("model." + ext),
+                      size: Number(mf.size) || null, format: ext,
+                      path: modelPath,
+                      url: (put.content && put.content.download_url) || "" };
+      }
+    }
+
     // 2) 確保標籤存在（新 repo 沒有自訂標籤，帶不存在的標籤建 issue 會回 422）
     for (const [name, color] of [["workbench", "0e8a16"], ["待處理", "fbca04"]]) {
       try {
@@ -119,7 +197,8 @@ export default async function handler(req, res) {
 
     // 3) 開 issue 當製作單
     const fullMeta = { ...metadata, image_path: path, image_url: imageUrl,
-      image_paths: committed.map(c => c.path), images: committed };
+      image_paths: committed.map(c => c.path), images: committed,
+      ...(modelInfo ? { model_file: modelInfo } : {}) };
     const issueBody = [
       metadata.note || "（無批註說明）",
       "",
@@ -130,6 +209,12 @@ export default async function handler(req, res) {
            (metadata.base_project ? "（原專案：" + metadata.base_project + "）" : "")]
         : []),
       "想要的動作：" + ((metadata.actions || []).join("、") || "未指定"),
+      ...(modelInfo ? ["外部 3D 模型檔：" + modelInfo.name + "（" +
+        modelInfo.format.toUpperCase() +
+        (modelInfo.size ? "，" + modelInfo.size + " bytes" : "") + "）",
+        ...(modelInfo.parts
+          ? ["模型分段檔（依序串接還原）：" + modelInfo.parts.join("、")]
+          : ["模型檔路徑：" + modelInfo.path])] : []),
       "",
       ...(metadata.originals
         ? ["原圖參考：" + metadata.originals.count + " 張（" +

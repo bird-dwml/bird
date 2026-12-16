@@ -1230,6 +1230,57 @@ button.mark{padding:0;min-height:42px}
   .accToggle{min-height:40px;padding:5px 8px}
 }
 
+
+/* ===== chip/切換選取態明確化＋動畫雙製作方式 =====
+   選中＝實心主題色底＋反白字＋勾選圖示；未選＝白底淡邊灰字 */
+.checks label{background:var(--white);color:var(--ink-soft);
+  border:1.5px solid var(--check-line);box-shadow:none}
+.checks label::before{content:"\2713";font-family:var(--font-title);font-weight:900;
+  width:0;opacity:0;overflow:hidden;margin-right:-6px;text-align:center;
+  transition:width .15s,opacity .15s,margin-right .15s}
+.checks label:hover{border-color:var(--pink);color:var(--ink)}
+.checks label:has(input:checked){background:var(--pink-deep);color:var(--on-dark);
+  border-color:var(--pink-deep);box-shadow:0 5px 14px -6px rgba(var(--ac-rgb),.65)}
+.checks label:has(input:checked)::before{width:1em;opacity:1;margin-right:0}
+.segmented button{background:transparent;color:var(--ink-soft)}
+.segmented button:hover{background:var(--container-high);color:var(--ink)}
+.segmented button.on{background:var(--pink-deep);color:var(--on-dark);
+  box-shadow:inset 0 0 0 1px var(--pink-deep)}
+.segmented button.on:hover{background:var(--pink-deep);color:var(--on-dark)}
+/* 動畫製作方式（影片抽幀／外部 3D 綁骨） */
+.animMethod{flex:none;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.animMethod[hidden]{display:none !important}
+.animMethod>span{font-size:12.5px;letter-spacing:.06em;color:var(--ink-soft);
+  font-family:var(--font-title);font-weight:900}
+.animMethodSeg{display:flex;width:100%}
+.animMethodSeg button{flex:1;font-family:var(--font-title);font-weight:900}
+#modelUpload{display:flex;flex-direction:column;gap:8px}
+#modelUpload[hidden]{display:none !important}
+#modelPick{width:100%}
+.modelHint{margin:0;font-size:12px;line-height:1.55;color:var(--ink-soft)}
+#modelInfo{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;
+  background:var(--lav-soft);border:1px solid var(--lav-line)}
+#modelInfo[hidden]{display:none !important}
+#modelInfo .ico{background:var(--card-hi);color:var(--lav-deep)}
+#modelInfo .mMeta{flex:1;min-width:0}
+#modelInfo .mName{display:block;font-family:var(--font-title);font-weight:900;font-size:13.5px;
+  color:var(--lav-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modelInfo .mSize{display:block;font-size:12px;color:var(--ink-soft)}
+#modelRemove{flex:none}
+/* 舞台已上傳模型資訊卡（不假裝 3D 預覽） */
+#modelStageCard{position:absolute;inset:0;z-index:5;display:none;
+  align-items:center;justify-content:center;padding:24px;pointer-events:none}
+#modelStageCard.show{display:flex}
+#modelStageCard .mCard{display:flex;flex-direction:column;align-items:center;gap:7px;
+  max-width:min(420px,88%);text-align:center;padding:22px 30px;border-radius:18px;
+  background:color-mix(in srgb,var(--card-hi) 94%,transparent);
+  border:1px solid var(--lav-line);box-shadow:var(--shadow-lift)}
+#modelStageCard .ico{width:46px;height:46px;border-radius:14px;background:var(--lav-soft);color:var(--lav-deep)}
+#modelStageCard .ico svg{width:26px;height:26px}
+#modelStageCard .mName{font-family:var(--font-title);font-weight:900;font-size:16px;color:var(--title);
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modelStageCard .mMeta{font-size:13px;color:var(--ink-soft)}
+#modelStageCard .mNote{font-size:12.5px;line-height:1.6;color:var(--ink-soft)}
 </style>
 <script>try{var t=localStorage.getItem("handdrawn-theme");if(t&&t!=="macaron")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -1292,6 +1343,7 @@ button.mark{padding:0;min-height:42px}
         </svg>
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
+      <div id="modelStageCard" aria-live="polite"><div class="mCard"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="mName" id="modelStageName"></span><span class="mMeta" id="modelStageMeta"></span><span class="mNote">已上傳外部 3D 模型，送出後製作端綁骨製作動畫；完成後 QR 觀看頁播放 3D 動畫。</span></div></div>
       <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
         <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div><button type="button" class="infoBtn" id="emptyInfo" aria-label="說明" aria-expanded="false" data-title="尚未製作" data-body=""><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button></div></div>
     <div class="transport">
@@ -1385,7 +1437,24 @@ button.mark{padding:0;min-height:42px}
           <div class="currentStyle"><strong data-current-style>—</strong><small>在頂欄「風格」全域切換</small></div>
         </div>
       </div>
-      <label class="field noteField"><span>批註說明（圈選處要怎麼改）</span>
+      <div class="animMethod" id="animMethod" hidden>
+        <span>動畫製作方式</span>
+        <div class="segmented animMethodSeg" role="tablist" aria-label="動畫製作方式">
+          <button type="button" data-anim-method="frames" class="on" role="tab" aria-selected="true">影片抽幀</button>
+          <button type="button" data-anim-method="rig3d" role="tab" aria-selected="false">外部 3D 綁骨</button>
+        </div>
+        <div id="modelUpload" hidden>
+          <input type="file" id="modelFile" accept=".glb,.fbx" hidden>
+          <button type="button" id="modelPick" class="tonal">上傳 GLB / FBX 模型</button>
+          <div id="modelInfo" hidden>
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
+            <span class="mMeta"><span class="mName" id="modelName"></span><span class="mSize" id="modelSize"></span></span>
+            <button type="button" id="modelRemove" class="outlined small">移除</button>
+          </div>
+          <p class="modelHint">上傳外部工具生成好的 GLB / FBX 模型（上限 20 MB），在下方勾選要綁骨的動作、批註說明動作需求，送出後製作端綁骨；完成後 QR 觀看頁播放 3D 動畫。超過上限請先壓縮模型，或改用影片抽幀。</p>
+        </div>
+      </div>
+      <label class="field noteField"><span id="noteLabel">批註說明（圈選處要怎麼改）</span>
         <textarea id="note" placeholder="例：紅圈處眼罩綠色太淡，請加深；尾巴請加長"></textarea>
       </label>
       <div class="actionsRow">
@@ -1398,7 +1467,7 @@ button.mark{padding:0;min-height:42px}
       <div class="cardHead">
         <span class="step" data-stepnum>2</span>
         <h2>商品輸出檢核</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、正／背／側三視圖（生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作的資產切到該頁籤後按右下「送出製作」送出產製單；形態特徵會查 Wiki 核對。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、正／背／側三視圖（生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作的資產切到該頁籤後按右下「送出製作」送出產製單。動畫有影片抽幀與外部 3D 綁骨兩種製作方式，3D 綁骨完成後 QR 觀看頁播放 3D 動畫。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       </div>
             <div class="prodTypes" id="prodTypes"></div>
       <div class="assetMatrix" id="assetMatrix"></div>
@@ -1667,14 +1736,15 @@ const ASSET_DEFS = [
     produceType: "製作三視圖" },
   { key: "viewSide", label: "三視圖・側面", tabLabel: "側面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
     produceType: "製作三視圖" },
-  { key: "sheet", label: "動畫分格圖", tabLabel: "動畫", use: "影片抽幀動畫", kind: "image", ext: "webp",
+  { key: "sheet", label: "動畫分格圖", tabLabel: "動畫", use: "影片抽幀或外部 3D 綁骨動畫", kind: "image", ext: "webp",
     produceType: "確認定稿做動畫" },
-  { key: "qr", label: "QR 觀看頁", tabLabel: "QR 頁", use: "掃碼看動畫／解說", kind: "link" }
+  { key: "qr", label: "QR 觀看頁", tabLabel: "QR 頁", use: "掃碼看動畫（抽幀／3D 綁骨）／解說", kind: "link" }
 ];
 /* 目前頁籤是尚未製作、且可由下方「送出製作」直接產製的資產（深度圖／三視圖／動畫）；
    風格變體未製作（pendingStyleId）時先走換風格重製，不在此列 */
 function missingProduceDef() {
   if (mode !== "edit" || !proj || pendingStyleId || assetKey === "original") return null;
+  if (assetKey === "sheet" && animMethod === "rig3d") return null; /* 外部 3D 綁骨另走模型上傳送單 */
   const def = ASSET_DEFS.find(a => a.key === assetKey);
   return (def && def.produceType && !assetValue(assetKey)) ? def : null;
 }
@@ -1683,12 +1753,17 @@ let productId = "uv-relief"; /* 相容舊呼叫 */
 let navMode = "stage"; /* 相容舊呼叫 */
 let materialId = "portrait"; /* 相容舊呼叫 */
 let assetKey = "portrait"; /* 預覽上方頁籤所選資產 key */
+let animMethod = "frames"; /* 動畫製作方式：frames 影片抽幀／rig3d 外部 3D 綁骨 */
+let modelFile = null; /* 已上傳外部 3D 模型 {name,size,format,contentBase64} */
+const MODEL_MAX_BYTES = 20 * 1024 * 1024; /* GLB/FBX 上傳上限 20 MB */
+function isRigAnim() { return mode === "edit" && stageId === "animation" &&
+  assetKey === "sheet" && animMethod === "rig3d"; }
 let stageId = "portrait"; /* 工作流階段：original/portrait/views/animation/output */
 const STAGES = [
   { id:"original", label:"原圖", use:"上傳・批註說明", keys:["original"] },
   { id:"portrait", label:"立繪", use:"衍生剪影＋深度圖", keys:["portrait","silhouette","depth"] },
   { id:"views", label:"三視圖", use:"正背側・3D 模型", keys:["viewFront","viewBack","viewSide"] },
-  { id:"animation", label:"動畫", use:"抽幀・QR 頁", keys:["sheet","qr"] },
+  { id:"animation", label:"動畫", use:"抽幀／3D 綁骨・QR 頁", keys:["sheet","qr"] },
   { id:"output", label:"商品輸出", use:"檢核・下載", keys:[] }
 ];
 function stageForAssetKey(key) {
@@ -1813,7 +1888,7 @@ function setStage(id, keyOpt) {
     setProductView(true);
     assetKey = "portrait"; assetType = "portrait";
     document.body.dataset.asset = "portrait";
-    showAssetKey(); renderTabs(); renderTypeNav(); renderProduct(); renderAssetAction();
+    showAssetKey(); renderTabs(); renderTypeNav(); renderProduct(); renderAssetAction(); syncAnimMethod();
     renderOrigThumbs(); redrawAnno(); updateSilhouette(); updateSteps(); updateSummary();
     setStatus("商品輸出檢核（目前風格：" + currentStyle().label + "）：備齊可下載，缺項點「去製作」跳回對應階段。", "ok");
     return;
@@ -1958,7 +2033,7 @@ function enterNew() {
   if (mode !== "new") setMode("new");
   if (annotating) setAnnotating(false);
   img = null; strokes = []; baseProject = ""; targetAction = ""; annoView = "";
-  editPaper = false; sessionOriginals = []; removedOriginals = 0; origIdx = 0;
+  editPaper = false; sessionOriginals = []; removedOriginals = 0; origIdx = 0; modelFile = null;
   document.getElementById("project").value = "";
   document.getElementById("note").value = "";
   hideEmptyAsset(); syncStageUpload();
@@ -1998,7 +2073,7 @@ function setAssetKey(key, keepProduct) {
   setProductView(false);
   showAssetKey();
   renderTabs(); renderTypeNav(); renderAssetAction(); redrawAnno(); updateSilhouette();
-  renderOrigThumbs();
+  renderOrigThumbs(); syncAnimMethod();
   try { updateSummary(); } catch (e) {}
   const pd = missingProduceDef();
   if (pd) setStatus("「" + pd.label + "」尚未製作：可按「批註編輯」以立繪為底圖圈選說明，寫批註後按下方「送出製作」將送出「" +
@@ -2025,10 +2100,17 @@ function assetStatusText() {
     return assetValue(assetKey)
       ? "目前是「" + name + "・" + assetKeyLabel(assetKey) + "」：可按右欄「批註編輯」直接在該視圖上圈選修改，或下載給外部工具生成 3D 模型。"
       : "「" + assetKeyLabel(assetKey) + "」尚未製作：可按右欄「批註編輯」以立繪為底圖圈選，說明三視圖要注意的形態，寫批註後按「送出製作」。";
-  if (assetKey === "sheet") return assetValue("sheet")
-    ? "目前是「" + name + "」動畫：標題列下拉切換動作，按「批註編輯」可圈選目前動作幀。"
-    : "動畫尚未製作：可按「批註編輯」以立繪為底圖圈選說明動作需求，勾選動作、寫批註後按「送出製作」送出「確認定稿做動畫」單。";
-  if (assetKey === "qr") return assetValue("qr") ? "QR 觀看頁已建置，右欄可開啟。" : "QR 觀看頁規劃中：3D 綁骨動畫完成後建置。";
+  if (assetKey === "sheet") {
+    if (animMethod === "rig3d") return modelFile
+      ? "已上傳模型「" + modelFile.name + "」：勾選要綁骨的動作、寫批註後按「送出製作」將送出「外部3D綁骨動畫」單。"
+      : "外部 3D 綁骨：上傳生成好的 GLB / FBX 模型，勾選要綁骨的動作、寫批註後按「送出製作」送出綁骨單。";
+    return assetValue("sheet")
+      ? "目前是「" + name + "」動畫：標題列下拉切換動作，按「批註編輯」可圈選目前動作幀。"
+      : "動畫尚未製作：可按「批註編輯」以立繪為底圖圈選說明動作需求，勾選動作、寫批註後按「送出製作」送出「確認定稿做動畫」單；也可切換右欄製作方式為「外部 3D 綁骨」上傳模型。";
+  }
+  if (assetKey === "qr") return assetValue("qr")
+    ? "QR 觀看頁已建置，右欄可開啟" + ((proj.qr && proj.qr.playback === "3d") ? "（播放 3D 綁骨動畫）。" : "。")
+    : "QR 觀看頁規劃中：動畫（影片抽幀或 3D 綁骨）完成後建置，3D 綁骨完成後觀看頁播放 3D 動畫。";
   return "尚未送出。";
 }
 function showAssetKey() {
@@ -2078,7 +2160,7 @@ function showAssetKey() {
         view = "動畫"; hideEmptyAsset(); /* 立繪底圖圈選保留 */
       } else {
         showEmptyAsset("動畫・尚未製作",
-          "確認立繪定稿後，可按右欄「批註編輯」以立繪為底圖圈選說明動作需求，再按右下「送出製作」送出「確認定稿做動畫」單，六個動作抽幀完成後會在這裡播放。");
+          "兩種製作方式（右欄切換）：影片抽幀——按「批註編輯」以立繪為底圖圈選說明動作需求，送出「確認定稿做動畫」單；外部 3D 綁骨——上傳 GLB / FBX 模型送出綁骨單，完成後 QR 觀看頁播放 3D 動畫。");
         if (!ACTIONS.includes(view)) { view = ACTIONS[0]; action = 0; }
       }
       document.getElementById("loadForEditLabel").textContent = "批註編輯・動畫需求";
@@ -2100,7 +2182,7 @@ function showAssetKey() {
       document.getElementById("assetBar").classList.add("show");
       previewDef = null;
     } else showEmptyAsset("QR 觀看頁・規劃中",
-      "3D 模型 Blender 綁骨動畫完成後建置觀看頁，再產生商品 QR Code。");
+      "動畫（影片抽幀或外部 3D 綁骨）完成後建置觀看頁，再產生商品 QR Code；3D 綁骨完成後觀看頁播放 3D 動畫。");
   }
 }
 /* 相容舊呼叫：以資產類型切換到對應階段 */
@@ -2196,8 +2278,9 @@ function renderAssetAction() {
   } else if (assetType === "qr") {
     title.textContent = "QR 觀看頁";
     desc.textContent = assetValue("qr")
-      ? "掃描商品 QR Code 觀看動畫與解說。"
-      : "規劃中：3D 模型 Blender 綁骨動畫完成後建置觀看頁，再產生 QR Code。";
+      ? "掃描商品 QR Code 觀看動畫與解說" +
+        ((proj.qr && proj.qr.playback === "3d") ? "（3D 綁骨動畫）。" : "。")
+      : "規劃中：動畫（影片抽幀或外部 3D 綁骨）完成後建置觀看頁，再產生 QR Code；3D 綁骨完成後觀看頁播放 3D 動畫。";
     if (assetValue("qr")) mk("開啟觀看頁", "filled", () => window.open(assetValue("qr"), "_blank", "noopener"));
   }
   const ai = document.getElementById("assetActionInfo");
@@ -2212,7 +2295,7 @@ sel.onchange = () => {
   modeState.edit = null; /* 不還原其他專案的編輯暫存 */
   if (mode !== "edit") setMode("edit");
   if (annotating) setAnnotating(false);
-  origIdx = 0; sessionOriginals = []; removedOriginals = 0;
+  origIdx = 0; sessionOriginals = []; removedOriginals = 0; modelFile = null;
   img = null; strokes = []; baseProject = ""; targetAction = ""; annoView = "";
   editPaper = false;
   document.getElementById("note").value = "";
@@ -2445,6 +2528,7 @@ function baseProjectObj() {
 function currentReqType() {
   /* 原圖檢視第一步一定先作立繪 */
   if (mode === "new" || isOriginalView()) return "製作手繪立繪";
+  if (isRigAnim()) return "外部3D綁骨動畫";
   /* 未製作資產脈絡：下方「送出製作」直接送產製單，優先於需求類型下拉 */
   const pd = missingProduceDef();
   if (pd) return pd.produceType;
@@ -2475,6 +2559,87 @@ ACTIONS.forEach(a => {
   l.innerHTML = '<input type="checkbox" value="' + a + '" checked> ' + a;
   checksBox.appendChild(l);
 });
+
+/* ---------- 動畫製作方式：影片抽幀／外部 3D 綁骨 ---------- */
+function fmtBytes(n) {
+  if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(2) + " MB";
+  if (n >= 1024) return (n / 1024).toFixed(1) + " KB";
+  return n + " B";
+}
+function syncAnimMethod() {
+  const wrap = document.getElementById("animMethod");
+  if (!wrap) return;
+  const show = mode === "edit" && stageId === "animation" && assetKey === "sheet";
+  wrap.hidden = !show;
+  document.querySelectorAll("[data-anim-method]").forEach(b => {
+    const on = b.dataset.animMethod === animMethod;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  document.getElementById("modelUpload").hidden = animMethod !== "rig3d";
+  const info = document.getElementById("modelInfo");
+  info.hidden = !modelFile;
+  if (modelFile) {
+    document.getElementById("modelName").textContent = modelFile.name;
+    document.getElementById("modelSize").textContent =
+      modelFile.format.toUpperCase() + "・" + fmtBytes(modelFile.size);
+  }
+  document.getElementById("modelPick").textContent =
+    modelFile ? "重新選擇 GLB / FBX 模型" : "上傳 GLB / FBX 模型";
+  const card = document.getElementById("modelStageCard");
+  const showCard = show && animMethod === "rig3d" && !!modelFile;
+  card.classList.toggle("show", showCard);
+  if (showCard) {
+    document.getElementById("modelStageName").textContent = modelFile.name;
+    document.getElementById("modelStageMeta").textContent =
+      modelFile.format.toUpperCase() + "・" + fmtBytes(modelFile.size) + "・待送出綁骨";
+  }
+  const nl = document.getElementById("noteLabel");
+  const note = document.getElementById("note");
+  if (show && animMethod === "rig3d") {
+    if (nl) nl.textContent = "批註說明（要綁骨的動作需求）";
+    note.placeholder = "例：飛行時翅膀上下拍動幅度大一點，尾羽跟著擺；待機呼吸起伏輕微";
+  } else {
+    if (nl) nl.textContent = "批註說明（圈選處要怎麼改）";
+    note.placeholder = "例：紅圈處眼罩綠色太淡，請加深；尾巴請加長";
+  }
+}
+function setAnimMethod(m) {
+  animMethod = m;
+  syncAnimMethod(); updateActionsLabel(); updateSummary();
+  if (stageId === "animation" && assetKey === "sheet") setStatus(assetStatusText(), "ok");
+}
+document.querySelectorAll("[data-anim-method]").forEach(b => {
+  b.onclick = () => setAnimMethod(b.dataset.animMethod);
+});
+document.getElementById("modelPick").onclick = () =>
+  document.getElementById("modelFile").click();
+document.getElementById("modelRemove").onclick = () => {
+  modelFile = null;
+  document.getElementById("modelFile").value = "";
+  syncAnimMethod();
+  setStatus("已移除模型檔，可重新上傳 GLB / FBX，或切回影片抽幀。", "ok");
+};
+document.getElementById("modelFile").onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  const ext = (f.name.split(".").pop() || "").toLowerCase();
+  if (!["glb", "fbx"].includes(ext))
+    return setStatus("只接受 GLB / FBX 模型檔，請重新選擇。", "err");
+  if (f.size > MODEL_MAX_BYTES)
+    return setStatus("模型檔 " + fmtBytes(f.size) + " 超過 20 MB 上限，請先壓縮模型（減面／壓縮貼圖）後再上傳，或改用影片抽幀方式。", "err");
+  const dataUrl = await readFileDataURL(f);
+  if (!dataUrl) return setStatus("模型檔讀取失敗，請重新選擇。", "err");
+  modelFile = { name: f.name, size: f.size, format: ext,
+                contentBase64: dataUrl.split(",")[1] || "" };
+  syncAnimMethod();
+  setStatus("已上傳模型「" + f.name + "」（" + fmtBytes(f.size) +
+    "）：勾選要綁骨的動作、寫批註後按「送出製作」將送出「外部3D綁骨動畫」單。", "ok");
+};
+window.__animMethodState = () => ({ animMethod, isRigAnim: isRigAnim(),
+  modelFile: modelFile ? { name: modelFile.name, size: modelFile.size,
+    format: modelFile.format, base64Len: modelFile.contentBase64.length } : null });
 
 /* ---------- 上傳與畫筆圈選 ---------- */
 const wrap = stageWrap;
@@ -2834,7 +2999,8 @@ function updateActionsLabel() {
   if (typeof updateSummary === "function") updateSummary();
   const type = currentReqType();
   document.getElementById("actionsLabel").textContent =
-    type === "批註修改" ? "有同樣問題、要一起修的動作"
+    isRigAnim() ? "要綁骨的動作"
+    : type === "批註修改" ? "有同樣問題、要一起修的動作"
     : type === "換風格重製" ? "重製後想要的動作" : "想要的動作";
 }
 document.getElementById("reqType").onchange = e => {
@@ -2944,6 +3110,7 @@ function shortStatus(msg, cls) {
   if (msg.includes("換風格重製") && (msg.includes("送出") || msg.includes("切換")))
     return "將送出：換風格重製";
   if (msg.includes("製作立繪")) return "將送出：製作立繪";
+  if (msg.includes("外部3D綁骨動畫")) return "將送出：外部3D綁骨動畫";
   if (msg.includes("確認定稿做動畫")) return "將送出：確認定稿做動畫";
   if (msg.includes("批註修改") || msg.includes("圈選修改") || msg.includes("依批註"))
     return "將送出：依批註修改";
@@ -2980,6 +3147,32 @@ function buildSubmitMetadata() {
     ? (() => { const st = STYLES.find(s2 => s2.id === fromStyleId);
         return st ? { id: st.id, label: st.label } : { id: fromStyleId, label: fromStyleId }; })()
     : undefined;
+  if (isRigAnim()) {
+    const v = currentVariant() || {};
+    const st = currentStyle();
+    const picked = [...checksBox.querySelectorAll("input:checked")].map(i => i.value);
+    return {
+      project,
+      base_project: proj ? proj.name : undefined,
+      type: "外部3D綁骨動畫",
+      asset: "sheet",
+      animation_method: "external-3d-rig",
+      model_file: modelFile ? { name: modelFile.name, size: modelFile.size,
+        format: modelFile.format } : null,
+      variant_style: v.style || (proj && proj.style),
+      style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
+      species: (proj && proj.species) || undefined,
+      note: "外部 3D 綁骨動畫：模型檔已上傳至 inbox（見 model_file），請以 Blender 綁骨製作勾選動作，"
+        + "形態特徵查 Wiki 核對；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。"
+        + (document.getElementById("note").value.trim()
+          ? "\n使用者批註（要綁骨的動作需求）：" + document.getElementById("note").value.trim() : ""),
+      actions: picked.length ? picked : ACTIONS.slice(),
+      originals: originalsMetadata(),
+      stroke_count: (img && annoAssetKey === "sheet") ? strokes.length : 0,
+      annotation_base: (img && annoAssetKey === "sheet" && strokes.length) ? "portrait" : undefined,
+      submitted_at: new Date().toISOString()
+    };
+  }
   const pd = missingProduceDef();
   if (pd) return buildProduceMetadata(pd);
   const derivedKind = (mode === "edit" && !pendingStyleId &&
@@ -3041,6 +3234,20 @@ document.getElementById("submit").onclick = async () => {
     return setStatus("請先上傳參考圖，再按「製作立繪」。", "err");
   if (metadata.type === "換風格重製" && proj && variantIndexForStyle(styleSel.value) >= 0)
     return setStatus("「" + proj.name + "」已經有「" + currentStyle().label + "」變體，請在頂欄「風格」選一個未製作（○）的風格再送出。", "err");
+  if (isRigAnim()) {
+    if (!modelFile)
+      return setStatus("請先上傳 GLB / FBX 模型檔，再按「送出製作」送出綁骨單。", "err");
+    if (modelFile.size > MODEL_MAX_BYTES)
+      return setStatus("模型檔超過 20 MB 上限，請先壓縮模型，或改用影片抽幀方式。", "err");
+    if (!metadata.actions.length)
+      return setStatus("請至少勾選一個要綁骨的動作。", "err");
+    setStatus("送出「外部3D綁骨動畫」製作單中（上傳模型檔）…");
+    let dataUrl = (img && annoAssetKey === "sheet" && strokes.length)
+      ? compositeDataURL() : null;
+    if (!dataUrl) dataUrl = await srcToDataURL(assetValue("portrait"));
+    await submitOrder(metadata, dataUrl, document.getElementById("submit"), null, modelFile);
+    return;
+  }
   const pd = missingProduceDef();
   if (pd) {
     /* 未製作資產：下方送出直接送產製單（附目前風格變體立繪） */
@@ -3079,7 +3286,7 @@ document.getElementById("submit").onclick = async () => {
   } else dataUrl = compositeDataURL();
   await submitOrder(metadata, dataUrl, document.getElementById("submit"));
 };
-async function submitOrder(metadata, dataUrl, btn, extraImages) {
+async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
   const project = metadata.project;
   if (btn) btn.disabled = true;
   setStatus("送出中…");
@@ -3090,10 +3297,41 @@ async function submitOrder(metadata, dataUrl, btn, extraImages) {
     else sessionOriginals.forEach(o => images.push({
       image_base64: (o.dataUrl || "").split(",")[1] || "",
       name: o.name, role: o.role, kind: "original" }));
+    let modelPayload = null;
+    if (model && model.contentBase64) {
+      /* 模型檔分段上傳至 inbox（每段約 1.9 MB），最後送單只帶分段路徑 */
+      const CHUNK = 2500000; /* base64 字元數 */
+      const total = Math.ceil(model.contentBase64.length / CHUNK);
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const parts = [];
+      for (let i = 0; i < total; i++) {
+        setStatus("上傳模型檔中（" + (i + 1) + "/" + total + "）…");
+        const cr = await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model_chunk: {
+            project: metadata.project, stamp, name: model.name,
+            format: model.format, index: i, total,
+            content_base64: model.contentBase64.slice(i * CHUNK, (i + 1) * CHUNK)
+          } })
+        });
+        const cdata = await cr.json().catch(() => ({}));
+        if (!cr.ok || !cdata.path)
+          throw new Error("模型檔上傳失敗（第 " + (i + 1) + " 段）：" +
+            (cdata.error || ("HTTP " + cr.status)));
+        parts.push(cdata.path);
+      }
+      modelPayload = { name: model.name, size: model.size,
+                       format: model.format, parts };
+      metadata.model_file = { name: model.name, size: model.size,
+                              format: model.format, parts };
+      setStatus("送出中…");
+    }
     const r = await fetch("/api/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ metadata, image_base64: dataUrl.split(",")[1], images })
+      body: JSON.stringify({ metadata, image_base64: dataUrl.split(",")[1],
+                             images, model_file: modelPayload })
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
@@ -3109,6 +3347,9 @@ async function submitOrder(metadata, dataUrl, btn, extraImages) {
     const body = metadata.note + "\n\n立繪風格：" + metadata.style.label +
       (metadata.from_style ? "\n風格變更：" + metadata.from_style.label + " → " + metadata.style.label : "") +
       "\n想要的動作：" + metadata.actions.join("、") +
+      (metadata.model_file ? "\n外部 3D 模型檔：" + metadata.model_file.name +
+        "（" + metadata.model_file.format + "，" + metadata.model_file.size + " bytes）" +
+        (metadata.model_file.parts ? "，分段路徑：" + metadata.model_file.parts.join("、") : "") : "") +
       (metadata.originals ? "\n原圖參考：" + metadata.originals.count + " 張（" +
         metadata.originals.items.map(o => o.name + "/" + o.role).join("、") + "）" : "") +
       "\n\n（請把下載的標註圖拖進這個 issue 附上）\n\n```json\n" +
@@ -3272,6 +3513,8 @@ function renderProduct() {
           row.className = "checkRow" + (val ? " has" : "");
           let state = val ? "已有" : "未製作";
           if (key === "qr" && !val) state = (proj.qr && proj.qr.status) || "規劃中";
+          if (key === "qr" && val && proj.qr && proj.qr.playback === "3d") state = "已有（3D）";
+          if (key === "sheet" && val && proj.animation_method === "external-3d-rig") state = "已有（3D 綁骨）";
           row.innerHTML = iconSpan(def.key, true) +
             '<span class="cAsset">' + def.label + "</span>" +
             '<span class="cStateChip">' + state + "</span>" +
@@ -3313,28 +3556,6 @@ function renderProduct() {
         }
       });
   });
-  /* 形態核對（同為折疊列） */
-  const sp = proj.species || {};
-  mkCard("__species", "ruler",
-    "形態核對" + (sp.scientific ? "（" + sp.scientific + "）" : ""),
-    sp.verified ? "已核對" : "待核對", !!sp.verified,
-    "形態正確性最重要：製作立繪／三視圖／動畫前查 Wiki 比對形態特徵" +
-      (sp.scientific ? "（" + sp.scientific + "）" : "") + "，核對結果填回專案。",
-    inner => {
-      const row = document.createElement("div");
-      row.className = "checkRow" + (sp.verified ? " has" : "");
-      row.innerHTML = iconSpan("check", true) + '<span class="cAsset">' +
-        (sp.features && sp.features.length
-          ? sp.features.join("、") : "製作時查 Wiki 比對形態特徵") + "</span>";
-      inner.appendChild(row);
-      if (sp.wiki) {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "outlined dlAll";
-        b.innerHTML = ICONS.external + "形態來源";
-        b.onclick = () => window.open(sp.wiki, "_blank", "noopener");
-        inner.appendChild(b);
-      }
-    });
 }
 function setProductView(on) {
   document.body.classList.toggle("productView", on);
