@@ -205,8 +205,7 @@ input[type=range]{accent-color:var(--md-sys-color-primary);height:28px;cursor:po
 /* ===== Inspector ===== */
 .inspector{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0;height:100%}
 .inspector .card{padding:12px 18px;flex:none}
-.inspector .card.grow{flex:1 1 auto;min-height:0;overflow:hidden}
-.inspector .card.grow{flex:1}
+.inspector .card.grow{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
 .fieldGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field>span{font-size:13px;font-weight:600;color:var(--md-sys-color-on-surface-variant);letter-spacing:.02em}
@@ -239,14 +238,14 @@ select:hover,input[type=text]:hover,textarea:hover{border-color:var(--md-sys-col
 }
 .swatch.on{box-shadow:0 0 0 2px var(--md-sys-color-primary)}
 textarea{height:52px;resize:none;line-height:1.55}
-.noteField{margin-top:10px;flex:1;min-height:0;display:flex;flex-direction:column}
-.noteField textarea{flex:1;height:auto;min-height:52px}
+.noteField{margin-top:10px;flex:none;display:flex;flex-direction:column}
+.noteField textarea{flex:none;height:76px;min-height:76px}
 /* ===== Chips（動作勾選） ===== */
-.actionsRow{flex:none;display:flex;align-items:center;gap:9px;flex-wrap:nowrap;margin-top:10px}
+.actionsRow{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:7px;margin-top:12px}
 #actionsLabel{font-size:13.5px;font-weight:600;color:var(--md-sys-color-on-surface-variant)}
-.checks{display:flex;gap:8px;flex-wrap:wrap}
+.checks{display:flex;gap:7px;flex-wrap:wrap}
 .checks label{
-  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;
   min-height:36px;padding:5px 14px;border-radius:var(--md-sys-shape-full);
   border:1px solid var(--md-sys-color-outline);
   font-size:14.5px;font-weight:500;color:var(--md-sys-color-on-surface-variant);
@@ -262,15 +261,18 @@ textarea{height:52px;resize:none;line-height:1.55}
 .checks label:focus-within{outline:2px solid var(--md-sys-color-primary);outline-offset:2px}
 /* ===== Submit bar ===== */
 .submitBar{
-  flex:none;display:flex;align-items:center;gap:12px;
+  flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   background:var(--md-sys-color-surface-container-lowest);
   border:1px solid var(--md-sys-color-outline-variant);
   border-radius:var(--md-sys-shape-l);box-shadow:var(--shadow-1);
   padding:12px 16px;
 }
 .submitBar .step{margin-right:-2px}
-.submitBar .grow{flex:1;min-width:0}
-#status{font-size:13px;line-height:1.5;white-space:pre-wrap;max-height:42px;overflow:hidden;color:var(--md-sys-color-on-surface-variant)}
+.submitBar .grow{flex:1 1 calc(100% - 84px);min-width:0}
+#download{margin-left:auto}
+#status{font-size:13px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;max-height:44px;overflow:hidden;color:var(--md-sys-color-on-surface-variant)}
+.submitBar button{flex:none}
+#download{padding:10px 16px}
 #status a{color:var(--md-sys-color-primary);font-weight:600;word-break:break-all}
 #status.err{color:var(--md-sys-color-error)}
 #status.ok{color:var(--md-sys-color-primary)}
@@ -283,6 +285,11 @@ textarea{height:52px;resize:none;line-height:1.55}
   .styleHint{display:none}
   #styleDesc{padding:6px 11px;font-size:13px}
   textarea{height:44px}
+  .noteField textarea{height:54px;min-height:54px}
+  .checks label{min-height:32px;padding:4px 12px;font-size:13.5px}
+  .actionsRow{margin-top:9px;gap:5px}
+  select,input[type=text]{min-height:40px;padding:8px 12px}
+  .cardHead{margin-bottom:7px}
   #submit{min-height:48px}
   .submitBar{padding:10px 14px}
   .transport .bgGroup{display:none}
@@ -393,7 +400,7 @@ body[data-mode="edit"].productView .inspector>.card:first-of-type .cardHead{disp
 body[data-asset="depth"] #assetActionCard,body[data-asset="views"] #assetActionCard,
 body[data-asset="silhouette"] #assetActionCard,body[data-asset="original"] #assetActionCard{display:flex}
 body[data-asset="depth"] #mainCard,body[data-asset="views"] #mainCard,
-body[data-asset="silhouette"] #mainCard{display:none}
+body[data-asset="silhouette"] #mainCard,body[data-asset="original"] #mainCard{display:none}
 body[data-mode="new"] #assetActionCard{display:none !important}
 body[data-mode="new"] #mainCard{display:flex !important}
 .assetActionBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
@@ -415,6 +422,16 @@ body[data-asset="qr"] #assetActionCard{display:flex}
 body[data-asset="qr"] #mainCard{display:none}
 body[data-asset="qr"] #annoToggle{display:none}
 body.productView #assetActionCard{display:none !important}
+/* 未製作資產空狀態（不拿其他圖充數） */
+#emptyAsset{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;text-align:center;padding:28px;
+  background:linear-gradient(160deg,#f8f1de,#eee2c6)}
+#emptyAsset.show{display:flex}
+#emptyAsset .eTitle{font-size:19px;font-weight:700;color:var(--md-sys-color-on-surface-variant)}
+#emptyAsset .eHint{font-size:14px;color:var(--md-sys-color-on-surface-variant);line-height:1.65;max-width:420px}
+#actionSel{display:none;width:auto;min-height:40px;padding:7px 12px;font-size:14.5px;margin-left:auto}
+body[data-asset="animation"] #actionSel{display:block}
+body[data-mode="new"] #actionSel{display:none !important}
 /* ===== Mobile ===== */
 @media(max-width:900px){
   .appbar{padding:7px 14px;gap:10px}
@@ -455,8 +472,19 @@ body.productView #assetActionCard{display:none !important}
   .inspector{gap:8px}
   .modeSwitch{padding:3px}
   .modeSwitch button{min-height:38px;font-size:14.5px}
-  .layout{grid-template-rows:auto minmax(0,32%) minmax(0,1fr)}
-  .noteField textarea{min-height:46px}
+  .layout{grid-template-rows:auto minmax(0,27%) minmax(0,1fr)}
+  .noteField textarea{height:44px;min-height:44px}
+  .inspector{gap:6px}
+  .modeSwitch button{min-height:34px}
+  .inspector .card{padding:8px 12px}
+  .transport{margin-top:4px}
+  #annoToggle{min-height:30px}
+  .layout>section.card .cardHead{flex-wrap:nowrap;overflow:hidden}
+  .layout>section.card .cardHead h2{font-size:14.5px}
+  #tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #tabs button{padding:4px 7px;font-size:12px;white-space:nowrap}
+  .reqRow{margin-top:5px}
+  .reqRow select{min-height:36px}
   .projRow button{padding:6px 12px;font-size:13.5px;min-height:38px}
   .reqRow{margin-top:7px}
   .inspector .card{padding:9px 13px}
@@ -485,14 +513,15 @@ body.productView #assetActionCard{display:none !important}
   textarea{height:40px;padding:8px 11px;font-size:14px}
   .noteField{margin-top:7px}
   .actionsRow{margin-top:7px}
-  #actionsLabel{display:none}
-  .checks{gap:5px;flex-wrap:nowrap}
+  #actionsLabel{display:block;font-size:12px}
+  .checks{gap:5px;flex-wrap:wrap}
   .checks label{min-height:32px;padding:4px 11px;font-size:13px;white-space:nowrap}
   #submit{min-height:46px;padding:9px 20px;font-size:15px}
   #download{padding:8px 14px;font-size:13.5px;min-height:42px}
   .submitBar{padding:9px 11px;border-radius:var(--md-sys-shape-m);gap:8px}
   .submitBar .step{display:none}
-  #status{font-size:11px;max-height:34px}
+  #status{font-size:11.5px;max-height:36px}
+  #actionSel{min-height:36px;padding:5px 9px;font-size:13.5px}
   .editSubSwitch button{min-height:34px;font-size:13.5px}
   .assetRow{padding:4px 8px;gap:6px}
   .assetRow .aName{font-size:13px}
@@ -527,7 +556,7 @@ body.productView #assetActionCard{display:none !important}
   <!-- 第一欄（2）：商品清單 -->
   <nav class="card typeNav" aria-label="商品清單">
     <div class="cardHead"><h2>商品</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品" data-body="第一欄是商品類型：冰貼浮雕、雷切底板、3D 列印公仔、動畫 QR。選商品後，中間預覽上方頁籤就是該商品需要的資產（立繪／剪影／深度圖／三視圖／動畫等），點頁籤看資產、缺的在右邊產製。上方「原圖／全部資產」是素材入口。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品" data-body="第一欄是商品類型：冰貼浮雕、3D 列印公仔、動畫 QR。選商品後，中間預覽上方頁籤就是該商品需要的資產（立繪／剪影／深度圖／三視圖／動畫等），點頁籤看資產、缺的在右邊產製。上方「原圖」是素材入口。剪影 SVG 是雷切／列印底板素材，屬於冰貼等商品的資產。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="商品清單"></div>
   </nav>
@@ -538,6 +567,7 @@ body.productView #assetActionCard{display:none !important}
       <h2 id="stageTitle">預覽</h2>
       <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="預覽與批註" data-body="編輯既有：分頁切換原圖／立繪對照，「剪影」分頁可切換填色剪影／描邊外框與顏色並下載 SVG，動作分頁即時播放（可調 FPS 與底色）。新製作：上傳的圖片會顯示在這裡。按「批註模式」後直接在圖上圈選；圈完按「完成圈選」，筆跡會保留，再次打開批註模式可繼續圈，直到按「清除」或換圖／換專案。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       <div class="segmented" id="tabs" role="tablist" aria-label="商品所需資產"></div>
+      <select id="actionSel" aria-label="選擇動作"></select>
     </div>
     <div class="subTabsWrap"><div class="segmented subTabs" id="subTabs" role="tablist" aria-label="素材切換"></div></div>
     <div class="stageWrap bg-paper" id="stageWrap">
@@ -560,6 +590,8 @@ body.productView #assetActionCard{display:none !important}
         </svg>
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
+      <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
+        <div class="eHint" id="emptyAssetHint">在右邊按「產製」送出製作單，完成後會顯示在這裡。</div></div>
       <div id="assetBar"><span id="assetBarLabel"></span>
         <button type="button" id="assetDownload" class="tonal small">下載</button>
         <button type="button" id="assetClose" class="text small">關閉預覽</button>
@@ -830,7 +862,6 @@ document.getElementById("silDownload").onclick = () => {
 };
 const PRODUCT_TYPES = [
   { id: "uv-relief", label: "冰貼浮雕", needs: ["portrait", "silhouette", "depth"] },
-  { id: "laser-base", label: "雷切底板", needs: ["silhouette"] },
   { id: "print-3d", label: "3D 列印公仔", needs: ["viewFront", "viewBack", "viewSide"] },
   { id: "anim-qr", label: "動畫 QR", needs: ["sheet", "qr"] }
 ];
@@ -859,7 +890,6 @@ const ASSET_TYPES = [
   { id:"depth", label:"深度灰階圖", use:"UV 浮雕高度" },
   { id:"views", label:"三視圖", use:"正／背／側・3D 模型" },
   { id:"animation", label:"動畫", use:"影片抽幀播放" },
-  { id:"overview", label:"全部資產", use:"備齊狀態與產製" }
 ];
 function productNeeds() {
   if (productId === "__original") return ["original"];
@@ -904,9 +934,6 @@ function renderTypeNav() {
   section("素材入口");
   item("__original", "原圖", "上傳參考照片",
     proj && proj.original ? "已有" : "未製作", !!(proj && proj.original));
-  const ready = PRODUCT_TYPES.filter(t => productState(t)[1]).length;
-  item("__overview", "全部資產", "資產矩陣與產製",
-    ready + "/" + PRODUCT_TYPES.length + " 備齊", ready === PRODUCT_TYPES.length);
   section("商品");
   PRODUCT_TYPES.forEach(t => {
     const [state, has] = productState(t);
@@ -931,7 +958,7 @@ function subTabBtn(label, on, fn) {
   document.getElementById("subTabs").appendChild(b);
   return b;
 }
-/* 主頁籤 = 所選商品所需資產；次列 = 素材子切換（風格變體／動作／填色描邊） */
+/* 主頁籤 = 所選商品所需資產；次列 = 風格變體；動作在標題列下拉；填色/描邊在舞台下方剪影工具列 */
 function renderTabs() {
   tabs.innerHTML = "";
   const sub = document.getElementById("subTabs");
@@ -955,39 +982,28 @@ function renderTabs() {
         showAssetKey();
       });
     });
-  } else if (assetKey === "sheet") {
-    ACTIONS.forEach((name, i) => {
-      subTabBtn(name, name === view, () => {
-        if (annotating) setAnnotating(false);
-        closeAssetPreview();
-        view = name; action = i; frameF = 0; fps = FPS[i];
-        fpsEl.value = fps; fpsv.textContent = fps;
-        document.getElementById("loadForEditLabel").textContent = "載入「" + name + "」批註";
-        renderTabs(); redrawAnno(); updateSilhouette();
-      });
-    });
-  } else if (assetKey === "silhouette") {
-    [["fill","填色"],["stroke","描邊"]].forEach(([m, label]) => {
-      subTabBtn(label, m === silMode, () => {
-        silMode = m;
-        document.querySelectorAll("#silModeSeg button").forEach(x =>
-          x.classList.toggle("on", x.dataset.silmode === m));
-        renderTabs(); updateSilhouette();
-      });
-    });
   }
+  const as = document.getElementById("actionSel");
+  if (as) as.value = ACTIONS[action];
   updateSilhouette();
+}
+function showEmptyAsset(title, hint) {
+  document.getElementById("assetPreview").classList.remove("show");
+  document.getElementById("assetBar").classList.remove("show");
+  document.getElementById("emptyAssetTitle").textContent = title;
+  document.getElementById("emptyAssetHint").textContent = hint;
+  document.getElementById("emptyAsset").classList.add("show");
+  previewDef = null;
+}
+function hideEmptyAsset() {
+  document.getElementById("emptyAsset").classList.remove("show");
 }
 function showViewPreview() {
   const key = { front:"viewFront", back:"viewBack", side:"viewSide" }[viewSide];
   const def = ASSET_DEFS.find(a => a.key === key);
-  if (assetValue(key)) { previewAsset(def); return; }
-  document.getElementById("assetPreview").classList.remove("show");
-  document.getElementById("assetBarLabel").textContent =
-    proj.name + "・" + def.label + "（未製作，右邊按產製）";
-  document.getElementById("assetDownload").style.display = "none";
-  document.getElementById("assetBar").classList.add("show");
-  previewDef = null;
+  if (assetValue(key)) { hideEmptyAsset(); previewAsset(def); return; }
+  showEmptyAsset(def.label + "・尚未製作",
+    "產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。在右邊按「產製三視圖」送出製作單。");
 }
 function keyToAssetType(key) {
   return { original:"original", portrait:"portrait", silhouette:"silhouette",
@@ -1015,27 +1031,26 @@ function setAssetKey(key, keepProduct) {
   renderTabs(); renderTypeNav(); renderAssetAction(); redrawAnno(); updateSilhouette();
 }
 function showAssetKey() {
+  hideEmptyAsset();
   const vs = projectVariants(proj);
   const v = vs[Math.min(variantIdx, vs.length - 1)] || {};
   const key = assetKey;
-  if (key === "original") { closeAssetPreview(); view = "原圖"; }
+  if (key === "original") { closeAssetPreview(); view = "原圖";
+    if (!proj.original) showEmptyAsset("原圖・尚未上傳", "這個專案還沒有保存上傳的參考照片。"); }
   else if (key === "portrait") {
     closeAssetPreview(); view = "立繪";
     portraitImg.src = v.portrait || proj.portrait;
     document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
   }
-  else if (key === "silhouette") { closeAssetPreview(); view = "剪影"; }
+  else if (key === "silhouette") { closeAssetPreview(); view = "剪影";
+    if (!curSilhouette()) showEmptyAsset("剪影 SVG・尚未製作",
+      "立繪完成後會自動由透明圖描繪剪影，作為雷切／列印底板素材。"); }
   else if (key === "depth") {
     view = "立繪";
     const def = ASSET_DEFS.find(a => a.key === "depth");
     if (assetValue("depth")) previewAsset(def);
-    else {
-      document.getElementById("assetPreview").classList.remove("show");
-      document.getElementById("assetBarLabel").textContent = proj.name + "・深度灰階圖（未製作，右邊按產製）";
-      document.getElementById("assetDownload").style.display = "none";
-      document.getElementById("assetBar").classList.add("show");
-      previewDef = null;
-    }
+    else showEmptyAsset("深度灰階圖・尚未製作",
+      "以目前風格變體立繪產生黑白浮雕高度圖。在右邊按「產製深度灰階圖」送出製作單。");
   }
   else if (["viewFront","viewBack","viewSide"].includes(key)) {
     view = "立繪";
@@ -1044,19 +1059,22 @@ function showAssetKey() {
   }
   else if (key === "sheet") {
     closeAssetPreview();
+    if (!assetValue("sheet")) showEmptyAsset("動畫・尚未製作",
+      "確認立繪定稿後，在右邊送「確認定稿做動畫」，六個動作抽幀完成後會在這裡播放。");
     if (!ACTIONS.includes(view)) { view = ACTIONS[0]; action = 0; }
     fps = FPS[action]; fpsEl.value = fps; fpsv.textContent = fps;
     document.getElementById("loadForEditLabel").textContent = "載入「" + view + "」批註";
   }
   else if (key === "qr") {
     view = "立繪";
-    document.getElementById("assetPreview").classList.remove("show");
-    document.getElementById("assetBarLabel").textContent = assetValue("qr")
-      ? proj.name + "・QR 觀看頁（右邊開啟）"
-      : proj.name + "・QR 觀看頁（規劃中，3D 綁骨動畫完成後建置）";
-    document.getElementById("assetDownload").style.display = "none";
-    document.getElementById("assetBar").classList.add("show");
-    previewDef = null;
+    if (assetValue("qr")) {
+      document.getElementById("assetPreview").classList.remove("show");
+      document.getElementById("assetBarLabel").textContent = proj.name + "・QR 觀看頁（右邊開啟）";
+      document.getElementById("assetDownload").style.display = "none";
+      document.getElementById("assetBar").classList.add("show");
+      previewDef = null;
+    } else showEmptyAsset("QR 觀看頁・規劃中",
+      "3D 模型 Blender 綁骨動畫完成後建置觀看頁，再產生商品 QR Code。");
   }
 }
 /* 相容舊呼叫：以資產類型切換（對應到目前商品頁籤） */
@@ -1133,6 +1151,21 @@ sel.onchange = () => {
   updateSilhouette();
 };
 fpsEl.oninput = () => { fps = +fpsEl.value; fpsv.textContent = fps; };
+const actionSel = document.getElementById("actionSel");
+ACTIONS.forEach(name => {
+  const o = document.createElement("option");
+  o.value = name; o.textContent = name;
+  actionSel.appendChild(o);
+});
+actionSel.onchange = () => {
+  if (annotating) setAnnotating(false);
+  const i = ACTIONS.indexOf(actionSel.value);
+  if (i < 0) return;
+  view = ACTIONS[i]; action = i; frameF = 0; fps = FPS[i];
+  fpsEl.value = fps; fpsv.textContent = fps;
+  document.getElementById("loadForEditLabel").textContent = "載入「" + view + "」批註";
+  redrawAnno(); updateSilhouette();
+};
 const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>暫停';
 const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5Z"/></svg>播放';
 const playBtn = document.getElementById("play");
@@ -1797,6 +1830,7 @@ sel.addEventListener("change", () => { variantIdx = 0; closeAssetPreview(); rend
 /* 資產預覽（左舞台） */
 let previewDef = null;
 function previewAsset(def) {
+  hideEmptyAsset();
   if (def.key === "silhouette") {
     closeAssetPreview();
     view = "剪影"; renderTabs();
