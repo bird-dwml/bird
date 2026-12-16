@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>東方澤鵟・3D 動畫觀看頁</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:#f7f2e9;color:#3d3226;
+       min-height:100dvh;display:flex;flex-direction:column}
+  header{padding:18px 20px 6px;text-align:center}
+  h1{margin:0;font-size:26px;letter-spacing:.08em}
+  .latin{margin:4px 0 0;color:#8a7a63;font-style:italic;font-size:15px}
+  model-viewer{flex:1;width:100%;min-height:52dvh;--poster-color:transparent}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px 16px 6px}
+  .actions button{font:inherit;font-size:17px;padding:10px 22px;border-radius:999px;cursor:pointer;
+    border:2px solid #b99b6b;background:#fffdf8;color:#5b4a33;transition:all .15s}
+  .actions button.active{background:#b99b6b;color:#fff}
+  .note{max-width:640px;margin:0 auto;padding:10px 22px 26px;font-size:15.5px;line-height:1.8;color:#6b5c47}
+  .hint{text-align:center;color:#a08c6d;font-size:13.5px;padding-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>東方澤鵟</h1>
+  <p class="latin">Circus spilonotus（白腹鷂）</p>
+</header>
+<model-viewer id="mv" src="../assets/harrier-rig.glb" alt="東方澤鵟 3D 模型"
+  camera-controls auto-rotate auto-rotate-delay="4000" rotation-per-second="18deg"
+  shadow-intensity="0.7" exposure="1.05" camera-orbit="25deg 78deg 2.4m"
+  min-camera-orbit="auto auto 1.2m" max-camera-orbit="auto auto 5m"
+  animation-name="待機" autoplay></model-viewer>
+<div class="hint">拖曳旋轉・雙指縮放・點下方按鈕切換動作</div>
+<div class="actions" id="actions"></div>
+<p class="note">雌鳥型斑駁褐色羽衣，頭頸淡皮黃色密布褐色縱紋、具顏盤輪廓；飛羽灰褐色具深色橫帶、翼尖深色，尾褐色具深色橫帶；喙灰色，蠟膜與腳黃色。飛行時雙翼呈淺 V 形低空滑翔，巡獵濕地與草原。</p>
+<script>
+  const ACTIONS = ["待機","走路","游泳","理毛","拍翅","飛行"];
+  const mv = document.getElementById("mv");
+  const bar = document.getElementById("actions");
+  ACTIONS.forEach((name, i) => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    if (i === 0) b.classList.add("active");
+    b.addEventListener("click", () => {
+      bar.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      mv.animationName = name;
+      mv.currentTime = 0;
+      mv.play();
+    });
+    bar.appendChild(b);
+  });
+</script>
+</body>
+</html>
