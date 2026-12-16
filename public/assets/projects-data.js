@@ -1,4 +1,5 @@
-/* 專案資產模型：variants[] 為多風格變體（每變體含立繪/剪影/深度圖/三視圖），
+/* 專案資產模型：variants[] 為多風格變體（每變體含立繪/剪影/深度圖/三視圖；
+   views 每面為 {image,silhouette,depth}，剪影/深度圖為該面自動衍生，相容舊字串格式），
    頂層 portrait/silhouette/style 為舊欄位相容（= 第一個變體）。
    species：形態核對狀態與來源（自動接單查 Wiki 後填入 features/wiki/verified）。
    qr：動畫觀看頁連結（未建置時 url 空字串、status 規劃中）。 */
@@ -30,7 +31,10 @@ window.PROJECTS=[
   actions:["飛行"],
   variants:[{style:"realistic-watercolor",portrait:window.HARRIER_PORTRAIT,
     silhouette:window.HARRIER_SILHOUETTE,depth:window.HARRIER_DEPTH,
-    views:{front:window.HARRIER_VIEW_FRONT,back:window.HARRIER_VIEW_BACK,side:window.HARRIER_VIEW_SIDE}}],
+    views:{
+      front:{image:window.HARRIER_VIEW_FRONT,silhouette:window.HARRIER_VIEW_FRONT_SILHOUETTE,depth:window.HARRIER_VIEW_FRONT_DEPTH},
+      back:{image:window.HARRIER_VIEW_BACK,silhouette:window.HARRIER_VIEW_BACK_SILHOUETTE,depth:window.HARRIER_VIEW_BACK_DEPTH},
+      side:{image:window.HARRIER_VIEW_SIDE,silhouette:window.HARRIER_VIEW_SIDE_SILHOUETTE,depth:window.HARRIER_VIEW_SIDE_DEPTH}}}],
   species:{scientific:"Circus spilonotus",
     wiki:"https://zh.wikipedia.org/wiki/%E7%99%BD%E8%85%B9%E9%B9%9E",
     features:["雌鳥型斑駁褐色（非雄鳥黑白灰）","頭頸淡皮黃色密布褐色縱紋、顏盤輪廓","飛羽灰褐色具深色橫帶、翼尖深色","尾褐色具深色橫帶","喙灰色、蠟膜與腳黃色","雙翼淺V形飛行姿態"],
