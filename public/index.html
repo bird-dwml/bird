@@ -381,6 +381,12 @@ body[data-mode="edit"].productView .inspector>.card:first-of-type .cardHead{disp
 /* ===== 第一欄：商品圖類型 ===== */
 .typeNav{display:flex;flex-direction:column;gap:8px;min-height:0}
 .typeNav .cardHead{margin-bottom:2px}
+.navModeSwitch{display:flex;flex:1;padding:3px;gap:2px;border-radius:var(--md-sys-shape-full);
+  background:var(--md-sys-color-surface-container);border:1px solid var(--md-sys-color-outline-variant)}
+.navModeSwitch button{flex:1;min-height:36px;padding:6px 10px;border:0;border-radius:var(--md-sys-shape-full);
+  background:transparent;color:var(--md-sys-color-on-surface-variant);font-size:14.5px;font-weight:700}
+.navModeSwitch button.on{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);
+  box-shadow:var(--shadow-1)}
 .typeList{display:flex;flex-direction:column;gap:7px;min-height:0;overflow-y:auto;scrollbar-width:thin}
 .typeItem{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
   min-height:52px;padding:9px 13px;border-radius:var(--md-sys-shape-m);
@@ -489,7 +495,8 @@ body[data-mode="new"] #actionSel{display:none !important}
   .summary{display:none}
   .layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,34%) minmax(0,1fr);gap:8px;padding:9px 11px 11px}
   .typeNav{padding:8px 10px}
-  .typeNav .cardHead{display:none}
+  .typeNav .cardHead{display:flex;margin-bottom:6px}
+  .navModeSwitch button{min-height:32px;padding:4px 10px;font-size:13.5px}
   .typeList{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
   .typeItem{flex:none;width:auto;min-height:40px;padding:6px 12px;border-radius:var(--md-sys-shape-full)}
   .typeItem .tUse{display:none}
@@ -610,11 +617,15 @@ body[data-mode="new"] #actionSel{display:none !important}
 
 <main class="layout">
   <!-- 第一欄（2）：商品清單 -->
-  <nav class="card typeNav" aria-label="商品清單">
-    <div class="cardHead"><h2>商品</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品" data-body="第一欄是商品類型：冰貼浮雕、3D 列印公仔、動畫 QR。選商品後，中間預覽上方頁籤就是該商品需要的資產（立繪／剪影／深度圖／三視圖／動畫等），點頁籤看資產、缺的按右下「送出製作」產製。上方「原圖」顯示目前專案的既有參考照片；做新動物請按右上「新製作」上傳，其餘商品是編輯既有專案。剪影 SVG 是雷切／列印底板素材，屬於冰貼等商品的資產。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+  <nav class="card typeNav" aria-label="商品與素材切換">
+    <div class="cardHead">
+      <div class="navModeSwitch" role="tablist" aria-label="第一欄切換">
+        <button type="button" id="navModeProduct" role="tab" aria-selected="true" class="on">商品</button>
+        <button type="button" id="navModeMaterial" role="tab" aria-selected="false">素材</button>
+      </div>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品／素材" data-body="第一欄上方切換兩種看法：「商品」列冰貼浮雕、3D 列印公仔、動畫 QR，選商品後中間預覽上方頁籤就是該商品需要的資產；「素材」直接列原圖、立繪、剪影、深度圖、三視圖、動畫，點了直接預覽該素材。缺的資產按右下「送出製作」產製；做新動物按右上「新製作」上傳原圖，第一步先作立繪。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
     </div>
-    <div class="typeList" id="typeList" role="tablist" aria-label="商品清單"></div>
+    <div class="typeList" id="typeList" role="tablist" aria-label="商品或素材清單"></div>
   </nav>
 
   <!-- 第二欄（5）：舞台預覽 -->
@@ -994,16 +1005,22 @@ function missingProduceDef() {
 }
 let assetType = "portrait"; /* 目前預覽資產（由商品頁籤決定） */
 let productId = "uv-relief"; /* 第一欄所選商品 */
+let navMode = "product"; /* 第一欄切換：product 商品｜material 素材 */
+let materialId = "portrait"; /* 素材模式所選素材 */
 let assetKey = "portrait"; /* 預覽上方頁籤所選資產 key */
 const ASSET_TYPES = [
-  { id:"original", label:"原圖", use:"上傳參考照片" },
-  { id:"portrait", label:"立繪", use:"各風格變體主圖" },
-  { id:"silhouette", label:"剪影", use:"SVG・雷切底板" },
-  { id:"depth", label:"深度灰階圖", use:"UV 浮雕高度" },
-  { id:"views", label:"三視圖", use:"正／背／側・3D 模型" },
-  { id:"animation", label:"動畫", use:"影片抽幀播放" },
+  { id:"original", label:"原圖", use:"目前專案的參考照片（可多張）", keys:["original"] },
+  { id:"portrait", label:"立繪", use:"各風格變體主圖", keys:["portrait"] },
+  { id:"silhouette", label:"剪影", use:"SVG・雷切／列印底板", keys:["silhouette"] },
+  { id:"depth", label:"深度圖", use:"黑白灰階・UV 浮雕高度", keys:["depth"] },
+  { id:"views", label:"三視圖", use:"正／背／側・生成 3D 模型", keys:["viewFront","viewBack","viewSide"] },
+  { id:"animation", label:"動畫", use:"影片抽幀播放", keys:["sheet"] },
 ];
 function productNeeds() {
+  if (navMode === "material") {
+    const m = ASSET_TYPES.find(x => x.id === materialId);
+    return m ? m.keys.slice() : ["portrait"];
+  }
   if (productId === "__original") return ["original"];
   if (productId === "__overview") return ASSET_DEFS.map(a => a.key);
   const t = PRODUCT_TYPES.find(x => x.id === productId);
@@ -1028,40 +1045,79 @@ function productState(t) {
   const missing = t.needs.filter(k => !assetKeyHas(k));
   return missing.length ? ["缺 " + missing.length + " 項", false] : ["已備齊", true];
 }
+function materialState(m) {
+  if (m.id === "original") {
+    const n = currentOriginals().length;
+    return mode === "new"
+      ? [n ? "已上傳 " + n + " 張" : "待上傳", n > 0]
+      : [n ? "已有 " + n + " 張" : "未製作", n > 0];
+  }
+  const has = m.keys.filter(k => assetKeyHas(k)).length;
+  if (m.keys.length > 1) return [has + "/" + m.keys.length, has === m.keys.length];
+  return has ? ["已有", true] : ["未製作", false];
+}
 function renderTypeNav() {
   const box = document.getElementById("typeList");
   if (!box) return;
+  const bp = document.getElementById("navModeProduct");
+  const bm = document.getElementById("navModeMaterial");
+  if (bp && bm) {
+    bp.classList.toggle("on", navMode === "product");
+    bm.classList.toggle("on", navMode === "material");
+    bp.setAttribute("aria-selected", navMode === "product" ? "true" : "false");
+    bm.setAttribute("aria-selected", navMode === "material" ? "true" : "false");
+  }
   box.innerHTML = "";
-  const section = txt => {
-    const d = document.createElement("div");
-    d.className = "typeSection"; d.textContent = txt;
-    box.appendChild(d);
-  };
-  const item = (id, label, use, state, has) => {
+  const item = (id, label, use, state, has, on, fn) => {
     const b = document.createElement("button");
     b.type = "button"; b.setAttribute("role", "tab");
-    b.className = "typeItem" + (id === productId ? " on" : "") + (has ? " has" : "");
-    b.setAttribute("aria-selected", id === productId ? "true" : "false");
+    b.className = "typeItem" + (on ? " on" : "") + (has ? " has" : "");
+    b.setAttribute("aria-selected", on ? "true" : "false");
     b.innerHTML = '<span class="tDot"></span><span class="tName">' + label +
       '<span class="tUse">' + use + '</span></span>' +
       '<span class="tState">' + state + "</span>";
-    b.onclick = () => setProduct(id, true);
+    b.onclick = fn;
     box.appendChild(b);
   };
-  section("素材入口");
-  const nOrig = currentOriginals().length;
-  if (mode === "new")
-    item("__original", "原圖", "新製作：上傳參考照片（可多張）",
-      nOrig ? "已上傳 " + nOrig + " 張" : "待上傳", nOrig > 0);
-  else
-    item("__original", "原圖", "目前專案的參考照片（可多張）",
-      nOrig ? "已有 " + nOrig + " 張" : "未製作", nOrig > 0);
-  section("商品");
-  PRODUCT_TYPES.forEach(t => {
-    const [state, has] = productState(t);
-    item(t.id, t.label,
-      "需要：" + t.needs.map(assetKeyLabel).join("、"), state, has);
-  });
+  if (navMode === "material") {
+    ASSET_TYPES.forEach(m => {
+      const [state, has] = materialState(m);
+      const use = (m.id === "original" && mode === "new")
+        ? "新製作：上傳參考照片（可多張）" : m.use;
+      item(m.id, m.label, use, state, has, m.id === materialId, () => setMaterial(m.id));
+    });
+  } else {
+    PRODUCT_TYPES.forEach(t => {
+      const [state, has] = productState(t);
+      item(t.id, t.label,
+        "需要：" + t.needs.map(assetKeyLabel).join("、"), state, has,
+        t.id === productId, () => setProduct(t.id, true));
+    });
+  }
+}
+function setNavMode(m) {
+  if (m === navMode) { renderTypeNav(); return; }
+  navMode = m;
+  if (m === "material") {
+    /* 以目前預覽資產對應素材，脈絡不跳掉 */
+    materialId = keyToAssetType(assetKey);
+    if (!ASSET_TYPES.some(x => x.id === materialId)) materialId = "portrait";
+    renderTypeNav(); renderTabs();
+  } else {
+    if (!PRODUCT_TYPES.some(t => t.id === productId)) productId = "uv-relief";
+    setProduct(productId, true);
+  }
+}
+function setMaterial(id) {
+  navMode = "material"; materialId = id;
+  if (id === "original") {
+    if (mode === "new") { renderTypeNav(); renderOrigThumbs(); return; }
+    return showProjectOriginal();
+  }
+  const m = ASSET_TYPES.find(x => x.id === id);
+  const keys = m ? m.keys : ["portrait"];
+  setProductView(false);
+  setAssetKey(keys.includes(assetKey) ? assetKey : keys[0], true);
 }
 function stageTabBtn(label, on, fn, has) {
   const b = document.createElement("button");
@@ -1162,7 +1218,9 @@ function applyStyleSelection(styleId) {
     const v = projectVariants(proj)[Math.min(variantIdx, projectVariants(proj).length - 1)] || {};
     portraitImg.src = v.portrait || proj.portrait; /* 送單附圖以現有立繪為參考 */
     if (typeof renderProduct === "function") renderProduct();
-    if (productNeeds().includes("portrait") && assetKey !== "portrait") {
+    if (navMode === "material" && materialId !== "portrait") {
+      setMaterial("portrait");
+    } else if (productNeeds().includes("portrait") && assetKey !== "portrait") {
       setAssetKey("portrait", true);
     } else {
       showAssetKey(); renderTabs(); renderTypeNav(); renderAssetAction();
@@ -1199,6 +1257,7 @@ function keyToAssetType(key) {
 function enterNew() {
   /* 只有按「新製作」才進上傳空狀態：清空名稱與上傳圖 */
   pendingStyleId = null;
+  navMode = "material"; materialId = "original";
   productId = "__original"; assetKey = "original"; assetType = "original";
   modeState.new = null;
   if (mode !== "new") setMode("new");
@@ -1213,12 +1272,14 @@ function enterNew() {
 }
 function showProjectOriginal() {
   /* 已選專案脈絡下點原圖：顯示該專案既有原圖，不進上傳空狀態 */
+  navMode = "material"; materialId = "original";
   productId = "__original"; assetKey = "original";
   setProductView(false);
   setAssetKey("original", true);
   updateSummary();
 }
 function setProduct(id, fromNav) {
+  if (id !== "__original" && id !== "__overview") navMode = "product";
   if (id === "__original") {
     if (mode === "new" && !fromNav) { renderTypeNav(); renderOrigThumbs(); return; }
     return showProjectOriginal();
@@ -1308,7 +1369,7 @@ function setAssetType(id) {
   if (id === "original") return setProduct("__original");
   if (!productNeeds().includes(key)) {
     const t = PRODUCT_TYPES.find(x => x.needs.includes(key));
-    if (t) productId = t.id;
+    if (t) { productId = t.id; navMode = "product"; }
   }
   setProductView(productId === "__overview");
   setAssetKey(key, true);
@@ -1389,6 +1450,7 @@ sel.onchange = () => {
   editPaper = false;
   document.getElementById("note").value = "";
   syncStageUpload(); applyProjectStyle(); closeAssetPreview(); renderProduct();
+  navMode = "material"; materialId = "original";
   productId = "__original"; assetKey = "original";
   setProductView(false);
   setAssetKey("original", true);
@@ -2188,6 +2250,8 @@ function setMode(next) {
     : "編輯既有：選專案後按「批註編輯」圈選修改，或選需求類型後送出。", "ok");
 }
 document.getElementById("newBtn").onclick = () => enterNew();
+document.getElementById("navModeProduct").onclick = () => setNavMode("product");
+document.getElementById("navModeMaterial").onclick = () => setNavMode("material");
 document.getElementById("project").addEventListener("input", updateSummary);
 applyProjectStyle(); syncRestyleType(); updateActionsLabel();
 
