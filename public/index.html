@@ -832,6 +832,33 @@ body[data-mode="new"] #productCard{display:none !important}
 .checkRow .infoBtn,.accHead .infoBtn{padding:0 !important}
 .checkRow .ico{background:rgba(255,253,247,.8)}
 @media(max-width:900px){.brand .infoBtn{display:none}}
+
+/* ===== i tooltip：淡綠圓底深綠 i；區塊內一律右上角縮小 ===== */
+.card,.submitBar,.checkCard,.checkRow,#emptyAsset,.field{position:relative}
+.infoBtn{width:18px;height:18px;min-height:18px;background:#e9f1e4 !important;
+  color:var(--forest-deep) !important;border:1px solid #c9dec0 !important;
+  box-shadow:0 1px 3px rgba(46,90,76,.14)}
+.infoBtn:hover,.infoBtn[aria-expanded="true"]{background:#dceade !important;
+  border-color:#a9c6aa !important;transform:scale(1.08);
+  box-shadow:0 3px 8px -3px rgba(46,90,76,.35)}
+.infoBtn svg{width:11px;height:11px}
+/* 被區塊包住的 tooltip：絕對定位區塊右上角，不佔標題列 */
+.card>.cardHead>.infoBtn,.submitBar>.infoBtn,.checkCard>.accHead>.infoBtn,
+#emptyAsset>.infoBtn{position:absolute;top:9px;right:10px;z-index:6}
+.checkRow>.infoBtn{position:absolute;top:7px;right:7px;z-index:6}
+.field .infoBtn{position:absolute;top:0;right:0;z-index:6}
+.cardHead{padding-right:24px}
+.accHead{padding-right:34px}
+.checkRow{padding-right:32px}
+/* 送出區：只留短狀態一行＋按鈕，長說明進 i tooltip */
+.submitBar{padding:11px 14px 12px}
+.submitBar .grow{flex:1 1 calc(100% - 42px);padding-right:26px;min-width:0}
+#status{font-size:12.5px;line-height:1.45;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-height:none}
+@media(max-width:900px){
+  .card>.cardHead>.infoBtn,.submitBar>.infoBtn,.checkCard>.accHead>.infoBtn{top:7px;right:8px}
+  #status{font-size:12px}
+}
 </style>
 </head>
 <body data-mode="edit" data-asset="portrait" data-stage="portrait">
@@ -842,7 +869,7 @@ body[data-mode="new"] #productCard{display:none !important}
     </span>
     <div style="display:flex;align-items:center;gap:8px">
       <h1>手繪動物動畫工作台</h1>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="使用流程" data-body="上傳照片 → 手繪立繪 → 圈選批註 → 動畫製作。新動物先上傳照片送「製作手繪立繪」；立繪確認後圈選批註修改；定稿後送「確認定稿做動畫」。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="使用流程" data-body="上傳照片 → 手繪立繪 → 圈選批註 → 動畫製作。新動物先上傳照片送「製作手繪立繪」；立繪確認後圈選批註修改；定稿後送「確認定稿做動畫」。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
     </div>
   </div>
   <span class="sp"></span>
@@ -861,7 +888,7 @@ body[data-mode="new"] #productCard{display:none !important}
   <nav class="card typeNav" aria-label="製作工作流">
     <div class="cardHead flowHead">
       <h2>製作流程</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="製作流程" data-body="一條流水線：原圖 → 立繪（定稿同時自動衍生剪影 SVG 與深度灰階圖）→ 三視圖 → 動畫 → 商品輸出檢核。風格在頂欄全域切換，每個風格各自一組資產；目前風格還沒有立繪時，三視圖與動畫會鎖定，先回原圖／立繪階段製作。商品輸出是檢核表，缺項點了跳回對應階段補。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="製作流程" data-body="一條流水線：原圖 → 立繪（定稿同時自動衍生剪影 SVG 與深度灰階圖）→ 三視圖 → 動畫 → 商品輸出檢核。風格在頂欄全域切換，每個風格各自一組資產；目前風格還沒有立繪時，三視圖與動畫會鎖定，先回原圖／立繪階段製作。商品輸出是檢核表，缺項點了跳回對應階段補。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="工作流階段"></div>
       </nav>
@@ -890,7 +917,7 @@ body[data-mode="new"] #productCard{display:none !important}
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
       <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
-        <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div><button type="button" class="infoBtn" id="emptyInfo" aria-label="說明" aria-expanded="false" data-title="尚未製作" data-body=""><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></div></div>
+        <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div><button type="button" class="infoBtn" id="emptyInfo" aria-label="說明" aria-expanded="false" data-title="尚未製作" data-body=""><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button></div></div>
     <div class="transport">
       <div id="origThumbWrap">
         <button type="button" id="thumbPrev" class="thumbArrow" aria-label="縮圖向左捲動">‹</button>
@@ -949,7 +976,7 @@ body[data-mode="new"] #productCard{display:none !important}
       <div class="cardHead">
         <span class="step" data-stepnum>1</span>
         <h2 data-mode-show="edit">編輯模式</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="選已完成專案與需求類型；按下方「批註與動作」標題旁的「批註編輯」，把立繪或目前動作幀載入左側舞台圈選。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="選已完成專案與需求類型；按下方「批註與動作」標題旁的「批註編輯」，把立繪或目前動作幀載入左側舞台圈選。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       </div>
       <label class="field reqRow" data-mode-show="edit"><span>需求類型</span>
         <select id="reqType">
@@ -968,7 +995,7 @@ body[data-mode="new"] #productCard{display:none !important}
         <span class="step" id="stepMain" data-stepnum>2</span>
         <h2 data-mode-show="new">名稱、風格與動作</h2>
         <h2 data-mode-show="edit">批註與動作</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="名稱、風格與動作／批註與動作" data-body="新製作：填動物名、選立繪風格與想要的動作，可在批註說明補充特徵重點。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改，並勾選相關動作；選「換風格重製」時在這裡挑新風格（或用預覽上方立繪旁的風格下拉），寫批註後按「送出製作」。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="名稱、風格與動作／批註與動作" data-body="新製作：填動物名、選立繪風格與想要的動作，可在批註說明補充特徵重點。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改，並勾選相關動作；選「換風格重製」時在這裡挑新風格（或用預覽上方立繪旁的風格下拉），寫批註後按「送出製作」。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
         <button id="loadForEdit" class="tonal small" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           <span id="loadForEditLabel">批註編輯・立繪</span>
@@ -978,7 +1005,7 @@ body[data-mode="new"] #productCard{display:none !important}
         <input type="text" id="project" placeholder="例：小水鴨、石虎、台灣藍鵲">
       </label>
       <div class="styleBlock" id="styleRowWrap">
-        <div class="field"><span>目前風格 <button type="button" class="infoBtn" id="styleInfo" aria-label="風格說明" aria-expanded="false"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></span>
+        <div class="field"><span>目前風格 <button type="button" class="infoBtn" id="styleInfo" aria-label="風格說明" aria-expanded="false"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button></span>
           <div class="currentStyle"><strong data-current-style>—</strong><small>在頂欄「風格」全域切換</small></div>
         </div>
       </div>
@@ -995,14 +1022,14 @@ body[data-mode="new"] #productCard{display:none !important}
       <div class="cardHead">
         <span class="step" data-stepnum>2</span>
         <h2>商品輸出檢核</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、正／背／側三視圖（生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作的資產切到該頁籤後按右下「送出製作」送出產製單；形態特徵會查 Wiki 核對。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、正／背／側三視圖（生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作的資產切到該頁籤後按右下「送出製作」送出產製單；形態特徵會查 Wiki 核對。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       </div>
             <div class="prodTypes" id="prodTypes"></div>
       <div class="assetMatrix" id="assetMatrix"></div>
     </section>
 
     <section class="card" id="assetActionCard" aria-label="資產操作">
-      <div class="cardHead"><span class="step" data-stepnum>2</span><h2 id="assetActionTitle">資產操作</h2><button id="assetAnnoEdit" class="tonal small" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span>批註編輯</span></button><button type="button" class="infoBtn" id="assetActionInfo" aria-label="說明" aria-expanded="false" data-title="資產操作" data-body=""><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></div>
+      <div class="cardHead"><span class="step" data-stepnum>2</span><h2 id="assetActionTitle">資產操作</h2><button id="assetAnnoEdit" class="tonal small" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span>批註編輯</span></button><button type="button" class="infoBtn" id="assetActionInfo" aria-label="說明" aria-expanded="false" data-title="資產操作" data-body=""><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button></div>
       <div id="assetActionDesc"></div>
       <div class="origExtras" id="origExtras">
         <div class="field"><span>製作目標風格（頂欄切換）</span>
@@ -1022,7 +1049,7 @@ body[data-mode="new"] #productCard{display:none !important}
 
     <div class="submitBar">
       <span class="step" id="stepSubmit" data-stepnum>3</span>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="送出製作" data-body="確認圈選、批註說明與選項後，按「送出製作」建立製作單；完成後會更新到專案清單。「下載標註圖」可先把圈選圖存到本機。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      <button type="button" class="infoBtn" id="submitInfo" aria-label="送出說明" aria-expanded="false" data-title="送出製作" data-body="確認圈選、批註說明與選項後，按「送出製作」建立製作單；完成後會更新到專案清單。「下載標註圖」可先把圈選圖存到本機。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       <div class="grow"><div id="status">尚未送出。</div></div>
       <button id="download" class="outlined">下載標註圖</button>
       <button id="submit" class="filled">
@@ -1241,7 +1268,7 @@ function iconSpan(name, sm) { return '<span class="ico' + (sm ? " sm" : "") + '"
 function infoBtnHTML(title, body) {
   return '<button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="' +
     title.replace(/"/g, "&quot;") + '" data-body="' + body.replace(/"/g, "&quot;") + '">' +
-    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>';
+    '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>';
 }
 
 const PRODUCT_TYPES = [
@@ -2516,7 +2543,36 @@ updateSummary();
 
 /* ---------- 送出 ---------- */
 const statusEl = document.getElementById("status");
-function setStatus(msg, cls) { statusEl.textContent = msg; statusEl.className = cls || ""; }
+const submitInfo = document.getElementById("submitInfo");
+const SUBMIT_INFO_BASE = "確認圈選、批註說明與選項後，按「送出製作」建立製作單；完成後會更新到專案清單。「下載標註圖」可先把圈選圖存到本機。";
+/* 送出區常駐只留極短狀態，完整說明收進右上角 i tooltip */
+function shortStatus(msg, cls) {
+  if (cls === "err") {
+    const t = msg.split("，")[0].split("。")[0];
+    return t.length > 30 ? t.slice(0, 30) + "…" : t;
+  }
+  let m = msg.match(/將送出「([^」]+)」/) || msg.match(/送出「([^」]+)」製作單/) ||
+          msg.match(/送出「([^」]+)」單/);
+  if (m) return "將送出：" + m[1];
+  if (msg.includes("換風格重製") && (msg.includes("送出") || msg.includes("切換")))
+    return "將送出：換風格重製";
+  if (msg.includes("製作立繪")) return "將送出：製作立繪";
+  if (msg.includes("確認定稿做動畫")) return "將送出：確認定稿做動畫";
+  if (msg.includes("批註修改") || msg.includes("圈選修改") || msg.includes("依批註"))
+    return "將送出：依批註修改";
+  const t = msg.split("；")[0].split("。")[0].split("，")[0];
+  return t.length > 26 ? t.slice(0, 26) + "…" : t;
+}
+function setStatus(msg, cls) {
+  statusEl.textContent = shortStatus(msg, cls);
+  statusEl.title = msg;
+  statusEl.className = cls || "";
+  if (submitInfo) {
+    submitInfo.dataset.title = "送出製作";
+    submitInfo.dataset.body = SUBMIT_INFO_BASE + " 目前狀態：" + msg;
+    if (window.__infoFor === submitInfo) showInfo(submitInfo);
+  }
+}
 async function loadConfig() {
   try {
     const r = await fetch("config.json");
@@ -2654,9 +2710,12 @@ async function submitOrder(metadata, dataUrl, btn, extraImages) {
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
-    statusEl.innerHTML = '已送出，製作單在這裡：<a href="' + data.issue_url +
-      '" target="_blank" rel="noopener">' + data.issue_url + "</a>";
+    statusEl.innerHTML = '已送出，<a href="' + data.issue_url +
+      '" target="_blank" rel="noopener">查看製作單</a>';
+    statusEl.title = "已送出，製作單：" + data.issue_url;
     statusEl.className = "ok";
+    if (submitInfo) submitInfo.dataset.body =
+      SUBMIT_INFO_BASE + " 目前狀態：已送出，製作單 " + data.issue_url;
   } catch (err) {
     const cfg = await loadConfig();
     const title = "[" + metadata.type + "] " + project;
@@ -2763,7 +2822,7 @@ function styleLabel(id) {
   return st ? st.label : id;
 }
 /* 商品輸出檢核：百葉窗折疊（同時只開一個），備齊可下載、缺項跳回對應階段；
-   說明文字收進白色 ! tooltip */
+   說明文字收進 i tooltip */
 let openCheckId = null; /* 目前展開的商品 id；null=尚未決定（預設第一個備齊，否則第一個） */
 function renderProduct() {
   if (!proj) return;
@@ -3026,7 +3085,7 @@ renderProduct();
 setAssetType("portrait");
 renderOrigThumbs();
 
-/* ---------- 說明彈窗（! 圖示，hover / 點按） ---------- */
+/* ---------- 說明彈窗（i 圖示，hover / 點按） ---------- */
 const infoPop = document.getElementById("infoPop");
 window.__infoFor = null;
 function showInfo(btn) {
@@ -3047,7 +3106,7 @@ function hideInfo() {
   window.__infoFor = null;
   infoPop.classList.remove("show");
 }
-/* 事件委派：動態產生的 !（折疊列／資產列）也適用 */
+/* 事件委派：動態產生的 i（折疊列／資產列）也適用 */
 document.addEventListener("mouseover", e => {
   const btn = e.target.closest && e.target.closest(".infoBtn");
   if (btn && window.__infoFor !== btn) showInfo(btn);
