@@ -72,6 +72,10 @@ body{
   border-radius:var(--md-sys-shape-full);padding:4px 12px;font-weight:600;white-space:nowrap;
 }
 .summary .tag.style{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+.headControls{display:flex;align-items:center;gap:8px;flex:none}
+.headControls #projectSel{width:auto;min-width:132px;min-height:40px;padding:7px 12px;font-size:14.5px}
+#newBtn{min-height:40px;padding:7px 18px;font-size:14.5px}
+@media(max-width:1400px){.summary .tag.style{display:none}}
 /* ===== Layout ===== */
 .layout{
   flex:1;min-height:0;width:100%;max-width:1680px;margin:0 auto;
@@ -186,7 +190,7 @@ body[data-mode="new"] .stageWrap:not(.hasImg) #stageUpload{display:flex}
 #pickBtn{min-height:58px;padding:14px 38px;font-size:18px;border-radius:var(--md-sys-shape-full)}
 #stageUpload .dropHint{font-size:15px;font-weight:600;color:var(--md-sys-color-on-surface-variant)}
 #stageUpload .dropSub{font-size:13.5px;color:var(--md-sys-color-on-surface-variant);opacity:.85}
-#replaceBtn{position:absolute;top:12px;right:12px;z-index:3;display:none;
+#replaceBtn{position:absolute;top:56px;right:12px;z-index:3;display:none;
   background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 92%,transparent);
   border:1px solid var(--md-sys-color-outline-variant);box-shadow:var(--shadow-1)}
 body[data-mode="new"] .stageWrap.hasImg #replaceBtn{display:inline-flex}
@@ -440,16 +444,21 @@ body.productView #assetActionCard{display:none !important}
 body[data-asset="animation"] #actionSel{display:block}
 body[data-mode="new"] #actionSel{display:none !important}
 /* 原圖多圖縮圖列 */
-#origThumbs{position:absolute;left:12px;bottom:12px;z-index:4;display:none;gap:7px;align-items:flex-end;max-width:55%;overflow-x:auto;padding:2px;scrollbar-width:thin}
+#origThumbWrap{display:none;align-items:center;gap:4px;flex:1 1 auto;min-width:0;max-width:calc(100% - 170px);order:1}
+#origThumbWrap.show{display:flex}
+.thumbArrow{flex:none;width:30px;height:40px;min-height:40px;padding:0;font-size:20px;line-height:1;border-radius:50%;
+  background:var(--md-sys-color-surface-container);color:var(--md-sys-color-primary);display:none}
+#origThumbWrap.overflow .thumbArrow{display:inline-flex}
+.thumbArrow:disabled{opacity:.35}
+#origThumbs{display:flex;gap:7px;align-items:center;min-width:0;overflow-x:auto;padding:2px;scrollbar-width:none;scroll-behavior:smooth}
+#origThumbs::-webkit-scrollbar{display:none}
 #origThumbs.show{display:flex}
-.origThumb{position:relative;flex:none;width:64px;height:48px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--md-sys-color-surface-container);box-shadow:var(--shadow-1)}
+.origThumb{position:relative;flex:none;width:58px;height:42px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--md-sys-color-surface-container);box-shadow:var(--shadow-1)}
 .origThumb img{width:100%;height:100%;object-fit:cover;display:block}
 .origThumb.on{border-color:var(--md-sys-color-primary)}
 .origThumb .role{position:absolute;left:3px;bottom:3px;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(20,35,28,.78);color:#fff}
 .origThumb .del{position:absolute;top:2px;right:2px;width:18px;height:18px;min-height:18px;padding:0;border-radius:50%;background:rgba(20,35,28,.78);color:#fff;font-size:12px;line-height:1}
-.origAdd{flex:none;width:48px;height:48px;min-height:48px;padding:0;border-radius:10px;border:1.5px dashed var(--md-sys-color-outline);background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 90%,transparent);color:var(--md-sys-color-primary);font-size:22px;box-shadow:var(--shadow-1)}
-.contextBar{display:flex;align-items:center;gap:8px;flex:none;padding:2px 4px 0}
-.contextBar h2{font-size:15px;margin:0;font-weight:700}
+.origAdd{flex:none;width:42px;height:42px;min-height:42px;padding:0;border-radius:10px;border:1.5px dashed var(--md-sys-color-outline);background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 90%,transparent);color:var(--md-sys-color-primary);font-size:22px;box-shadow:var(--shadow-1)}
 /* ===== Mobile ===== */
 @media(max-width:900px){
   .appbar{padding:7px 14px;gap:10px}
@@ -465,9 +474,13 @@ body[data-mode="new"] #actionSel{display:none !important}
   .typeItem .tUse{display:none}
   .typeSection{display:none}
   .stageTabs{top:8px;left:8px;max-width:calc(100% - 16px)}
-  #origThumbs{left:8px;bottom:8px;max-width:62%}
-  .origThumb{width:50px;height:38px}
-  .origAdd{width:38px;height:38px;min-height:38px}
+  #origThumbWrap{max-width:calc(100% - 118px)}
+  .origThumb{width:46px;height:34px}
+  .origAdd{width:34px;height:34px;min-height:34px}
+  .thumbArrow{width:26px;height:34px;min-height:34px}
+  .headControls #projectSel{min-width:100px;min-height:36px;padding:5px 9px;font-size:13.5px}
+  #newBtn{min-height:36px;padding:5px 13px;font-size:13.5px}
+  .brand h1{font-size:15px}
   .typeItem .tName{font-size:13.5px}
   .card{padding:10px 13px;border-radius:var(--md-sys-shape-m)}
   .cardHead{margin-bottom:7px;gap:7px;flex-wrap:wrap}
@@ -571,13 +584,17 @@ body[data-mode="new"] #actionSel{display:none !important}
   </div>
   <span class="sp"></span>
   <div class="summary" id="summary" aria-live="polite"></div>
+  <div class="headControls">
+    <select id="projectSel" aria-label="已完成專案"></select>
+    <button type="button" id="newBtn" class="filled">新製作</button>
+  </div>
 </header>
 
 <main class="layout">
   <!-- 第一欄（2）：商品清單 -->
   <nav class="card typeNav" aria-label="商品清單">
     <div class="cardHead"><h2>商品</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品" data-body="第一欄是商品類型：冰貼浮雕、3D 列印公仔、動畫 QR。選商品後，中間預覽上方頁籤就是該商品需要的資產（立繪／剪影／深度圖／三視圖／動畫等），點頁籤看資產、缺的在右邊產製。上方「原圖」是素材入口。剪影 SVG 是雷切／列印底板素材，屬於冰貼等商品的資產。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品" data-body="第一欄是商品類型：冰貼浮雕、3D 列印公仔、動畫 QR。選商品後，中間預覽上方頁籤就是該商品需要的資產（立繪／剪影／深度圖／三視圖／動畫等），點頁籤看資產、缺的在右邊產製。上方「原圖」是新製作入口（上傳照片做新動物），其餘商品是編輯既有專案。剪影 SVG 是雷切／列印底板素材，屬於冰貼等商品的資產。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="商品清單"></div>
   </nav>
@@ -593,7 +610,6 @@ body[data-mode="new"] #actionSel{display:none !important}
         <div class="subTabsWrap"><div class="segmented subTabs" id="subTabs" role="tablist" aria-label="素材切換"></div></div>
       </div>
       <select id="actionSel" aria-label="選擇動作"></select>
-      <div id="origThumbs" aria-label="原圖參考縮圖"></div>
       <div id="stageUpload">
         <button type="button" id="pickBtn" class="filled">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -636,6 +652,11 @@ body[data-mode="new"] #actionSel{display:none !important}
       </div>
     </div>
     <div class="transport">
+      <div id="origThumbWrap">
+        <button type="button" id="thumbPrev" class="thumbArrow" aria-label="縮圖向左捲動">‹</button>
+        <div id="origThumbs" aria-label="原圖參考縮圖"></div>
+        <button type="button" id="thumbNext" class="thumbArrow" aria-label="縮圖向右捲動">›</button>
+      </div>
       <div class="group playGroup">
         <button id="play" class="tonal small"></button>
         <button id="restart" class="text small">
@@ -662,13 +683,6 @@ body[data-mode="new"] #actionSel{display:none !important}
 
   <!-- 右：inspector（先分新製作 / 編輯既有） -->
   <div class="inspector">
-    <div class="contextBar"><h2 id="stageTitle">冰貼浮雕</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="預覽與批註" data-body="左欄選商品，中間舞台左上浮動頁籤切換該商品所需資產。按右下「批註模式」直接在圖上圈選，工具列在舞台右下；圈完按「完成圈選」，筆跡保留。原圖可上傳多張參考圖，舞台左下縮圖列切換、刪除。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
-    </div>
-    <div class="modeSwitch" role="tablist" aria-label="工作模式">
-      <button type="button" id="modeNew" role="tab" aria-selected="false">新製作</button>
-      <button type="button" id="modeEdit" role="tab" aria-selected="true" class="on">編輯既有</button>
-    </div>
 
     <div class="editSubSwitch" role="tablist" aria-label="編輯工作區">
       <button type="button" id="subAnno" role="tab" aria-selected="true" class="on">批註製作</button>
@@ -678,11 +692,10 @@ body[data-mode="new"] #actionSel{display:none !important}
     <section class="card" aria-label="選專案" data-mode-show="edit">
       <div class="cardHead">
         <span class="step">1</span>
-        <h2 data-mode-show="edit">選專案</h2>
+        <h2 data-mode-show="edit">載入批註</h2>
         <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="選已完成專案，按旁邊的「載入批註」把立繪或目前動作幀載入左側舞台圈選。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
       </div>
       <div class="projRow" data-mode-show="edit">
-        <select id="projectSel" aria-label="已完成專案"></select>
         <button id="loadForEdit" class="tonal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           <span id="loadForEditLabel">載入立繪批註</span>
@@ -976,7 +989,7 @@ function renderTypeNav() {
     b.innerHTML = '<span class="tDot"></span><span class="tName">' + label +
       '<span class="tUse">' + use + '</span></span>' +
       '<span class="tState">' + state + "</span>";
-    b.onclick = () => setProduct(id);
+    b.onclick = () => setProduct(id, true);
     box.appendChild(b);
   };
   section("素材入口");
@@ -1013,7 +1026,8 @@ function renderTabs() {
   const sub = document.getElementById("subTabs");
   if (sub) sub.innerHTML = "";
   if (mode === "new") { updateSilhouette(); return; }
-  productNeeds().forEach(key => {
+  const needs = productNeeds();
+  if (needs.length > 1) needs.forEach(key => {
     stageTabBtn(assetKeyLabel(key), key === assetKey,
       () => setAssetKey(key), assetKeyHas(key) ? "已有" : "未製作");
   });
@@ -1059,7 +1073,13 @@ function keyToAssetType(key) {
     depth:"depth", viewFront:"views", viewBack:"views", viewSide:"views",
     sheet:"animation", qr:"qr" }[key] || "portrait";
 }
-function setProduct(id) {
+function enterNew() {
+  productId = "__original"; assetKey = "original"; assetType = "original";
+  if (mode !== "new") setMode("new");
+  else { renderTypeNav(); renderOrigThumbs(); syncStageUpload(); updateSummary(); }
+}
+function setProduct(id, fromNav) {
+  if (fromNav && id === "__original") return enterNew();
   productId = id;
   const needs = productNeeds();
   if (!needs.includes(assetKey)) assetKey = needs[0];
@@ -1073,10 +1093,6 @@ function setAssetKey(key, keepProduct) {
   assetType = productId === "__overview" && key === "portrait" ? "overview" : keyToAssetType(key);
   document.body.dataset.asset = assetType;
   showAssetKey();
-  const pt = PRODUCT_TYPES.find(t => t.id === productId);
-  document.getElementById("stageTitle").textContent =
-    productId === "__original" ? "原圖" :
-    productId === "__overview" ? "全部資產" : (pt ? pt.label : "預覽");
   renderTabs(); renderTypeNav(); renderAssetAction(); redrawAnno(); updateSilhouette();
   renderOrigThumbs();
 }
@@ -1160,7 +1176,7 @@ function renderAssetAction() {
   if (assetType === "original") {
     const origs = currentOriginals();
     title.textContent = "原圖參考（" + origs.length + " 張）";
-    desc.textContent = "可上傳多張：第一張主圖、其餘參考圖。舞台左下縮圖列切換預覽與刪除；送出製作時會一併附上新增的圖。";
+    desc.textContent = "可上傳多張：第一張主圖、其餘參考圖。舞台下方縮圖列切換預覽與刪除；送出製作時會一併附上新增的圖。";
     mk("上傳參考圖（多選）", "filled", () => document.getElementById("file").click());
     if (origs.length) mk("下載目前原圖", "tonal", () =>
       triggerDownload(origs[Math.min(origIdx, origs.length - 1)].src,
@@ -1196,6 +1212,8 @@ function renderAssetAction() {
 }
 renderTabs();
 sel.onchange = () => {
+  const wasNew = mode === "new";
+  if (wasNew) setMode("edit");
   proj = PROJECTS[+sel.value]; loadProjectAssets(); frameF = 0;
   origIdx = 0; sessionOriginals = []; removedOriginals = 0; renderOrigThumbs();
   img = null; strokes = []; baseProject = ""; targetAction = ""; annoView = "";
@@ -1206,6 +1224,7 @@ sel.onchange = () => {
   document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
   renderTabs();
   updateSilhouette();
+  if (wasNew) setProduct("uv-relief");
 };
 fpsEl.oninput = () => { fps = +fpsEl.value; fpsv.textContent = fps; };
 const actionSel = document.getElementById("actionSel");
@@ -1489,8 +1508,8 @@ async function loadFiles(files) {
     origIdx = base;
     const im = new Image();
     im.onload = () => { baseProject = ""; targetAction = "";
-      setEditorImage(im, false, ""); renderOrigThumbs();
-      setStatus("已上傳 " + sessionOriginals.length + " 張（第一張主圖、其餘參考圖），左下縮圖可切換與刪除，圈選特徵後填名稱送出。", "ok"); };
+      setEditorImage(im, false, ""); renderOrigThumbs(); renderTypeNav();
+      setStatus("已上傳 " + sessionOriginals.length + " 張（第一張主圖、其餘參考圖），下方縮圖列可切換與刪除，圈選特徵後填名稱送出。", "ok"); };
     im.src = items[0].dataUrl;
   } else {
     items.forEach(it => { it.role = "reference"; });
@@ -1508,7 +1527,7 @@ function renderOrigThumbs() {
   if (!box) return;
   const show = (mode === "new" && sessionOriginals.length > 0) ||
                (mode === "edit" && assetKey === "original");
-  box.classList.toggle("show", show);
+  document.getElementById("origThumbWrap").classList.toggle("show", show);
   box.innerHTML = "";
   if (!show) return;
   const origs = currentOriginals();
@@ -1531,7 +1550,24 @@ function renderOrigThumbs() {
   add.title = "再上傳參考圖（可多選）";
   add.onclick = () => document.getElementById("file").click();
   box.appendChild(add);
+  requestAnimationFrame(updateThumbArrows);
 }
+function updateThumbArrows() {
+  const box = document.getElementById("origThumbs");
+  const wrap = document.getElementById("origThumbWrap");
+  if (!box || !wrap) return;
+  const overflow = box.scrollWidth > box.clientWidth + 2;
+  wrap.classList.toggle("overflow", overflow);
+  document.getElementById("thumbPrev").disabled = box.scrollLeft <= 2;
+  document.getElementById("thumbNext").disabled =
+    box.scrollLeft + box.clientWidth >= box.scrollWidth - 2;
+}
+document.getElementById("thumbPrev").onclick = () =>
+  document.getElementById("origThumbs").scrollBy({ left: -160, behavior: "smooth" });
+document.getElementById("thumbNext").onclick = () =>
+  document.getElementById("origThumbs").scrollBy({ left: 160, behavior: "smooth" });
+document.getElementById("origThumbs").addEventListener("scroll", updateThumbArrows);
+window.addEventListener("resize", updateThumbArrows);
 function selectOriginal(i) {
   const origs = currentOriginals();
   if (!origs[i]) return;
@@ -1833,11 +1869,6 @@ function setMode(next) {
   if (annotating) setAnnotating(false);
   mode = next;
   document.body.dataset.mode = next;
-  document.getElementById("modeNew").classList.toggle("on", next === "new");
-  document.getElementById("modeEdit").classList.toggle("on", next === "edit");
-  document.getElementById("modeNew").setAttribute("aria-selected", next === "new" ? "true" : "false");
-  document.getElementById("modeEdit").setAttribute("aria-selected", next === "edit" ? "true" : "false");
-  if (next === "new") document.getElementById("stageTitle").textContent = "新製作";
   const st = modeState[next];
   if (st) {
     img = st.img; strokes = st.strokes; baseProject = st.baseProject;
@@ -1859,17 +1890,17 @@ function setMode(next) {
   }
   document.getElementById("stepMain").textContent = next === "new" ? "1" : "2";
   document.getElementById("stepSubmit").textContent = next === "new" ? "2" : "3";
+  hideEmptyAsset();
   syncStageUpload();
   syncRestyleType(); updateActionsLabel(); redrawAnno(); updateSilhouette(); renderOrigThumbs();
-  if (next === "edit") setAssetType(assetType);
+  if (next === "edit") { renderTypeNav(); renderAssetAction(); }
   else { document.body.dataset.asset = "original"; renderTypeNav(); }
   setStatus(next === "new"
     ? (img ? "新製作：圖已在舞台，可圈選特徵，填名稱與風格後送出。"
            : "新製作：按左側舞台中央「上傳圖片」（或拖圖進來），再填名稱、選風格與動作。")
     : "編輯既有：選專案後按「載入批註」圈選修改，或選需求類型後送出。", "ok");
 }
-document.getElementById("modeNew").onclick = () => setMode("new");
-document.getElementById("modeEdit").onclick = () => setMode("edit");
+document.getElementById("newBtn").onclick = () => enterNew();
 document.getElementById("project").addEventListener("input", updateSummary);
 applyProjectStyle(); syncRestyleType(); updateActionsLabel();
 
