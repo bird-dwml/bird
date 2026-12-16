@@ -468,9 +468,9 @@ body[data-mode="new"] .assetTabBar{display:none}
 body.annotating #actionSel{display:none !important}
 .transport .bgGroup{margin-left:0}
 #loadForEdit{margin-left:auto;flex:none}
-#restyleStyleRow{margin-top:10px}
-/* 立繪階段風格下拉常駐：不依需求類型顯示/隱藏 */
-body[data-mode="edit"][data-stage="portrait"] #restyleStyleRow{display:block !important}
+#restyleStyleRow{display:none;margin-top:10px}
+/* 立繪階段風格下拉：只有需求類型切換到「換風格重製」時才顯示 */
+body.restyle #restyleStyleRow{display:block !important}
 body[data-asset="qr"] #assetActionCard{display:flex}
 body[data-asset="qr"] #mainCard{display:none}
 body.productView #assetActionCard{display:none !important}
@@ -1563,7 +1563,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
           <option value="換風格重製">換風格重製</option>
         </select>
       </label>
-      <label class="field reqRow" id="restyleStyleRow" data-mode-show="edit"><span id="portraitStyleLabel">立繪風格</span>
+      <label class="field reqRow" id="restyleStyleRow"><span id="portraitStyleLabel">重製目標風格</span>
         <select class="styleStageSel" data-style-stage="portrait" aria-label="立繪階段風格" title="立繪階段獨立風格（● 已有、○ 尚未製作；選未製作走換風格重製）"></select>
       </label>
     </section>
@@ -3086,7 +3086,7 @@ function refreshStyleOptions() {
     el.textContent = currentStyle("portrait").label;
   });
   const lbl = document.getElementById("portraitStyleLabel");
-  if (lbl) lbl.textContent = "立繪風格";
+  if (lbl) lbl.textContent = "重製目標風格";
 }
 refreshStyleOptions();
 function currentStyle(stage) {
@@ -3128,7 +3128,7 @@ function syncRestyleType() {
     el.textContent = currentStyle("portrait").label;
   });
   const lbl = document.getElementById("portraitStyleLabel");
-  if (lbl) lbl.textContent = "立繪風格";
+  if (lbl) lbl.textContent = "重製目標風格";
 }
 /* 載入專案時四階段先各自以專案現有變體風格為起點，之後獨立切換互不影響 */
 function applyProjectStyle() {
