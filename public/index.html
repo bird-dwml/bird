@@ -1276,6 +1276,7 @@ button.mark{padding:0;min-height:42px}
 #modelUpload[hidden]{display:none !important}
 #modelPick{width:100%;display:flex;align-items:center;justify-content:center;gap:7px}
 #modelPick .infoBtn{flex:none}
+.outputStyleField{margin-bottom:16px}
 #modelInfo{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;
   background:var(--lav-soft);border:1px solid var(--lav-line)}
 #modelInfo[hidden]{display:none !important}
@@ -1647,9 +1648,9 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
         <h2>商品輸出檢核</h2>
         <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、正／背／側三視圖（生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作的資產切到該頁籤後按右下「送出製作」送出產製單。動畫有影片抽幀與外部 3D 綁骨兩種製作方式，3D 綁骨完成後 QR 觀看頁播放 3D 動畫。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       </div>
-            <div class="field"><span>目前風格（立繪階段）</span>
-              <div class="currentStyle"><strong data-current-style>—</strong></div>
-            </div>
+            <label class="field outputStyleField"><span>目前風格</span>
+              <select class="styleStageSel" data-style-stage="output" aria-label="商品輸出檢核風格" title="商品輸出獨立風格（● 已有、○ 尚未製作）：依此風格計算備齊狀態"></select>
+            </label>
             <div class="prodTypes" id="prodTypes"></div>
       <div class="assetMatrix" id="assetMatrix"></div>
     </section>
@@ -2042,10 +2043,10 @@ function isDepthKey(key) { return key === "depth" || /Depth$/.test(key || ""); }
 let pendingStyleId = null; /* 目前階段所選但尚未製作的風格（換風格重製／未製作預覽） */
 /* 階段 1–4 各自獨立的風格選擇，互不同步；切換階段只套用該階段記住的風格 */
 let stageStyle = { original:"natural-history", portrait:"natural-history",
-                   views:"natural-history", animation:"natural-history" };
+                   views:"natural-history", animation:"natural-history", output:"natural-history" };
 function stageStyleId(stage) {
   const id = stage || (typeof stageId !== "undefined" ? stageId : "portrait");
-  return stageStyle[id === "output" ? "portrait" : id] || "natural-history";
+  return stageStyle[id] || "natural-history";
 }
 const VARIANT_ASSET_KEYS = ["portrait","silhouette","depth","viewFront","viewBack","viewSide",
   "viewFrontSilhouette","viewFrontDepth","viewBackSilhouette","viewBackDepth","viewSideSilhouette","viewSideDepth"];
@@ -2304,7 +2305,7 @@ function stageState(id) {
   }
   if (id === "animation") return assetValueForStyle("sheet", stageStyleId("animation")) ? ["已有", true] : ["未製作", false];
   if (id === "output") {
-    const sid = stageStyleId("portrait");
+    const sid = stageStyleId("output");
     const ready = PRODUCT_TYPES.filter(t => t.needs.every(k => !!assetValueForStyle(k, sid))).length;
     return [ready + "/" + PRODUCT_TYPES.length + " 備齊", ready === PRODUCT_TYPES.length];
   }
@@ -2490,7 +2491,7 @@ function renderTabs() {
    原圖=製作目標；立繪未製作=換風格重製；三視圖/動畫預覽跟隨該階段所選風格 */
 function activateStageStyle(id) {
   if (mode !== "edit" || !proj || id === "original") return;
-  const sid = stageStyleId(id === "output" ? "portrait" : id);
+  const sid = stageStyleId(id);
   const idx = variantIndexForStyle(sid);
   if (idx >= 0) {
     pendingStyleId = null; variantIdx = idx;
@@ -3151,7 +3152,7 @@ function applyProjectStyle() {
   const v = projectVariants(proj)[Math.min(variantIdx, projectVariants(proj).length - 1)] || {};
   const sid = v.style || proj.style || "natural-history";
   if (STYLES.some(st => st.id === sid))
-    stageStyle = { original:sid, portrait:sid, views:sid, animation:sid };
+    stageStyle = { original:sid, portrait:sid, views:sid, animation:sid, output:sid };
   updateStyleDesc(); refreshStyleOptions();
 }
 
