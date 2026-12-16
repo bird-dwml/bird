@@ -1369,6 +1369,31 @@ body[data-stage="output"] #origEditCard{display:none !important}
   body[data-stage="original"] .noteField textarea{height:58px;min-height:58px;flex:none}
   body[data-stage="original"] .submitBar{position:sticky;bottom:0;z-index:8}
 }
+
+/* ===== 回收筒（軟刪除） ===== */
+#trashBtn,#deleteProjectBtn{flex:none;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:var(--card-hi);color:var(--ink-soft);position:relative}
+#trashBtn:hover,#deleteProjectBtn:hover{color:#b3261e;border-color:#e5a49e;background:#fdf0ee}
+#trashCount{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#b3261e;color:#fff;font-size:11px;line-height:18px;text-align:center;display:none}
+#deleteCard{display:none;flex-direction:column;gap:8px}
+#deleteCard.show{display:flex}
+#deleteCard .delBtns{display:flex;gap:8px;flex-wrap:wrap}
+button.dangerBtn{flex:1;border:1px solid #e5a49e;background:#fdf0ee;color:#9c1f16}
+button.dangerBtn:hover{background:#fbe3df}
+.delModal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(40,20,25,.45);padding:18px}
+.delModal.open{display:flex}
+.delBox{background:var(--card-hi);color:var(--ink);border-radius:20px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.delBox h2{margin:0 0 10px;color:#9c1f16}
+.delBox .warn{background:#fdf0ee;border:1px solid #e5a49e;border-radius:12px;padding:12px 14px;line-height:1.65}
+.delBox label{display:block;margin:12px 0;line-height:1.6}
+.delBox input[type=text]{width:100%;box-sizing:border-box}
+.delBox .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+button.dangerSolid{background:#b3261e;color:#fff;border-color:#b3261e}
+button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
+.trashItem{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:9px 0}
+.trashItem .meta{flex:1;min-width:0}.trashItem .meta b{display:block}
+.trashItem .meta span{font-size:12.5px;color:var(--ink-soft)}
+.trashEmpty{padding:22px;text-align:center;color:var(--ink-soft)}
+@media(max-width:900px){#trashBtn,#deleteProjectBtn{width:36px;height:36px;min-height:36px}}
 </style>
 <script>try{var t=localStorage.getItem("handdrawn-theme");if(t&&t!=="macaron")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -1392,6 +1417,8 @@ body[data-stage="output"] #origEditCard{display:none !important}
   <div class="headControls">
     <label class="headField"><span>專案</span>
       <select id="projectSel" aria-label="已完成專案"></select></label>
+    <button type="button" id="deleteProjectBtn" aria-label="刪除目前專案（移至回收筒）" title="刪除目前專案（移至回收筒）"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
+    <button type="button" id="trashBtn" aria-label="回收筒" title="回收筒"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg><span id="trashCount"></span></button>
     <label class="headField"><span>風格</span>
       <select id="styleSel" aria-label="目前風格（全域切換）" title="目前風格：切換後所有階段跟著換到該風格的資產（○ 為尚未製作）"></select></label>
     <button type="button" id="newBtn" class="filled">新製作</button>
@@ -1625,6 +1652,12 @@ body[data-stage="output"] #origEditCard{display:none !important}
         <button type="button" class="text small" id="origEditCancel">取消</button>
         <button type="button" class="filled small" id="origEditApply">套用</button>
       </div>
+    </section>
+
+    <section class="card" id="deleteCard" aria-label="刪除產出">
+      <div class="cardHead"><h2>刪除產出</h2></div>
+      <div id="deleteDesc" style="line-height:1.65;color:var(--ink-soft)"></div>
+      <div class="delBtns" id="deleteBtns"></div>
     </section>
 
     <div class="submitBar">
@@ -5211,6 +5244,321 @@ syncUI();
   });
   document.addEventListener("click",function(e){if(!menu.contains(e.target))close()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+})();
+</script>
+<div class="delModal" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+  <div class="delBox">
+    <h2 id="deleteTitle">移至回收筒</h2>
+    <div class="warn" id="deleteWarn"></div>
+    <div id="deleteOptions"></div>
+    <label><input type="checkbox" id="deleteAck"> 我了解這會先移至回收筒，可在回收筒還原；永久刪除才會真刪。</label>
+    <label id="deleteTypeWrap">請輸入確認字 <b id="deleteTypeWord"></b>
+      <input type="text" id="deleteTypeInput" autocomplete="off"></label>
+    <div class="row"><button type="button" class="outlined" id="deleteCancel">取消</button>
+    <button type="button" class="dangerSolid" id="deleteConfirm" disabled>移至回收筒</button></div>
+  </div>
+</div>
+<div class="delModal" id="trashModal" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
+  <div class="delBox">
+    <h2 id="trashTitle" style="color:var(--title)">回收筒</h2>
+    <div class="warn" style="background:var(--container-low);border-color:var(--line)">軟刪除項目先放在這裡，檔案未刪。可還原；永久刪除才送刪除單真刪，且無法復原。</div>
+    <div id="trashList"></div>
+    <div class="row"><button type="button" class="outlined" id="trashClose">關閉</button></div>
+  </div>
+</div>
+<script>
+/* ===== 回收筒（軟刪除）=====
+   專案/各階段產出刪除先移至回收筒：前端本機即時隱藏，送單 type=移至回收筒，
+   製作端只標記 trashed 不刪檔；還原送 type=還原；永久刪除才送刪除單真刪。 */
+(function(){
+"use strict";
+const TRASH_KEY="handdrawn-trash-v1", PERM_KEY="handdrawn-perm-deleted-v1";
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let trash=load(TRASH_KEY,[]), perm=load(PERM_KEY,[]);
+let pending=null; /* {kind,scope,stage,asset,label,cascadeOptions,apply,confirmWord,permanent,item} */
+function persist(){save(TRASH_KEY,trash);save(PERM_KEY,perm);renderTrashCount();}
+function renderTrashCount(){const c=$("trashCount");if(!c)return;
+  c.textContent=trash.length;c.style.display=trash.length?"block":"none";}
+function hiddenProjects(){return new Set(trash.filter(t=>t.kind==="project").map(t=>t.project)
+  .concat(perm.filter(t=>t.kind==="project").map(t=>t.project)));}
+function applyHiddenProjects(){
+  const hid=hiddenProjects();
+  [...sel.options].forEach(o=>{const p=PROJECTS[+o.value];if(p&&hid.has(p.name))o.remove();});
+}
+function variantOf(p,style){return projectVariants(p).find(v=>v.style===style)||null;}
+function clearAssetLocal(p,item){
+  const v=variantOf(p,item.variant_style); if(!v&&item.scope!=="animation"&&item.scope!=="original")return;
+  const casc=item.cascade!==false;
+  const clearViews=(derivedToo)=>{VIEW_SIDES.forEach(sd=>{
+    const e=v.views&&v.views[sd];
+    if(typeof e==="string"){if(!derivedToo)v.views[sd]={image:"",silhouette:null,depth:""};else v.views[sd]="";}
+    else if(e){e.image="";if(derivedToo){e.silhouette=null;e.depth="";}}});};
+  if(item.scope==="variant"){
+    if(casc){v.portrait="";v.silhouette=null;v.depth="";clearViews(true);
+      p.sheet="";if(p.qr)p.qr={url:"",status:"規劃中"};}
+    else v.portrait="";
+    if(p.portrait&&projectVariants(p)[0]===v&&!v.portrait)p.portrait="";
+    if(p.silhouette&&projectVariants(p)[0]===v&&!v.silhouette)p.silhouette=null;
+  }else if(item.scope==="views"){clearViews(casc);}
+  else if(item.scope==="animation"){p.sheet="";if(casc&&p.qr)p.qr={url:"",status:"規劃中"};}
+  else if(item.scope==="asset"){
+    const k=item.asset;
+    if(k==="silhouette"){v.silhouette=null;if(projectVariants(p)[0]===v)p.silhouette=null;}
+    else if(k==="depth")v.depth="";
+    else if(k==="qr"){if(p.qr)p.qr={url:"",status:"規劃中"};}
+    else if(k==="sheet")p.sheet="";
+    else if(/^view(Front|Back|Side)(Silhouette|Depth)?$/.test(k)){
+      const side=k.includes("Front")?"front":k.includes("Back")?"back":"side";
+      let e=v.views&&v.views[side];
+      if(typeof e==="string")e=v.views[side]={image:e,silhouette:null,depth:""};
+      if(e){if(k.endsWith("Silhouette"))e.silhouette=null;
+        else if(k.endsWith("Depth"))e.depth="";
+        else{e.image="";if(casc){e.silhouette=null;e.depth="";}}}}
+  }
+}
+function applyHiddenAssets(){
+  trash.concat(perm).filter(t=>t.kind==="asset").forEach(t=>{
+    const p=PROJECTS.find(x=>x.name===t.project);if(p)clearAssetLocal(p,t);});
+}
+async function sendOrder(type,item,extra){
+  const metadata={project:item.project,base_project:item.project,type,
+    scope:item.scope,stage:item.stage||undefined,asset:item.asset||undefined,
+    variant_style:item.variant_style||undefined,cascade:item.cascade,
+    orphan_downstream:item.cascade===false?true:undefined,
+    trash_id:item.id,deleted_at:item.deletedAt,
+    style:(()=>{try{const st=currentStyle();return{id:st.id,label:st.label}}catch(e){return{id:item.variant_style||"natural-history",label:item.variant_style||""}}})(),
+    species:(PROJECTS.find(p=>p.name===item.project)||{}).species||undefined,
+    note:(extra&&extra.note)||"",actions:[],stroke_count:0,
+    submitted_at:new Date().toISOString()};
+  window.__lastDeleteMetadata=metadata;
+  return postSubmit({metadata,images:[]});
+}
+function rerenderAll(){
+  try{loadProjectAssets();}catch(e){}
+  try{refreshStyleOptions();}catch(e){}
+  try{renderTabs();renderTypeNav();renderAssetAction();renderProduct();
+    showAssetKey();renderOrigThumbs();updateSummary();updateSteps();}catch(e){}
+  renderDeleteCard();
+}
+function openConfirm(cfg){
+  pending=cfg;
+  $("deleteTitle").textContent=cfg.permanent?"永久刪除":(cfg.title||"移至回收筒");
+  $("deleteWarn").innerHTML=cfg.warn;
+  const opt=$("deleteOptions");opt.innerHTML="";
+  if(cfg.cascadeOptions){
+    cfg.cascadeOptions.forEach((o,i)=>{
+      const l=document.createElement("label");
+      l.innerHTML='<input type="radio" name="delCascade" value="'+(o.cascade?"1":"0")+'"'+(i===0?" checked":"")+'> '+o.label;
+      opt.appendChild(l);});
+  }
+  $("deleteAck").checked=false;
+  $("deleteAck").parentElement.lastChild.textContent=cfg.permanent
+    ?" 我了解永久刪除無法復原，製作端會真刪檔案。"
+    :" 我了解這會先移至回收筒，可在回收筒還原；永久刪除才會真刪。";
+  $("deleteTypeWord").textContent=cfg.confirmWord;
+  $("deleteTypeInput").value="";
+  const btn=$("deleteConfirm");
+  btn.textContent=cfg.permanent?"永久刪除":"移至回收筒";
+  const sync=()=>{btn.disabled=!($("deleteAck").checked&&
+    $("deleteTypeInput").value.trim()===cfg.confirmWord);};
+  $("deleteAck").onchange=sync;$("deleteTypeInput").oninput=sync;sync();
+  $("deleteModal").classList.add("open");
+  setTimeout(()=>$("deleteTypeInput").focus(),50);
+}
+$("deleteCancel").onclick=()=>{$("deleteModal").classList.remove("open");pending=null;};
+$("deleteModal").addEventListener("click",e=>{if(e.target.id==="deleteModal")$("deleteCancel").click();});
+$("deleteConfirm").onclick=async()=>{
+  if(!pending)return;
+  const cfg=pending;pending=null;
+  const radio=document.querySelector('input[name="delCascade"]:checked');
+  const cascade=radio?radio.value==="1":true;
+  const btn=$("deleteConfirm");btn.disabled=true;btn.textContent="送出中…";
+  try{
+    if(cfg.permanent){
+      const item=cfg.item;
+      const data=await sendOrder(item.kind==="project"?"刪除專案":"刪除產出",item,
+        {note:"永久刪除（回收筒）："+item.label+"。製作端請真刪："+
+          (item.kind==="project"?"移除 projects-data 該專案與其全部資產檔、index.html 對應 script。"
+          :"依 scope/stage/asset/variant_style/cascade 移除該產出與連帶資產檔並回填 projects-data。")});
+      trash=trash.filter(t=>t.id!==item.id);perm.push(item);persist();
+      $("deleteModal").classList.remove("open");renderTrashList();
+      setStatus("已送出永久刪除單，製作端將真刪「"+item.label+"」。","ok");
+      window.__lastDeleteResult=data;
+    }else{
+      const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+        kind:cfg.kind,project:cfg.project,scope:cfg.scope,stage:cfg.stage||"",
+        asset:cfg.asset||"",variant_style:cfg.variant_style||"",
+        label:cfg.label,cascade,deletedAt:new Date().toISOString()};
+      const data=await sendOrder("移至回收筒",item,
+        {note:"軟刪除移至回收筒："+item.label+"。製作端只標記 trashed，不刪檔；還原單到達時取消標記。"});
+      trash.unshift(item);persist();
+      $("deleteModal").classList.remove("open");
+      cfg.apply&&cfg.apply(item);
+      setStatus("已移至回收筒：「"+item.label+"」，可在頂欄回收筒還原。","ok");
+      window.__lastDeleteResult=data;
+    }
+  }catch(err){
+    setStatus("刪除送單失敗（"+err.message+"），未刪除任何內容，請稍後再試。","err");
+    $("deleteModal").classList.remove("open");
+  }finally{btn.disabled=false;}
+};
+/* 刪除專案 */
+$("deleteProjectBtn").onclick=()=>{
+  if(mode!=="edit"||!proj){setStatus("目前沒有選取專案可刪除。","err");return;}
+  const name=proj.name;
+  openConfirm({kind:"project",project:name,scope:"project",stage:"project",
+    label:"專案「"+name+"」",confirmWord:name,
+    warn:"將把專案 <b>"+name+"</b> 整個移至回收筒：原圖、所有風格立繪與衍生、三視圖、動畫與 QR 都會先隱藏，檔案不刪，可在回收筒還原。永久刪除才會真刪。",
+    apply:()=>{
+      applyHiddenProjects();
+      const next=sel.options[0];
+      if(next){sel.value=next.value;sel.onchange&&sel.onchange();}
+      else{proj=null;enterNew();}
+      renderDeleteCard();
+    }});
+};
+/* 各階段刪除產出 */
+function delBtn(label,cfg){
+  const b=document.createElement("button");b.type="button";
+  b.className="dangerBtn small";b.textContent=label;
+  b.onclick=()=>openConfirm(cfg);return b;
+}
+function baseCfg(scope,stage,asset,label,warn,cascadeOptions){
+  return {kind:"asset",project:proj.name,scope,stage,asset,label,
+    variant_style:selectedStyleId(),confirmWord:"刪除",warn,cascadeOptions,
+    apply:item=>{clearAssetLocal(proj,item);
+      if(scope==="variant"&&item.cascade){pendingStyleId=item.variant_style;}
+      rerenderAll();}};
+}
+function renderDeleteCard(){
+  const card=$("deleteCard"),btns=$("deleteBtns"),desc=$("deleteDesc");
+  if(!card)return;
+  btns.innerHTML="";
+  const show=mode==="edit"&&!!proj&&stageId!=="output"&&!hiddenProjects().has(proj.name);
+  card.classList.toggle("show",!!show);
+  if(!show)return;
+  const style=styleLabelSafe(selectedStyleId());
+  if(stageId==="original"){
+    desc.textContent="刪除目前原圖會先移至回收筒（縮圖 × 亦同），可還原。";
+    if(currentOriginals().length)btns.appendChild(delBtn("刪除目前原圖",{
+      kind:"asset",project:proj.name,scope:"original",stage:"original",asset:"original",
+      label:"原圖（"+proj.name+" 第 "+(origIdx+1)+" 張）",variant_style:selectedStyleId(),
+      confirmWord:"刪除",
+      warn:"將把目前這張原圖移至回收筒，可還原；永久刪除才真刪原圖檔。",
+      apply:()=>{deleteOriginal(origIdx);renderDeleteCard();}}));
+  }else if(stageId==="portrait"){
+    desc.textContent="目前風格："+style+"。刪除先進回收筒，可還原。";
+    if(assetKey==="silhouette"&&assetValue("silhouette"))
+      btns.appendChild(delBtn("刪除剪影",baseCfg("asset","portrait","silhouette",
+        "剪影 SVG（"+proj.name+"・"+style+"）","只把剪影 SVG 移至回收筒，立繪保留；可還原，永久刪除才真刪。")));
+    if(assetKey==="depth"&&assetValue("depth"))
+      btns.appendChild(delBtn("刪除深度圖",baseCfg("asset","portrait","depth",
+        "深度灰階圖（"+proj.name+"・"+style+"）","只把深度灰階圖移至回收筒，立繪保留；可還原，永久刪除才真刪。")));
+    if(!pendingStyleId&&assetValue("portrait"))
+      btns.appendChild(delBtn("刪除此風格立繪變體",baseCfg("variant","portrait","portrait",
+        "立繪變體（"+proj.name+"・"+style+"）",
+        "將把「"+style+"」立繪變體移至回收筒，可還原。請選連帶範圍：",
+        [{cascade:true,label:"連帶全刪（預設）：剪影、深度圖、三視圖與其衍生、動畫與 QR 一併移至回收筒"},
+         {cascade:false,label:"只刪立繪本體：保留下游資產（標示孤兒，之後可還原立繪或再刪下游）"}])));
+  }else if(stageId==="views"){
+    desc.textContent="目前風格："+style+"。刪除先進回收筒，可還原。";
+    const cur=currentViewKey(),face=viewFaceKey(viewSide);
+    if(assetValue(cur)&&cur!==face)
+      btns.appendChild(delBtn("刪除目前衍生",baseCfg("asset","views",cur,
+        assetKeyLabel(cur)+"（"+proj.name+"・"+style+"）","只把目前衍生資產移至回收筒，視圖保留；可還原。")));
+    if(assetValue(face))
+      btns.appendChild(delBtn("刪除目前面",baseCfg("asset","views",face,
+        assetKeyLabel(face)+"（"+proj.name+"・"+style+"）",
+        "將把這一面移至回收筒，可還原。請選連帶範圍：",
+        [{cascade:true,label:"連帶刪除此面剪影與深度圖（預設）"},
+         {cascade:false,label:"只刪視圖本體，保留衍生（標示孤兒）"}])));
+    if(["viewFront","viewBack","viewSide"].some(k=>assetValue(k)))
+      btns.appendChild(delBtn("刪除三視圖整組",baseCfg("views","views","views",
+        "三視圖整組（"+proj.name+"・"+style+"）",
+        "將把正／背／側三視圖整組移至回收筒，可還原。請選連帶範圍：",
+        [{cascade:true,label:"連帶刪除每面剪影與深度圖（預設）"},
+         {cascade:false,label:"只刪三面視圖，保留衍生（標示孤兒）"}])));
+  }else if(stageId==="animation"){
+    desc.textContent="刪除先進回收筒，可還原。";
+    if(assetValue("sheet"))
+      btns.appendChild(delBtn("刪除動畫",baseCfg("animation","animation","sheet",
+        "動畫（"+proj.name+"）","將把動畫移至回收筒，可還原。請選連帶範圍：",
+        [{cascade:true,label:"連帶刪除 QR 觀看頁（預設）"},
+         {cascade:false,label:"只刪動畫，保留 QR 頁（標示孤兒）"}])));
+    if(assetValue("qr"))
+      btns.appendChild(delBtn("刪除 QR 觀看頁",baseCfg("asset","animation","qr",
+        "QR 觀看頁（"+proj.name+"）","只把 QR 觀看頁移至回收筒，動畫保留；可還原。")));
+  }
+  if(!btns.children.length)card.classList.remove("show");
+}
+/* 原圖縮圖 × 補確認（攔截原 onclick） */
+document.addEventListener("click",e=>{
+  const del=e.target.closest&&e.target.closest(".origThumb .del");
+  if(!del)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const thumbs=[...document.querySelectorAll(".origThumb")];
+  const i=thumbs.indexOf(del.closest(".origThumb"));
+  if(i<0)return;
+  const isProj=mode==="edit"&&proj;
+  openConfirm({kind:"asset",project:isProj?proj.name:(document.getElementById("project").value.trim()||"新製作"),
+    scope:"original",stage:"original",asset:"original",
+    label:"原圖（第 "+(i+1)+" 張）",variant_style:isProj?selectedStyleId():"",
+    confirmWord:"刪除",
+    warn:"將把這張原圖移至回收筒，可還原；永久刪除才真刪原圖檔。",
+    apply:()=>{deleteOriginal(i);renderDeleteCard();}});
+},true);
+/* 回收筒清單 */
+function fmtTime(iso){try{return new Date(iso).toLocaleString("zh-TW",{hour12:false})}catch(e){return iso}}
+function renderTrashList(){
+  const box=$("trashList");box.innerHTML="";
+  if(!trash.length){box.innerHTML='<div class="trashEmpty">回收筒是空的</div>';return;}
+  trash.forEach(item=>{
+    const row=document.createElement("div");row.className="trashItem";
+    row.innerHTML='<div class="meta"><b></b><span></span></div>';
+    row.querySelector("b").textContent=item.label;
+    row.querySelector("span").textContent=(item.kind==="project"?"專案":"資產")+
+      "・刪除時間 "+fmtTime(item.deletedAt)+(item.cascade===false?"・只刪本體（下游孤兒）":"");
+    const restore=document.createElement("button");restore.type="button";
+    restore.className="tonal small";restore.textContent="還原";
+    restore.onclick=async()=>{
+      restore.disabled=true;
+      try{
+        await sendOrder("還原",item,{note:"自回收筒還原："+item.label+"。製作端取消 trashed 標記，不刪檔。"});
+        trash=trash.filter(t=>t.id!==item.id);persist();renderTrashList();
+        setStatus("已還原「"+item.label+"」，重新整理載入資產中…","ok");
+        setTimeout(()=>location.reload(),600);
+      }catch(err){restore.disabled=false;
+        setStatus("還原送單失敗（"+err.message+"），項目仍在回收筒。","err");}
+    };
+    const permBtn=document.createElement("button");permBtn.type="button";
+    permBtn.className="dangerBtn small";permBtn.textContent="永久刪除";permBtn.style.flex="none";
+    permBtn.onclick=()=>{
+      $("trashModal").classList.remove("open");
+      openConfirm({permanent:true,item,confirmWord:item.kind==="project"?item.project:"永久刪除",
+        warn:"永久刪除 <b>"+item.label+"</b>：送出刪除單後製作端真刪檔案，<b>無法復原</b>。"});
+    };
+    row.appendChild(restore);row.appendChild(permBtn);box.appendChild(row);
+  });
+}
+$("trashBtn").onclick=()=>{renderTrashList();$("trashModal").classList.add("open");};
+$("trashClose").onclick=()=>$("trashModal").classList.remove("open");
+$("trashModal").addEventListener("click",e=>{if(e.target.id==="trashModal")$("trashClose").click();});
+/* 初始化：套用已軟刪/永刪隱藏，監看階段變化更新刪除卡 */
+applyHiddenAssets();applyHiddenProjects();persist();
+if(proj&&hiddenProjects().has(proj.name)){
+  const next=sel.options[0];
+  if(next){sel.value=next.value;proj=PROJECTS[+next.value];}
+}
+renderDeleteCard();
+let lastSig="";
+setInterval(()=>{
+  const sig=[mode,stageId,assetKey,assetType,viewSide,viewKind,pendingStyleId,
+    proj&&proj.name,origIdx,currentOriginals().length].join("|");
+  if(sig!==lastSig){lastSig=sig;renderDeleteCard();}
+},400);
+window.__trashState=()=>({trash,perm});
 })();
 </script>
 </body>

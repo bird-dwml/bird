@@ -172,8 +172,44 @@ export default async function handler(req, res) {
     : [{ image_base64: imageBase64, name: "annotated.png", role: "annotated", kind: "annotated" }])
     .filter(im => im && (im.image_base64 || im.path ||
       (Array.isArray(im.parts) && im.parts.length)));
-  if (!metadata.project || !images.length) {
+  const isDeleteOrder = ["移至回收筒", "還原", "刪除專案", "刪除產出"].includes(metadata.type);
+  if (!metadata.project || (!images.length && !isDeleteOrder)) {
     return res.status(400).json({ error: "缺少 metadata.project 或圖片" });
+  }
+  if (isDeleteOrder && !images.length) {
+    /* 刪除/回收筒單：無附圖，commit inbox 標記觸發自動接單，再開 issue */
+    try {
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const markerPath = "inbox/" + stamp + "-" + slugify(metadata.project) + "-delete.json";
+      const fullMeta = { ...metadata, image_path: markerPath, image_paths: [markerPath], images: [] };
+      await commitFile(markerPath, "inbox: " + metadata.type + " " + metadata.project,
+        Buffer.from(JSON.stringify({ metadata: fullMeta }, null, 2)).toString("base64"));
+      for (const [name, color] of [["workbench", "0e8a16"], ["待處理", "fbca04"]]) {
+        try { await gh("/repos/" + owner + "/" + repo + "/labels", token,
+          { method: "POST", body: JSON.stringify({ name, color }) }); } catch (e) {}
+      }
+      const issueBody = [metadata.note || "", "",
+        "類型：" + metadata.type,
+        "範圍 scope：" + (metadata.scope || "") + "／stage：" + (metadata.stage || "") +
+          "／asset：" + (metadata.asset || "") + "／variant_style：" + (metadata.variant_style || ""),
+        "連帶 cascade：" + metadata.cascade + (metadata.orphan_downstream ? "（只刪本體，下游標示孤兒）" : ""),
+        "", "```json", JSON.stringify(fullMeta, null, 2).replace(/```/g, "``\\`"), "```"].join("\n");
+      let issue;
+      try {
+        issue = await gh("/repos/" + owner + "/" + repo + "/issues", token,
+          { method: "POST", body: JSON.stringify({
+            title: "[" + metadata.type + "] " + metadata.project,
+            body: issueBody, labels: ["workbench", "待處理"] }) });
+      } catch (e) {
+        issue = await gh("/repos/" + owner + "/" + repo + "/issues", token,
+          { method: "POST", body: JSON.stringify({
+            title: "[" + metadata.type + "] " + metadata.project, body: issueBody }) });
+      }
+      return res.status(200).json({ ok: true, issue_url: issue.html_url,
+        issue_number: issue.number, image_path: markerPath, image_paths: [markerPath] });
+    } catch (err) {
+      return res.status(502).json({ error: String(err.message || err) });
+    }
   }
   const inlineB64 = images.reduce((n, im) => n + (im.image_base64 || "").length, 0);
   if (inlineB64 > 4100000) {
