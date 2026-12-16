@@ -3964,6 +3964,49 @@ async function loadConfig() {
   } catch (e) { /* 本機 file:// 開啟時讀不到，走預設 */ }
   return { github_owner: "bird-dwml", github_repo: "bird" };
 }
+/* 動畫送單自動附同風格三視圖參考：已有面全附，生成/QC 對照鎖形態 */
+const VIEW_REF_LABELS = { front:"正面", back:"背面", side:"側面" };
+function viewsReferenceFaces() {
+  if (mode !== "edit" || !proj) return [];
+  const idx = variantIndexForStyle(stageStyleId("animation"));
+  if (idx < 0) return [];
+  const v = projectVariants(proj)[idx] || {};
+  return VIEW_SIDES
+    .map(side => ({ side, label: VIEW_REF_LABELS[side], image: viewEntry(side, v).image }))
+    .filter(f => f.image);
+}
+function viewsReferenceMetadata() {
+  const faces = viewsReferenceFaces();
+  return faces.length ? faces.map(f => f.side) : undefined;
+}
+function viewsReferenceNote() {
+  const faces = viewsReferenceFaces();
+  if (!faces.length) return "";
+  return "\n附同風格三視圖參考（" + faces.map(f => f.label).join("／") +
+    "，kind=views-reference）：生成與 QC 時對照三視圖鎖形態——羽色分布、比例、" +
+    "正／背／側特徵須與三視圖及立繪一致，換角度時不可漂移或長出三視圖沒有的標記。";
+}
+function sessionOriginalExtras() {
+  return sessionOriginals.map(o => {
+    const up = o.upload;
+    if (up && up.state === "done" && (up.path || up.parts))
+      return { path: up.path || undefined, parts: up.parts || undefined,
+        url: up.url || "", name: o.name, role: o.role, kind: "original",
+        ext: o.ext || "png" };
+    return { image_base64: (o.dataUrl || "").split(",")[1] || "",
+      ext: dataUrlExt(o.dataUrl), name: o.name, role: o.role, kind: "original" };
+  });
+}
+async function viewsReferenceExtras() {
+  const extra = [];
+  for (const f of viewsReferenceFaces()) {
+    const du = await srcToDataURL(f.image);
+    if (du) extra.push({ image_base64: du.split(",")[1] || "",
+      name: "三視圖參考-" + f.label + ".png",
+      role: "views-reference-" + f.side, kind: "views-reference" });
+  }
+  return extra;
+}
 function buildSubmitMetadata() {
   const project = mode === "new"
     ? document.getElementById("project").value.trim()
@@ -3992,8 +4035,10 @@ function buildSubmitMetadata() {
       variant_style: v.style || (proj && proj.style),
       style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
       species: (proj && proj.species) || undefined,
+      views_reference: viewsReferenceMetadata(),
       note: "外部 3D 綁骨動畫：模型檔已上傳至 inbox（見 model_file），請以 Blender 綁骨製作勾選動作，"
         + "形態特徵查 Wiki 核對；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。"
+        + viewsReferenceNote()
         + (document.getElementById("note").value.trim()
           ? "\n使用者批註（要綁骨的動作需求）：" + document.getElementById("note").value.trim() : ""),
       actions: picked.length ? picked : ACTIONS.slice(),
@@ -4031,7 +4076,10 @@ function buildSubmitMetadata() {
     from_style: fromStyle,
     style: (() => { const st = currentStyle();
       return { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt }; })(),
-    note: document.getElementById("note").value.trim(),
+    views_reference: (stageId === "animation" && assetKey === "sheet")
+      ? viewsReferenceMetadata() : undefined,
+    note: document.getElementById("note").value.trim() +
+      ((stageId === "animation" && assetKey === "sheet") ? viewsReferenceNote() : ""),
     actions: (derivedKind || (mode === "edit" && stageId === "portrait")) ? [] :
       [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
     stroke_count: derivedKind
@@ -4081,7 +4129,8 @@ document.getElementById("submit").onclick = async () => {
     let dataUrl = (img && annoAssetKey === "sheet" && strokes.length)
       ? compositeDataURL() : null;
     if (!dataUrl) dataUrl = await srcToDataURL(assetValue("portrait"));
-    await submitOrder(metadata, dataUrl, document.getElementById("submit"), null, modelFile);
+    await submitOrder(metadata, dataUrl, document.getElementById("submit"),
+      (await viewsReferenceExtras()).concat(sessionOriginalExtras()), modelFile);
     return;
   }
   const pd = missingProduceDef();
@@ -4128,7 +4177,9 @@ document.getElementById("submit").onclick = async () => {
     } else dataUrl = await srcToDataURL(assetValue(metadata.asset));
     if (!dataUrl) return setStatus("資產圖載入失敗，請重新整理後再送出。", "err");
   } else dataUrl = compositeDataURL();
-  await submitOrder(metadata, dataUrl, document.getElementById("submit"));
+  await submitOrder(metadata, dataUrl, document.getElementById("submit"),
+    (stageId === "animation" && assetKey === "sheet")
+      ? (await viewsReferenceExtras()).concat(sessionOriginalExtras()) : undefined);
 };
 /* ---------- 送出大小防護（避免 Vercel 單次請求約 4.5 MB 上限回 413） ----------
    根源：手機原圖未壓縮直接 base64（膨脹約 33%），多張原圖＋標註圖擠在同一個
@@ -4779,6 +4830,7 @@ function buildProduceMetadata(def) {
     variant_style: pendingStyleId || v.style || proj.style,
     style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
     species: proj.species || undefined,
+    views_reference: def.key === "sheet" ? viewsReferenceMetadata() : undefined,
     views_layout: def.key === "views" ? {
       single_image: true, order: ["front","back","side"],
       arrangement: "horizontal", crop_gap: "每面之間留足裁切間隙，純色背景分隔",
@@ -4786,6 +4838,7 @@ function buildProduceMetadata(def) {
       derived: "裁切後每面自動衍生剪影+深度圖，回填 views.<面>.silhouette/depth" } : undefined,
     note: "產製「" + def.label + "」（" + def.use + "）。" +
       (def.key === "views" ? VIEWS_PRODUCE_NOTE : "") +
+      (def.key === "sheet" ? viewsReferenceNote() : "") +
       "形態正確性最重要：製作前上網搜 Wiki 比對" +
       (proj.species && proj.species.scientific ? " " + proj.species.scientific : "") +
       " 形態特徵，核對結果填回專案 species 欄位。" +
@@ -4829,14 +4882,16 @@ async function produceAsset(def, btn) {
   }
   const annotated = (img && annoMatchesProduceDef(def) && strokes.length)
     ? compositeDataURL() : null;
+  const viewsExtra = def.key === "sheet" ? await viewsReferenceExtras() : [];
   if (annotated && cleanUrl) {
     await submitOrder(metadata, annotated, btn,
       [{ image_base64: cleanUrl.split(",")[1] || "", name: "portrait.png",
          role: "portrait", kind: "portrait" }].concat(
         sessionOriginals.map(o => ({ image_base64: (o.dataUrl || "").split(",")[1] || "",
-          name: o.name, role: o.role, kind: "original" }))));
+          name: o.name, role: o.role, kind: "original" })), viewsExtra));
   } else {
-    await submitOrder(metadata, cleanUrl || compositeDataURL(), btn);
+    await submitOrder(metadata, cleanUrl || compositeDataURL(), btn,
+      viewsExtra.length ? viewsExtra.concat(sessionOriginalExtras()) : undefined);
   }
   renderProduct();
 }
