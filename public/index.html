@@ -404,6 +404,17 @@ body:not([data-asset="animation"]) .transport .fpsGroup{display:none}
 body[data-asset="depth"] #annoToggle,body[data-asset="views"] #annoToggle,
 body[data-asset="silhouette"] #annoToggle,body[data-asset="overview"] #annoToggle{display:none}
 body[data-mode="new"] .transport .playGroup,body[data-mode="new"] .transport .fpsGroup{display:none}
+
+.typeSection{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--md-sys-color-on-surface-variant);margin:6px 2px 0}
+.typeSection:first-child{margin-top:0}
+.subTabsWrap{display:flex;justify-content:flex-start;margin:-2px 0 8px;min-height:0}
+.subTabs:empty{display:none}
+.subTabs button{padding:4px 11px;font-size:12.5px;min-height:30px}
+#tabs button .tabState{font-size:10.5px;font-weight:700;margin-left:5px;opacity:.75}
+body[data-asset="qr"] #assetActionCard{display:flex}
+body[data-asset="qr"] #mainCard{display:none}
+body[data-asset="qr"] #annoToggle{display:none}
+body.productView #assetActionCard{display:none !important}
 /* ===== Mobile ===== */
 @media(max-width:900px){
   .appbar{padding:7px 14px;gap:10px}
@@ -417,6 +428,8 @@ body[data-mode="new"] .transport .playGroup,body[data-mode="new"] .transport .fp
   .typeList{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
   .typeItem{flex:none;width:auto;min-height:40px;padding:6px 12px;border-radius:var(--md-sys-shape-full)}
   .typeItem .tUse{display:none}
+  .typeSection{display:none}
+  .subTabsWrap{margin-bottom:6px}
   .typeItem .tName{font-size:13.5px}
   .card{padding:10px 13px;border-radius:var(--md-sys-shape-m)}
   .cardHead{margin-bottom:7px;gap:7px;flex-wrap:wrap}
@@ -511,12 +524,12 @@ body[data-mode="new"] .transport .playGroup,body[data-mode="new"] .transport .fp
 </header>
 
 <main class="layout">
-  <!-- 第一欄（2）：商品圖類型 -->
-  <nav class="card typeNav" aria-label="商品圖類型">
-    <div class="cardHead"><h2>商品圖類型</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品圖類型" data-body="點選類型切換中間預覽與右邊設定：原圖、立繪（各風格變體）、剪影 SVG（雷切底板）、深度灰階圖（UV 浮雕）、三視圖（生成 3D 模型）、動畫（抽幀播放）、商品資產總覽（備齊狀態與產製）。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+  <!-- 第一欄（2）：商品清單 -->
+  <nav class="card typeNav" aria-label="商品清單">
+    <div class="cardHead"><h2>商品</h2>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品" data-body="第一欄是商品類型：冰貼浮雕、雷切底板、3D 列印公仔、動畫 QR。選商品後，中間預覽上方頁籤就是該商品需要的資產（立繪／剪影／深度圖／三視圖／動畫等），點頁籤看資產、缺的在右邊產製。上方「原圖／全部資產」是素材入口。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
     </div>
-    <div class="typeList" id="typeList" role="tablist" aria-label="商品圖類型清單"></div>
+    <div class="typeList" id="typeList" role="tablist" aria-label="商品清單"></div>
   </nav>
 
   <!-- 第二欄（5）：舞台預覽 -->
@@ -524,8 +537,9 @@ body[data-mode="new"] .transport .playGroup,body[data-mode="new"] .transport .fp
     <div class="cardHead">
       <h2 id="stageTitle">預覽</h2>
       <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="預覽與批註" data-body="編輯既有：分頁切換原圖／立繪對照，「剪影」分頁可切換填色剪影／描邊外框與顏色並下載 SVG，動作分頁即時播放（可調 FPS 與底色）。新製作：上傳的圖片會顯示在這裡。按「批註模式」後直接在圖上圈選；圈完按「完成圈選」，筆跡會保留，再次打開批註模式可繼續圈，直到按「清除」或換圖／換專案。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
-      <div class="segmented" id="tabs" role="tablist"></div>
+      <div class="segmented" id="tabs" role="tablist" aria-label="商品所需資產"></div>
     </div>
+    <div class="subTabsWrap"><div class="segmented subTabs" id="subTabs" role="tablist" aria-label="素材切換"></div></div>
     <div class="stageWrap bg-paper" id="stageWrap">
       <canvas id="stage" class="stage"></canvas>
       <canvas id="annoCanvas" aria-label="批註畫布"></canvas>
@@ -814,7 +828,30 @@ document.getElementById("silDownload").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   setStatus("已下載「" + a.download + "」。", "ok");
 };
-let assetType = "portrait"; /* 第一欄所選商品圖類型 */
+const PRODUCT_TYPES = [
+  { id: "uv-relief", label: "冰貼浮雕", needs: ["portrait", "silhouette", "depth"] },
+  { id: "laser-base", label: "雷切底板", needs: ["silhouette"] },
+  { id: "print-3d", label: "3D 列印公仔", needs: ["viewFront", "viewBack", "viewSide"] },
+  { id: "anim-qr", label: "動畫 QR", needs: ["sheet", "qr"] }
+];
+const ASSET_DEFS = [
+  { key: "portrait", label: "立繪", use: "商品主圖・UV 印刷彩圖", kind: "image", ext: "png" },
+  { key: "silhouette", label: "剪影 SVG", use: "雷切／3D 列印底板", kind: "svg", ext: "svg" },
+  { key: "depth", label: "深度灰階圖", use: "UV 印刷立體浮雕高度", kind: "image", ext: "png",
+    produceType: "製作深度灰階圖" },
+  { key: "viewFront", label: "三視圖・正面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
+    produceType: "製作三視圖" },
+  { key: "viewBack", label: "三視圖・背面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
+    produceType: "製作三視圖" },
+  { key: "viewSide", label: "三視圖・側面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
+    produceType: "製作三視圖" },
+  { key: "sheet", label: "動畫分格圖", use: "影片抽幀動畫", kind: "image", ext: "webp",
+    produceType: "確認定稿做動畫" },
+  { key: "qr", label: "QR 觀看頁", use: "掃碼看動畫／解說", kind: "link" }
+];
+let assetType = "portrait"; /* 目前預覽資產（由商品頁籤決定） */
+let productId = "uv-relief"; /* 第一欄所選商品 */
+let assetKey = "portrait"; /* 預覽上方頁籤所選資產 key */
 const ASSET_TYPES = [
   { id:"original", label:"原圖", use:"上傳參考照片" },
   { id:"portrait", label:"立繪", use:"各風格變體主圖" },
@@ -822,77 +859,105 @@ const ASSET_TYPES = [
   { id:"depth", label:"深度灰階圖", use:"UV 浮雕高度" },
   { id:"views", label:"三視圖", use:"正／背／側・3D 模型" },
   { id:"animation", label:"動畫", use:"影片抽幀播放" },
-  { id:"overview", label:"商品資產總覽", use:"備齊狀態與產製" }
+  { id:"overview", label:"全部資產", use:"備齊狀態與產製" }
 ];
-function typeState(id) {
-  if (!proj) return ["未製作", false];
-  const vs = projectVariants(proj), v = vs[Math.min(variantIdx, vs.length - 1)] || {};
-  switch (id) {
-    case "original": return proj.original ? ["已有", true] : ["未製作", false];
-    case "portrait": return (v.portrait || proj.portrait) ? ["已有", true] : ["未製作", false];
-    case "silhouette": return curSilhouette() ? ["已有", true] : ["未製作", false];
-    case "depth": return v.depth ? ["已有", true] : ["未製作", false];
-    case "views": {
-      const n = ["front","back","side"].filter(k => (v.views || {})[k]).length;
-      return n === 3 ? ["備齊", true] : n ? [n + "/3", false] : ["未製作", false];
-    }
-    case "animation": return proj.sheet ? ["已有", true] : ["未製作", false];
-    case "overview": {
-      const ready = PRODUCT_TYPES.filter(t => t.needs.every(k => assetValue(k))).length;
-      return [ready + "/" + PRODUCT_TYPES.length + " 備齊", ready === PRODUCT_TYPES.length];
-    }
-  }
-  return ["", false];
+function productNeeds() {
+  if (productId === "__original") return ["original"];
+  if (productId === "__overview") return ASSET_DEFS.map(a => a.key);
+  const t = PRODUCT_TYPES.find(x => x.id === productId);
+  return t ? t.needs.slice() : ["portrait"];
+}
+function assetKeyLabel(key) {
+  if (key === "original") return "原圖";
+  const d = ASSET_DEFS.find(a => a.key === key);
+  return d ? d.label : key;
+}
+function assetKeyHas(key) {
+  if (!proj) return false;
+  if (key === "original") return !!proj.original;
+  return !!assetValue(key);
+}
+function productState(t) {
+  const missing = t.needs.filter(k => !assetKeyHas(k));
+  return missing.length ? ["缺 " + missing.length + " 項", false] : ["已備齊", true];
 }
 function renderTypeNav() {
   const box = document.getElementById("typeList");
   if (!box) return;
   box.innerHTML = "";
-  ASSET_TYPES.forEach(t => {
-    const [state, has] = typeState(t.id);
+  const section = txt => {
+    const d = document.createElement("div");
+    d.className = "typeSection"; d.textContent = txt;
+    box.appendChild(d);
+  };
+  const item = (id, label, use, state, has) => {
     const b = document.createElement("button");
     b.type = "button"; b.setAttribute("role", "tab");
-    b.className = "typeItem" + (t.id === assetType ? " on" : "") + (has ? " has" : "");
-    b.setAttribute("aria-selected", t.id === assetType ? "true" : "false");
-    b.innerHTML = '<span class="tDot"></span><span class="tName">' + t.label +
-      '<span class="tUse">' + t.use + '</span></span>' +
+    b.className = "typeItem" + (id === productId ? " on" : "") + (has ? " has" : "");
+    b.setAttribute("aria-selected", id === productId ? "true" : "false");
+    b.innerHTML = '<span class="tDot"></span><span class="tName">' + label +
+      '<span class="tUse">' + use + '</span></span>' +
       '<span class="tState">' + state + "</span>";
-    b.onclick = () => setAssetType(t.id);
+    b.onclick = () => setProduct(id);
     box.appendChild(b);
+  };
+  section("素材入口");
+  item("__original", "原圖", "上傳參考照片",
+    proj && proj.original ? "已有" : "未製作", !!(proj && proj.original));
+  const ready = PRODUCT_TYPES.filter(t => productState(t)[1]).length;
+  item("__overview", "全部資產", "資產矩陣與產製",
+    ready + "/" + PRODUCT_TYPES.length + " 備齊", ready === PRODUCT_TYPES.length);
+  section("商品");
+  PRODUCT_TYPES.forEach(t => {
+    const [state, has] = productState(t);
+    item(t.id, t.label,
+      "需要：" + t.needs.map(assetKeyLabel).join("、"), state, has);
   });
 }
-function stageTabBtn(label, on, fn) {
+function stageTabBtn(label, on, fn, stateTxt) {
   const b = document.createElement("button");
-  b.type = "button"; b.textContent = label;
+  b.type = "button";
+  b.innerHTML = label + (stateTxt ? '<span class="tabState">' + stateTxt + "</span>" : "");
   if (on) b.className = "on";
   b.onclick = fn;
   tabs.appendChild(b);
   return b;
 }
+function subTabBtn(label, on, fn) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = label;
+  if (on) b.className = "on";
+  b.onclick = fn;
+  document.getElementById("subTabs").appendChild(b);
+  return b;
+}
+/* 主頁籤 = 所選商品所需資產；次列 = 素材子切換（風格變體／動作／填色描邊） */
 function renderTabs() {
   tabs.innerHTML = "";
+  const sub = document.getElementById("subTabs");
+  if (sub) sub.innerHTML = "";
   if (mode === "new") { updateSilhouette(); return; }
+  productNeeds().forEach(key => {
+    stageTabBtn(assetKeyLabel(key), key === assetKey,
+      () => setAssetKey(key), assetKeyHas(key) ? "已有" : "未製作");
+  });
   const vs = projectVariants(proj);
-  if (assetType === "portrait" || assetType === "overview") {
+  if (["portrait","silhouette","depth","viewFront","viewBack","viewSide"].includes(assetKey) && vs.length > 1) {
     vs.forEach((v, i) => {
       let lbl = v.style;
       try { const st = STYLES.find(x => x.id === v.style); if (st) lbl = st.label; } catch (e) {}
-      stageTabBtn(lbl, i === variantIdx, () => {
+      subTabBtn(lbl, i === variantIdx, () => {
         if (annotating) setAnnotating(false);
-        variantIdx = i; view = "立繪";
+        variantIdx = i;
         portraitImg.src = v.portrait || proj.portrait;
-        document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
         renderTabs(); renderTypeNav(); redrawAnno(); updateSilhouette();
         if (typeof renderProduct === "function") renderProduct();
+        showAssetKey();
       });
     });
-  } else if (assetType === "views") {
-    [["front","正面"],["back","背面"],["side","側面"]].forEach(([k, label]) => {
-      stageTabBtn(label, k === viewSide, () => { viewSide = k; renderTabs(); showViewPreview(); renderAssetAction(); });
-    });
-  } else if (assetType === "animation") {
+  } else if (assetKey === "sheet") {
     ACTIONS.forEach((name, i) => {
-      stageTabBtn(name, name === view, () => {
+      subTabBtn(name, name === view, () => {
         if (annotating) setAnnotating(false);
         closeAssetPreview();
         view = name; action = i; frameF = 0; fps = FPS[i];
@@ -901,18 +966,15 @@ function renderTabs() {
         renderTabs(); redrawAnno(); updateSilhouette();
       });
     });
-  } else if (assetType === "silhouette") {
+  } else if (assetKey === "silhouette") {
     [["fill","填色"],["stroke","描邊"]].forEach(([m, label]) => {
-      stageTabBtn(label, m === silMode, () => {
+      subTabBtn(label, m === silMode, () => {
         silMode = m;
         document.querySelectorAll("#silModeSeg button").forEach(x =>
           x.classList.toggle("on", x.dataset.silmode === m));
         renderTabs(); updateSilhouette();
       });
     });
-  } else {
-    const t = ASSET_TYPES.find(x => x.id === assetType);
-    stageTabBtn(t ? t.label : assetType, true, () => {});
   }
   updateSilhouette();
 }
@@ -927,49 +989,89 @@ function showViewPreview() {
   document.getElementById("assetBar").classList.add("show");
   previewDef = null;
 }
-function setAssetType(id) {
+function keyToAssetType(key) {
+  return { original:"original", portrait:"portrait", silhouette:"silhouette",
+    depth:"depth", viewFront:"views", viewBack:"views", viewSide:"views",
+    sheet:"animation", qr:"qr" }[key] || "portrait";
+}
+function setProduct(id) {
+  productId = id;
+  const needs = productNeeds();
+  if (!needs.includes(assetKey)) assetKey = needs[0];
+  if (id === "__overview") setProductView(true); else setProductView(false);
+  setAssetKey(assetKey, true);
+}
+function setAssetKey(key, keepProduct) {
   if (mode !== "edit") setMode("edit");
   if (annotating) setAnnotating(false);
-  assetType = id;
-  document.body.dataset.asset = id;
+  assetKey = key;
+  assetType = productId === "__overview" && key === "portrait" ? "overview" : keyToAssetType(key);
+  document.body.dataset.asset = assetType;
+  showAssetKey();
+  const pt = PRODUCT_TYPES.find(t => t.id === productId);
+  document.getElementById("stageTitle").textContent =
+    productId === "__original" ? "原圖" :
+    productId === "__overview" ? "全部資產" : (pt ? pt.label : "預覽");
+  renderTabs(); renderTypeNav(); renderAssetAction(); redrawAnno(); updateSilhouette();
+}
+function showAssetKey() {
   const vs = projectVariants(proj);
   const v = vs[Math.min(variantIdx, vs.length - 1)] || {};
-  if (id === "overview") {
+  const key = assetKey;
+  if (key === "original") { closeAssetPreview(); view = "原圖"; }
+  else if (key === "portrait") {
     closeAssetPreview(); view = "立繪";
     portraitImg.src = v.portrait || proj.portrait;
-    setProductView(true);
-  } else {
-    setProductView(false);
-    if (id === "original") { closeAssetPreview(); view = "原圖"; }
-    else if (id === "portrait") {
-      closeAssetPreview(); view = "立繪";
-      portraitImg.src = v.portrait || proj.portrait;
-      document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
-    }
-    else if (id === "silhouette") { closeAssetPreview(); view = "剪影"; }
-    else if (id === "depth") {
-      view = "立繪";
-      const def = ASSET_DEFS.find(a => a.key === "depth");
-      if (assetValue("depth")) previewAsset(def);
-      else {
-        document.getElementById("assetPreview").classList.remove("show");
-        document.getElementById("assetBarLabel").textContent = proj.name + "・深度灰階圖（未製作，右邊按產製）";
-        document.getElementById("assetDownload").style.display = "none";
-        document.getElementById("assetBar").classList.add("show");
-        previewDef = null;
-      }
-    }
-    else if (id === "views") { view = "立繪"; showViewPreview(); }
-    else if (id === "animation") {
-      closeAssetPreview();
-      if (!ACTIONS.includes(view)) { view = ACTIONS[0]; action = 0; }
-      fps = FPS[action]; fpsEl.value = fps; fpsv.textContent = fps;
-      document.getElementById("loadForEditLabel").textContent = "載入「" + view + "」批註";
+    document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
+  }
+  else if (key === "silhouette") { closeAssetPreview(); view = "剪影"; }
+  else if (key === "depth") {
+    view = "立繪";
+    const def = ASSET_DEFS.find(a => a.key === "depth");
+    if (assetValue("depth")) previewAsset(def);
+    else {
+      document.getElementById("assetPreview").classList.remove("show");
+      document.getElementById("assetBarLabel").textContent = proj.name + "・深度灰階圖（未製作，右邊按產製）";
+      document.getElementById("assetDownload").style.display = "none";
+      document.getElementById("assetBar").classList.add("show");
+      previewDef = null;
     }
   }
-  document.getElementById("stageTitle").textContent =
-    (ASSET_TYPES.find(t => t.id === id) || {}).label || "預覽";
-  renderTabs(); renderTypeNav(); renderAssetAction(); redrawAnno(); updateSilhouette();
+  else if (["viewFront","viewBack","viewSide"].includes(key)) {
+    view = "立繪";
+    viewSide = { viewFront:"front", viewBack:"back", viewSide:"side" }[key];
+    showViewPreview();
+  }
+  else if (key === "sheet") {
+    closeAssetPreview();
+    if (!ACTIONS.includes(view)) { view = ACTIONS[0]; action = 0; }
+    fps = FPS[action]; fpsEl.value = fps; fpsv.textContent = fps;
+    document.getElementById("loadForEditLabel").textContent = "載入「" + view + "」批註";
+  }
+  else if (key === "qr") {
+    view = "立繪";
+    document.getElementById("assetPreview").classList.remove("show");
+    document.getElementById("assetBarLabel").textContent = assetValue("qr")
+      ? proj.name + "・QR 觀看頁（右邊開啟）"
+      : proj.name + "・QR 觀看頁（規劃中，3D 綁骨動畫完成後建置）";
+    document.getElementById("assetDownload").style.display = "none";
+    document.getElementById("assetBar").classList.add("show");
+    previewDef = null;
+  }
+}
+/* 相容舊呼叫：以資產類型切換（對應到目前商品頁籤） */
+function setAssetType(id) {
+  const key = { original:"original", portrait:"portrait", silhouette:"silhouette",
+    depth:"depth", views:"view" + viewSide[0].toUpperCase() + viewSide.slice(1),
+    animation:"sheet", overview:"portrait", qr:"qr" }[id] || "portrait";
+  if (id === "overview") return setProduct("__overview");
+  if (id === "original") return setProduct("__original");
+  if (!productNeeds().includes(key)) {
+    const t = PRODUCT_TYPES.find(x => x.needs.includes(key));
+    if (t) productId = t.id;
+  }
+  setProductView(productId === "__overview");
+  setAssetKey(key, true);
 }
 /* 第三欄：依類型顯示下載／產製等相關設定 */
 function renderAssetAction() {
@@ -1010,6 +1112,12 @@ function renderAssetAction() {
       : "尚未製作。產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。";
     if (assetValue(key)) mk("下載" + def.label, "filled", () => downloadAsset(def));
     else mk("產製三視圖", "filled", e => produceAsset(def, e.currentTarget));
+  } else if (assetType === "qr") {
+    title.textContent = "QR 觀看頁";
+    desc.textContent = assetValue("qr")
+      ? "掃描商品 QR Code 觀看動畫與解說。"
+      : "規劃中：3D 模型 Blender 綁骨動畫完成後建置觀看頁，再產生 QR Code。";
+    if (assetValue("qr")) mk("開啟觀看頁", "filled", () => window.open(assetValue("qr"), "_blank", "noopener"));
   }
 }
 renderTabs();
@@ -1566,27 +1674,6 @@ applyProjectStyle(); syncRestyleType(); updateActionsLabel();
 /* ---------- 商品資產管線（文創商品：靜態 + 動態） ----------
    新增商品類型只需在 PRODUCT_TYPES 加一筆設定（名稱 + 需要的資產 key），
    資產矩陣與備齊狀態自動計算；新資產種類在 ASSET_DEFS 加定義。 */
-const PRODUCT_TYPES = [
-  { id: "uv-relief", label: "冰貼浮雕", needs: ["portrait", "silhouette", "depth"] },
-  { id: "laser-base", label: "雷切底板", needs: ["silhouette"] },
-  { id: "print-3d", label: "3D 列印公仔", needs: ["viewFront", "viewBack", "viewSide"] },
-  { id: "anim-qr", label: "動畫 QR", needs: ["sheet", "qr"] }
-];
-const ASSET_DEFS = [
-  { key: "portrait", label: "立繪", use: "商品主圖・UV 印刷彩圖", kind: "image", ext: "png" },
-  { key: "silhouette", label: "剪影 SVG", use: "雷切／3D 列印底板", kind: "svg", ext: "svg" },
-  { key: "depth", label: "深度灰階圖", use: "UV 印刷立體浮雕高度", kind: "image", ext: "png",
-    produceType: "製作深度灰階圖" },
-  { key: "viewFront", label: "三視圖・正面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
-    produceType: "製作三視圖" },
-  { key: "viewBack", label: "三視圖・背面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
-    produceType: "製作三視圖" },
-  { key: "viewSide", label: "三視圖・側面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
-    produceType: "製作三視圖" },
-  { key: "sheet", label: "動畫分格圖", use: "影片抽幀動畫", kind: "image", ext: "webp",
-    produceType: "確認定稿做動畫" },
-  { key: "qr", label: "QR 觀看頁", use: "掃碼看動畫／解說", kind: "link" }
-];
 function projectVariants(p) {
   if (!p) return [];
   if (Array.isArray(p.variants) && p.variants.length) return p.variants;
@@ -1694,7 +1781,7 @@ function renderProduct() {
   }
   mx.appendChild(srow);
 }
-variantSel.onchange = () => { variantIdx = +variantSel.value; renderProduct(); renderTabs(); renderTypeNav(); };
+variantSel.onchange = () => { variantIdx = +variantSel.value; renderProduct(); setAssetKey(assetKey, true); };
 function setProductView(on) {
   document.body.classList.toggle("productView", on);
   document.getElementById("subAnno").classList.toggle("on", !on);
