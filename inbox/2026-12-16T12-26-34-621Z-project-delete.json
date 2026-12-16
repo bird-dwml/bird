@@ -1,0 +1,33 @@
+{
+  "metadata": {
+    "project": "藍腹鷴",
+    "base_project": "藍腹鷴",
+    "type": "還原",
+    "scope": "original",
+    "stage": "original",
+    "asset": "original",
+    "variant_style": "natural-history",
+    "cascade": true,
+    "trash_id": "mxq3tw7hqw0mb",
+    "deleted_at": "2026-12-16T12:26:21.389Z",
+    "style": {
+      "id": "natural-history",
+      "label": "手繪自然史（預設）"
+    },
+    "species": {
+      "scientific": "Lophura swinhoii",
+      "wiki": "",
+      "features": [],
+      "verified": false
+    },
+    "note": "自回收筒還原：原圖（藍腹鷴 第 1 張）。製作端取消 trashed 標記，不刪檔。",
+    "actions": [],
+    "stroke_count": 0,
+    "submitted_at": "2026-12-16T12:26:30.933Z",
+    "image_path": "inbox/2026-12-16T12-26-34-621Z-project-delete.json",
+    "image_paths": [
+      "inbox/2026-12-16T12-26-34-621Z-project-delete.json"
+    ],
+    "images": []
+  }
+}
