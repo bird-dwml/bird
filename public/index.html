@@ -1448,6 +1448,13 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 .submitBar #status.err,.submitBar #status:has(a){display:block;white-space:normal}
 .submitBar #download{order:3;margin-left:auto}
 .submitBar #submit{order:4}
+
+/* ===== 右欄各區塊標題列 i 一律靠右（流程標題 i 維持標題旁、頂欄品牌 i 不動） ===== */
+.inspector .cardHead{align-items:center}
+.inspector .cardHead>.infoBtn{order:99;margin-left:auto;align-self:center;flex:none}
+.inspector .cardHead>button.tonal{order:98;margin-left:auto;align-self:center;flex:none}
+.inspector .cardHead:has(>button.tonal:not([hidden]))>.infoBtn{margin-left:0}
+.inspector .cardHead:has(>button.tonal[hidden])>.infoBtn{margin-left:auto}
 </style>
 <script>try{var t=localStorage.getItem("handdrawn-theme");if(t&&t!=="macaron")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
