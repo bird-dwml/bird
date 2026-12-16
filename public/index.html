@@ -594,7 +594,7 @@ body[data-mode="new"] #actionSel{display:none !important}
   <!-- 第一欄（2）：商品清單 -->
   <nav class="card typeNav" aria-label="商品清單">
     <div class="cardHead"><h2>商品</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品" data-body="第一欄是商品類型：冰貼浮雕、3D 列印公仔、動畫 QR。選商品後，中間預覽上方頁籤就是該商品需要的資產（立繪／剪影／深度圖／三視圖／動畫等），點頁籤看資產、缺的在右邊產製。上方「原圖」是新製作入口（上傳照片做新動物），其餘商品是編輯既有專案。剪影 SVG 是雷切／列印底板素材，屬於冰貼等商品的資產。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品" data-body="第一欄是商品類型：冰貼浮雕、3D 列印公仔、動畫 QR。選商品後，中間預覽上方頁籤就是該商品需要的資產（立繪／剪影／深度圖／三視圖／動畫等），點頁籤看資產、缺的在右邊產製。上方「原圖」顯示目前專案的既有參考照片；做新動物請按右上「新製作」上傳，其餘商品是編輯既有專案。剪影 SVG 是雷切／列印底板素材，屬於冰貼等商品的資產。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="商品清單"></div>
   </nav>
@@ -994,8 +994,12 @@ function renderTypeNav() {
   };
   section("素材入口");
   const nOrig = currentOriginals().length;
-  item("__original", "原圖", "上傳參考照片（可多張）",
-    nOrig ? "已有 " + nOrig + " 張" : "未製作", nOrig > 0);
+  if (mode === "new")
+    item("__original", "原圖", "新製作：上傳參考照片（可多張）",
+      nOrig ? "已上傳 " + nOrig + " 張" : "待上傳", nOrig > 0);
+  else
+    item("__original", "原圖", "目前專案的參考照片（可多張）",
+      nOrig ? "已有 " + nOrig + " 張" : "未製作", nOrig > 0);
   section("商品");
   PRODUCT_TYPES.forEach(t => {
     const [state, has] = productState(t);
@@ -1074,12 +1078,31 @@ function keyToAssetType(key) {
     sheet:"animation", qr:"qr" }[key] || "portrait";
 }
 function enterNew() {
+  /* 只有按「新製作」才進上傳空狀態：清空名稱與上傳圖 */
   productId = "__original"; assetKey = "original"; assetType = "original";
+  modeState.new = null;
   if (mode !== "new") setMode("new");
-  else { renderTypeNav(); renderOrigThumbs(); syncStageUpload(); updateSummary(); }
+  if (annotating) setAnnotating(false);
+  img = null; strokes = []; baseProject = ""; targetAction = ""; annoView = "";
+  editPaper = false; sessionOriginals = []; removedOriginals = 0; origIdx = 0;
+  document.getElementById("project").value = "";
+  document.getElementById("note").value = "";
+  hideEmptyAsset(); syncStageUpload();
+  renderTypeNav(); renderOrigThumbs(); redrawAnno(); updateSummary();
+  setStatus("新製作：按左側舞台中央「上傳圖片」（或拖圖進來），再填名稱、選風格與動作。", "ok");
+}
+function showProjectOriginal() {
+  /* 已選專案脈絡下點原圖：顯示該專案既有原圖，不進上傳空狀態 */
+  productId = "__original"; assetKey = "original";
+  setProductView(false);
+  setAssetKey("original", true);
+  updateSummary();
 }
 function setProduct(id, fromNav) {
-  if (fromNav && id === "__original") return enterNew();
+  if (id === "__original") {
+    if (mode === "new" && !fromNav) { renderTypeNav(); renderOrigThumbs(); return; }
+    return showProjectOriginal();
+  }
   productId = id;
   const needs = productNeeds();
   if (!needs.includes(assetKey)) assetKey = needs[0];
@@ -1212,19 +1235,24 @@ function renderAssetAction() {
 }
 renderTabs();
 sel.onchange = () => {
-  const wasNew = mode === "new";
-  if (wasNew) setMode("edit");
-  proj = PROJECTS[+sel.value]; loadProjectAssets(); frameF = 0;
-  origIdx = 0; sessionOriginals = []; removedOriginals = 0; renderOrigThumbs();
-  img = null; strokes = []; baseProject = ""; targetAction = ""; annoView = "";
-  syncStageUpload();
-  applyProjectStyle(); redrawAnno();
+  /* 選專案：直接進該專案原圖檢視（既有 originals），不顯示上傳空狀態 */
+  proj = PROJECTS[+sel.value]; variantIdx = 0; frameF = 0;
+  loadProjectAssets();
+  modeState.edit = null; /* 不還原其他專案的編輯暫存 */
+  if (mode !== "edit") setMode("edit");
   if (annotating) setAnnotating(false);
-  view = "立繪";
-  document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
-  renderTabs();
-  updateSilhouette();
-  if (wasNew) setProduct("uv-relief");
+  origIdx = 0; sessionOriginals = []; removedOriginals = 0;
+  img = null; strokes = []; baseProject = ""; targetAction = ""; annoView = "";
+  editPaper = false;
+  document.getElementById("note").value = "";
+  syncStageUpload(); applyProjectStyle(); closeAssetPreview(); renderProduct();
+  productId = "__original"; assetKey = "original";
+  setProductView(false);
+  setAssetKey("original", true);
+  updateSummary();
+  const n = currentOriginals().length;
+  setStatus(n ? "已選「" + proj.name + "」，顯示既有原圖（" + n + " 張）；右邊可載入批註或選需求類型。"
+              : "已選「" + proj.name + "」，此專案尚無原圖；右邊按「上傳參考圖」新增。", "ok");
 };
 fpsEl.oninput = () => { fps = +fpsEl.value; fpsv.textContent = fps; };
 const actionSel = document.getElementById("actionSel");
@@ -2027,7 +2055,7 @@ function setProductView(on) {
 }
 document.getElementById("subAnno").onclick = () => setProductView(false);
 document.getElementById("subProduct").onclick = () => setProductView(true);
-sel.addEventListener("change", () => { variantIdx = 0; closeAssetPreview(); renderProduct(); setAssetType(assetType); });
+sel.addEventListener("change", () => { renderProduct(); updateSummary(); });
 /* 資產預覽（左舞台） */
 let previewDef = null;
 function previewAsset(def) {
