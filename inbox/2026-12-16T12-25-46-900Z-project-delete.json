@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "project": "藍腹鷴",
+    "base_project": "藍腹鷴",
+    "type": "移至回收筒",
+    "scope": "project",
+    "stage": "project",
+    "cascade": true,
+    "trash_id": "mxq3t2y5rpycz",
+    "deleted_at": "2026-12-16T12:25:43.469Z",
+    "style": {
+      "id": "natural-history",
+      "label": "手繪自然史（預設）"
+    },
+    "species": {
+      "scientific": "Lophura swinhoii",
+      "wiki": "",
+      "features": [],
+      "verified": false
+    },
+    "note": "軟刪除移至回收筒：專案「藍腹鷴」。製作端只標記 trashed，不刪檔；還原單到達時取消標記。",
+    "actions": [],
+    "stroke_count": 0,
+    "submitted_at": "2026-12-16T12:25:43.469Z",
+    "image_path": "inbox/2026-12-16T12-25-46-900Z-project-delete.json",
+    "image_paths": [
+      "inbox/2026-12-16T12-25-46-900Z-project-delete.json"
+    ],
+    "images": []
+  }
+}
