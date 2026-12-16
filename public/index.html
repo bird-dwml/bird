@@ -2286,33 +2286,30 @@ function assetValueForStyle(key, styleId) {
   }
 }
 function stageState(id) {
+  /* 流程徽章只剩數字/分數：張數寫數字、多項用分數、未製作寫 0 */
   if (mode === "new") {
     if (id === "original") { const n = sessionOriginals.length;
-      return [n ? "已上傳 " + n + " 張" : "待上傳", n > 0]; }
-    return ["先製作立繪", false];
+      return [String(n), n > 0]; }
+    return ["0", false];
   }
   if (id === "original") { const n = currentOriginals().length;
-    return [n ? "已有 " + n + " 張" : "未上傳", n > 0]; }
+    return [String(n), n > 0]; }
   if (id === "portrait") {
     const sid = stageStyleId("portrait");
-    if (!assetValueForStyle("portrait", sid)) return ["未製作", false];
-    return (assetValueForStyle("silhouette", sid) && assetValueForStyle("depth", sid))
-      ? ["衍生齊", true] : ["已有", true];
+    if (!assetValueForStyle("portrait", sid)) return ["0", false];
+    const n = ["portrait","silhouette","depth"].filter(k => assetValueForStyle(k, sid)).length;
+    return [n + "/3", n === 3];
   }
   if (id === "views") {
     const sid = stageStyleId("views");
     const n = ["viewFront","viewBack","viewSide"].filter(k => assetValueForStyle(k, sid)).length;
-    const vi = variantIndexForStyle(sid);
-    const vv = vi >= 0 ? projectVariants(proj)[vi] : null;
-    const dn = vv ? VIEW_SIDES.filter(sd => { const e = viewEntry(sd, vv);
-      return e.image && e.silhouette && e.depth; }).length : 0;
-    return [n + "/3" + (n === 3 && dn === 3 ? "・衍生齊" : ""), n === 3];
+    return [n ? n + "/3" : "0", n === 3];
   }
-  if (id === "animation") return assetValueForStyle("sheet", stageStyleId("animation")) ? ["已有", true] : ["未製作", false];
+  if (id === "animation") return assetValueForStyle("sheet", stageStyleId("animation")) ? ["1", true] : ["0", false];
   if (id === "output") {
     const sid = stageStyleId("output");
     const ready = PRODUCT_TYPES.filter(t => t.needs.every(k => !!assetValueForStyle(k, sid))).length;
-    return [ready + "/" + PRODUCT_TYPES.length + " 備齊", ready === PRODUCT_TYPES.length];
+    return [ready + "/" + PRODUCT_TYPES.length, ready === PRODUCT_TYPES.length];
   }
   return ["", false];
 }
