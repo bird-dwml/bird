@@ -1662,6 +1662,7 @@ body[data-stage="output"] #origEditCard{display:none !important}
 <script src="assets/harrier-original-data.js"></script>
 <script src="assets/harrier-silhouette-data.js"></script>
 <script src="assets/harrier-depth-data.js"></script>
+<script src="assets/harrier-view-front-data.js"></script>
 <script src="assets/stork-portrait-data.js"></script>
 <script src="assets/stork-original-data.js"></script>
 <script src="assets/stork-silhouette-data.js"></script>
@@ -2079,6 +2080,12 @@ const ASSET_DEFS = [
 function missingProduceDef() {
   if (mode !== "edit" || !proj || pendingStyleId || assetKey === "original") return null;
   if (assetKey === "sheet" && animMethod === "rig3d") return null; /* 外部 3D 綁骨另走模型上傳送單 */
+  if (["viewFront","viewBack","viewSide"].includes(assetKey)) {
+    /* 三視圖一次生成三面在一張圖：任一面未製作，任一頁籤送出都送整組 */
+    const allMade = ["viewFront","viewBack","viewSide"].every(k => assetValue(k));
+    return allMade ? null : { key: "views", label: "三視圖",
+      use: "正／背／側三面同一張圖・3D 模型", produceType: "製作三視圖" };
+  }
   const def = ASSET_DEFS.find(a => a.key === assetKey);
   return (def && def.produceType && !assetValue(assetKey)) ? def : null;
 }
@@ -2351,7 +2358,7 @@ function showViewPreview() {
   showEmptyAsset(def.label + "・尚未製作",
     pendingStyleId
       ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（需求類型已切換，寫批註後按右下「送出製作」），立繪完成後再產製三視圖。"
-      : "產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。可按右欄「批註編輯」以立繪為底圖圈選，說明三視圖要注意的形態，再按右下「送出製作」送出「製作三視圖」單。");
+      : "產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。可按右欄「批註編輯」以立繪為底圖圈選，說明三視圖要注意的形態，再按右下「送出製作」送出「製作三視圖」單（正／背／側三面同一張圖，面間留裁切間隙，製作端裁成三張）。");
 }
 function keyToAssetType(key) {
   return { original:"original", portrait:"portrait", silhouette:"silhouette",
@@ -2616,7 +2623,7 @@ function renderAssetAction() {
       ? "給外部工具生成 3D 模型用，比例與特徵須與立繪一致。按標題旁「批註編輯」可直接在該視圖上圈選，寫批註後按「送出製作」依批註修改。"
       : pendingStyleId
         ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（寫批註後按右下「送出製作」），立繪完成後再產製三視圖。"
-        : "尚未製作。按標題旁「批註編輯」以立繪為底圖圈選，說明三視圖要注意的形態，寫批註後按下方「送出製作」將送出「製作三視圖」單（附圈選圖＋立繪圖），產製前會查 Wiki 比對形態特徵。";
+        : "尚未製作。按標題旁「批註編輯」以立繪為底圖圈選，說明三視圖要注意的形態，寫批註後按下方「送出製作」將送出「製作三視圖」單（正／背／側三面同一張圖、面間留裁切間隙，附圈選圖＋立繪圖），產製前會查 Wiki 比對形態特徵。";
     if (assetValue(key)) mk("下載" + def.label, "filled", () => downloadAsset(def));
   } else if (assetType === "qr") {
     title.textContent = "QR 觀看頁";
@@ -2744,7 +2751,7 @@ document.getElementById("annoExit").onclick = () => {
   const pdExit = missingProduceDef();
   setStatus(strokes.length
     ? "已圈選 " + strokes.length + " 處" +
-      (pdExit && annoAssetKey === pdExit.key ? "（立繪底圖圈選，將附圈選圖＋立繪圖）" : "") +
+      (pdExit && annoMatchesProduceDef(pdExit) ? "（立繪底圖圈選，將附圈選圖＋立繪圖）" : "") +
       "，寫好批註說明後按「" + (isOriginalView() ? "製作立繪" : "送出製作") + "」。想再改可按「批註編輯」繼續圈。"
     : "尚未圈選。按「批註編輯」可在圖上圈出要說明的地方。", "ok");
 };
@@ -3513,7 +3520,7 @@ function updateActionsLabel() {
   if (typeof updateSummary === "function") updateSummary();
   const type = currentReqType();
   document.getElementById("actionsLabel").textContent =
-    isRigAnim() ? "要綁骨的動作"
+    isRigAnim() ? "動作"
     : type === "批註修改" ? "有同樣問題、要一起修的動作"
     : type === "換風格重製" ? "重製後想要的動作" : "想要的動作";
 }
@@ -4316,6 +4323,14 @@ function downloadAsset(def) {
   triggerDownload(val, base + "." + def.ext);
 }
 /* 產製送單（深度灰階圖／三視圖／動畫） */
+const VIEWS_PRODUCE_NOTE = "三視圖一次生成三面在同一張圖：橫排正面／背面／側面（由左至右），" +
+  "每面之間留足裁切間隙、以純色背景分隔，三面互不重疊、不跨界；同風格、同個體、同比例、同一站姿基準線，" +
+  "白或透明底。製作端生成後依間隙裁切成三張，分別回填 views.front／views.back／views.side，不要逐面分開生成。";
+function annoMatchesProduceDef(def) {
+  return def.key === "views"
+    ? ["viewFront","viewBack","viewSide"].includes(annoAssetKey)
+    : annoAssetKey === def.key;
+}
 function buildProduceMetadata(def) {
   const v = currentVariant() || {};
   const st = STYLES.find(x => x.id === v.style) || currentStyle();
@@ -4327,7 +4342,13 @@ function buildProduceMetadata(def) {
     variant_style: pendingStyleId || v.style || proj.style,
     style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
     species: proj.species || undefined,
-    note: "產製「" + def.label + "」（" + def.use + "）。形態正確性最重要：製作前上網搜 Wiki 比對" +
+    views_layout: def.key === "views" ? {
+      single_image: true, order: ["front","back","side"],
+      arrangement: "horizontal", crop_gap: "每面之間留足裁切間隙，純色背景分隔",
+      crop_to: ["views.front","views.back","views.side"] } : undefined,
+    note: "產製「" + def.label + "」（" + def.use + "）。" +
+      (def.key === "views" ? VIEWS_PRODUCE_NOTE : "") +
+      "形態正確性最重要：製作前上網搜 Wiki 比對" +
       (proj.species && proj.species.scientific ? " " + proj.species.scientific : "") +
       " 形態特徵，核對結果填回專案 species 欄位。" +
       (document.getElementById("note").value.trim()
@@ -4336,9 +4357,9 @@ function buildProduceMetadata(def) {
         [...checksBox.querySelectorAll("input:checked")].map(i => i.value);
       return picked.length ? picked : ACTIONS.slice(); })(),
     originals: originalsMetadata(),
-    stroke_count: (img && annoAssetKey === def.key) ? strokes.length : 0,
-    annotation_base: (img && annoAssetKey === def.key && strokes.length) ? "portrait" : undefined,
-    annotation_instruction: (img && annoAssetKey === def.key && strokes.length)
+    stroke_count: (img && annoMatchesProduceDef(def)) ? strokes.length : 0,
+    annotation_base: (img && annoMatchesProduceDef(def) && strokes.length) ? "portrait" : undefined,
+    annotation_instruction: (img && annoMatchesProduceDef(def) && strokes.length)
       ? "附圖第一張為立繪底圖圈選批註（說明「" + def.label + "」要注意的形態／需求），第二張為乾淨立繪圖；製作時依圈選與使用者批註執行，形態特徵查 Wiki 核對。"
       : undefined,
     submitted_at: new Date().toISOString()
@@ -4347,6 +4368,8 @@ function buildProduceMetadata(def) {
 window.__originalsMetadata = () => originalsMetadata();
 window.__loadFiles = files => loadFiles(files);
 window.__buildProduceMetadata = key => {
+  if (key === "views") return buildProduceMetadata({ key: "views", label: "三視圖",
+    use: "正／背／側三面同一張圖・3D 模型", produceType: "製作三視圖" });
   const def = ASSET_DEFS.find(a => a.key === key);
   return def ? buildProduceMetadata(def) : null;
 };
@@ -4366,7 +4389,7 @@ async function produceAsset(def, btn) {
     x.drawImage(im, 0, 0);
     cleanUrl = c.toDataURL("image/png");
   }
-  const annotated = (img && annoAssetKey === def.key && strokes.length)
+  const annotated = (img && annoMatchesProduceDef(def) && strokes.length)
     ? compositeDataURL() : null;
   if (annotated && cleanUrl) {
     await submitOrder(metadata, annotated, btn,
