@@ -146,7 +146,7 @@ button.small{min-height:36px;padding:5px 14px;font-size:14px}
   box-shadow:inset 0 1px 4px rgba(34,39,31,.06);
 }
 canvas.stage{position:absolute;inset:0;width:100%;height:100%;display:block}
-#annoCanvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:crosshair;pointer-events:none}
+#annoCanvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:crosshair;pointer-events:none;z-index:2}
 .stageWrap.annotating #annoCanvas{display:block;pointer-events:auto}
 .stageWrap.hasStrokes #annoCanvas{display:block}
 .stageWrap.annotating{outline:2px solid var(--md-sys-color-primary);outline-offset:-2px}
@@ -159,6 +159,7 @@ canvas.stage{position:absolute;inset:0;width:100%;height:100%;display:block}
   box-shadow:var(--shadow-2);padding:7px 12px;backdrop-filter:blur(6px);z-index:3;
 }
 .stageWrap.annotating .annoBar{display:flex}
+.stageWrap.annotating .silBar,.stageWrap.annotating #assetBar{display:none !important}
 .annoBar label{font-size:13.5px;color:var(--md-sys-color-on-surface-variant);display:flex;align-items:center;gap:6px}
 .annoBadge{
   position:absolute;top:12px;right:12px;z-index:3;display:none;
@@ -412,6 +413,10 @@ body[data-asset="silhouette"] #mainCard,body[data-asset="original"] #mainCard{di
 body[data-mode="new"] #assetActionCard{display:none !important}
 body[data-mode="new"] #mainCard{display:flex !important}
 .assetActionBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+#assetAnnoEdit{margin-left:auto;flex:none}
+#assetAnnoEdit[hidden]{display:none !important}
+.assetNoteWrap{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.assetNoteWrap[hidden]{display:none !important}
 .assetActionBtns button{flex:1}
 #assetActionDesc{font-size:13px;color:var(--md-sys-color-on-surface-variant);line-height:1.6}
 body:not([data-asset="animation"]) .transport .playGroup,
@@ -988,7 +993,7 @@ body[data-mode="new"] #productCard{display:none !important}
     </section>
 
     <section class="card" id="assetActionCard" aria-label="資產操作">
-      <div class="cardHead"><span class="step" data-stepnum>2</span><h2 id="assetActionTitle">資產操作</h2><button type="button" class="infoBtn" id="assetActionInfo" aria-label="說明" aria-expanded="false" data-title="資產操作" data-body=""><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></div>
+      <div class="cardHead"><span class="step" data-stepnum>2</span><h2 id="assetActionTitle">資產操作</h2><button id="assetAnnoEdit" class="tonal small" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span>批註編輯</span></button><button type="button" class="infoBtn" id="assetActionInfo" aria-label="說明" aria-expanded="false" data-title="資產操作" data-body=""><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></div>
       <div id="assetActionDesc"></div>
       <div class="origExtras" id="origExtras">
         <div class="field"><span>製作目標風格（頂欄切換）</span>
@@ -996,6 +1001,11 @@ body[data-mode="new"] #productCard{display:none !important}
         </div>
         <label class="field noteField"><span>批註說明（輔助說明原圖）</span>
           <textarea id="origNote" placeholder="例：紅圈處是辨識特徵，立繪請保留；尾羽比例照這張"></textarea>
+        </label>
+      </div>
+      <div class="assetNoteWrap" id="assetNoteWrap" hidden>
+        <label class="field noteField"><span id="assetNoteLabel">批註說明（圈選處要怎麼改）</span>
+          <textarea id="assetNote" placeholder="例：紅圈處輪廓太鈍，請修尖"></textarea>
         </label>
       </div>
       <div class="assetActionBtns" id="assetActionBtns"></div>
@@ -1102,6 +1112,7 @@ function styleLabelSafe(styleId) {
 let view = "立繪", action = 0, playing = true, fps = FPS[0], frameF = 0, lastT = performance.now();
 let img = null, strokes = [], current = null, baseProject = "", targetAction = "";
 let annotating = false, wasPlaying = true, editPaper = false;
+let annoAssetKey = ""; /* 筆跡所屬衍生資產（silhouette/depth），送單 metadata 據此標 asset */
 let mode = "edit", annoView = ""; /* 筆跡所屬分頁，切走隱藏、切回保留 */
 const stage = document.getElementById("stage"), sctx = stage.getContext("2d");
 const tabs = document.getElementById("tabs");
@@ -1121,7 +1132,8 @@ function curSilhouette() {
 }
 function updateSilhouette() {
   const wrap = document.getElementById("stageWrap");
-  const show = mode === "edit" && view === "剪影" && !!(proj && curSilhouette());
+  const show = mode === "edit" && view === "剪影" && !!(proj && curSilhouette()) &&
+    !(annoAssetKey === "silhouette" && (annotating || strokes.length));
   wrap.classList.toggle("showSil", show);
   if (!show) return;
   const sil = curSilhouette();
@@ -1570,6 +1582,29 @@ function setAssetKey(key, keepProduct) {
   const pd = missingProduceDef();
   if (pd) setStatus("「" + pd.label + "」尚未製作：按下方「送出製作」將送出「" +
     pd.produceType + "」單。", "ok");
+  else setStatus(assetStatusText(), "ok");
+}
+function assetStatusText() {
+  const name = proj ? proj.name : "";
+  const style = currentStyle().label;
+  if (assetKey === "original") {
+    const n = currentOriginals().length;
+    return n ? "已選「" + name + "」，顯示既有原圖（" + n + " 張）；可按「批註編輯」在原圖圈選說明，選風格後按「製作立繪」。"
+             : "已選「" + name + "」，此專案尚無原圖；右邊按「上傳參考圖」新增。";
+  }
+  if (pendingStyleId) return "「" + styleLabelSafe(pendingStyleId) + "」尚未製作：寫批註說明後按「送出製作」送出換風格重製單。";
+  if (assetKey === "silhouette") return assetValue("silhouette")
+    ? "目前是「" + name + "・" + style + "」剪影 SVG：可按右欄「批註編輯」在剪影上圈選修改，或下載 SVG。"
+    : "剪影 SVG 尚未製作：立繪定稿後會自動由透明圖描繪衍生。";
+  if (assetKey === "depth") return assetValue("depth")
+    ? "目前是「" + name + "・" + style + "」深度灰階圖：可按右欄「批註編輯」在深度圖上圈選修改，或下載深度圖。"
+    : "深度灰階圖尚未製作：按下方「送出製作」將送出「製作深度灰階圖」單。";
+  if (assetKey === "portrait") return "目前是「" + name + "・" + style + "」立繪：按「批註編輯」圈選修改，寫批註後按「送出製作」。";
+  if (["viewFront","viewBack","viewSide"].includes(assetKey))
+    return "目前是「" + name + "・" + assetKeyLabel(assetKey) + "」：可下載給外部工具生成 3D 模型。";
+  if (assetKey === "sheet") return "目前是「" + name + "」動畫：標題列下拉切換動作，按「批註編輯」可圈選目前動作幀。";
+  if (assetKey === "qr") return assetValue("qr") ? "QR 觀看頁已建置，右欄可開啟。" : "QR 觀看頁規劃中：3D 綁骨動畫完成後建置。";
+  return "尚未送出。";
 }
 function showAssetKey() {
   hideEmptyAsset();
@@ -1594,13 +1629,14 @@ function showAssetKey() {
         ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，立繪完成後會自動描繪剪影。"
         : "立繪完成後會自動由透明圖描繪剪影，作為雷切／列印底板素材。"); }
   else if (key === "depth") {
-    view = "立繪";
     const def = ASSET_DEFS.find(a => a.key === "depth");
-    if (assetValue("depth")) previewAsset(def);
-    else showEmptyAsset("深度灰階圖・尚未製作",
+    if (assetValue("depth") && annoAssetKey === "depth" && strokes.length) {
+      view = "深度圖"; closeAssetPreview(); /* 筆跡保留，直接顯示圈選合成 */
+    } else if (assetValue("depth")) { view = "立繪"; previewAsset(def); }
+    else { view = "立繪"; showEmptyAsset("深度灰階圖・尚未製作",
       pendingStyleId
         ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，立繪完成後再產製深度圖。"
-        : "以目前風格變體立繪產生黑白浮雕高度圖。按右下「送出製作」將送出「製作深度灰階圖」單。");
+        : "以目前風格變體立繪產生黑白浮雕高度圖。按右下「送出製作」將送出「製作深度灰階圖」單。"); }
   }
   else if (["viewFront","viewBack","viewSide"].includes(key)) {
     view = "立繪";
@@ -1644,6 +1680,24 @@ function renderAssetAction() {
   const desc = document.getElementById("assetActionDesc");
   const btns = document.getElementById("assetActionBtns");
   btns.innerHTML = "";
+  const annoBtn = document.getElementById("assetAnnoEdit");
+  const noteWrap = document.getElementById("assetNoteWrap");
+  const derivedKind = (assetType === "silhouette" || assetType === "depth") &&
+    !pendingStyleId && !!assetValue(assetType) ? assetType : "";
+  if (annoBtn) annoBtn.hidden = !derivedKind;
+  if (noteWrap) {
+    noteWrap.hidden = !derivedKind;
+    if (derivedKind) {
+      const an = document.getElementById("assetNote");
+      if (an && document.activeElement !== an) an.value = document.getElementById("note").value;
+      if (an) an.placeholder = derivedKind === "silhouette"
+        ? "例：紅圈處尾羽尖端太鈍，請修尖；腳爪輪廓請平滑一點"
+        : "例：紅圈處翅膀浮雕太高，請降低；頭部對比請加強";
+      const lbl = document.getElementById("assetNoteLabel");
+      if (lbl) lbl.textContent = derivedKind === "silhouette"
+        ? "批註說明（剪影圈選處要怎麼改）" : "批註說明（深度圖圈選處要怎麼改）";
+    }
+  }
   const mk = (label, cls, fn) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = cls; b.textContent = label; b.onclick = fn;
@@ -1666,14 +1720,14 @@ function renderAssetAction() {
     if (pendingStyleId) {
       desc.textContent = "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（寫批註後按右下「送出製作」），立繪完成後自動描繪剪影。";
     } else {
-      desc.textContent = "立繪定稿自動衍生，雷切／3D 列印底板用。舞台下方可切填色／描邊與顏色。";
+      desc.textContent = "立繪定稿自動衍生，雷切／3D 列印底板用。舞台下方可切填色／描邊與顏色；按標題旁「批註編輯」可在剪影上圈選，寫批註後按「送出製作」依批註修改（調整描繪平滑／節點，或回頭修立繪再衍生）。";
       mk("下載 SVG", "filled", () => document.getElementById("silDownload").click());
     }
   } else if (assetType === "depth") {
     const def = ASSET_DEFS.find(a => a.key === "depth");
     title.textContent = "深度灰階圖";
     desc.textContent = assetValue("depth")
-      ? "立繪定稿自動衍生的黑白浮雕高度圖，交給 UV 印刷機製作立體浮雕冰貼。"
+      ? "立繪定稿自動衍生的黑白浮雕高度圖，交給 UV 印刷機製作立體浮雕冰貼。按標題旁「批註編輯」可在深度圖上圈選，寫批註後按「送出製作」依批註修改（調整對比／浮雕高度，或回頭修立繪再衍生）。"
       : pendingStyleId
         ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，立繪完成後再產製深度圖。"
         : "尚未製作。按下方「送出製作」將送出「製作深度灰階圖」單，以目前風格變體立繪產生黑白深度圖。";
@@ -1806,6 +1860,7 @@ function redrawAnno() {
 }
 document.getElementById("annoExit").onclick = () => {
   setAnnotating(false);
+  updateSilhouette();
   if (pendingStyleId && mode === "edit" && assetKey === "portrait") showAssetKey();
   setStatus(strokes.length
     ? "已圈選 " + strokes.length + " 處，寫好批註說明後按「" + (isOriginalView() ? "製作立繪" : "送出製作") + "」。想再改可按「批註編輯」繼續圈。"
@@ -1817,8 +1872,8 @@ function draw(t) {
   lastT = t;
   sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   sctx.clearRect(0, 0, stageW, stageH);
-  if (mode === "edit" && view === "剪影") return; /* SVG 剪影由 #silWrap 呈現 */
-  if (img && (annotating || strokesVisible() || mode === "new")) {
+  if (mode === "edit" && view === "剪影" && !(img && annoAssetKey === "silhouette")) return; /* SVG 剪影由 #silWrap 呈現；批註時改畫點陣剪影＋筆跡 */
+  if (img && (annotating || strokesVisible() || mode === "new" || (annoAssetKey && view === annoView))) {
     const dims = imgDims(img);
     const r = fitRect(dims[0], dims[1]);
     if (editPaper) {
@@ -1990,7 +2045,7 @@ wrap.addEventListener("drop", e => {
   if (fs.length) loadFiles(fs);
 });
 function setEditorImage(im, paper, viewName) {
-  img = im; strokes = []; editPaper = !!paper; annoView = viewName || view;
+  img = im; strokes = []; editPaper = !!paper; annoView = viewName || view; annoAssetKey = "";
   syncStageUpload();
   setAnnotating(true);
 }
@@ -2125,6 +2180,57 @@ function syncLoadLabel() {
   document.getElementById("loadForEditLabel").textContent =
     ACTIONS.includes(view) ? "批註編輯・" + view : "批註編輯・立繪";
 }
+/* 剪影／深度圖批註編輯：在衍生資產本身圈選，送「依批註修改」帶 asset 標記 */
+function silhouetteRasterURL() {
+  const sil = curSilhouette();
+  if (!sil) return "";
+  const scale = 1400 / Math.max(1, sil.width);
+  const w = Math.round(sil.width * scale), h = Math.round(sil.height * scale);
+  const bg = silColor === "#ffffff" ? "#20241f" : "#f8f1de";
+  const fill = silMode === "fill" ? silColor : "none";
+  const stroke = silMode === "fill" ? "none" : silColor;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + sil.viewBox +
+    '" width="' + w + '" height="' + h + '"><rect width="100%" height="100%" fill="' + bg + '"/>' +
+    '<path d="' + sil.path + '" fill="' + fill + '" stroke="' + stroke +
+    '" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+function annotateDerived(kind) {
+  if (!proj || pendingStyleId || !assetValue(kind))
+    return setStatus("此資產尚未製作，無法批註；請先完成立繪衍生。", "err");
+  const label = kind === "silhouette" ? "剪影" : "深度圖";
+  if (img && annoAssetKey === kind && annoView === label) {
+    view = label; closeAssetPreview(); hideEmptyAsset(); updateSilhouette();
+    setAnnotating(true);
+    return setStatus(strokes.length
+      ? "筆跡保留中（" + strokes.length + " 處），可繼續在" + label + "上圈選，寫批註後按「送出製作」。"
+      : "直接在" + label + "上圈出要改的地方，寫批註後按「送出製作」。", "ok");
+  }
+  const src = kind === "silhouette" ? silhouetteRasterURL() : assetValue("depth");
+  if (!src) return setStatus(label + "載入失敗，請重新整理。", "err");
+  const im = new Image();
+  im.onload = () => {
+    baseProject = proj.name; targetAction = "";
+    view = label; closeAssetPreview(); hideEmptyAsset();
+    setEditorImage(im, false, label);
+    annoAssetKey = kind;
+    document.getElementById("reqType").value = "批註修改";
+    syncRestyleType(); updateActionsLabel(); updateSilhouette(); renderTabs();
+    setStatus("在" + label + "上圈出要改的地方，寫批註說明後按「送出製作」，將以「依批註修改」送出（asset=" + kind + "）。", "ok");
+  };
+  im.onerror = () => setStatus(label + "載入失敗，請重新整理。", "err");
+  im.src = src;
+}
+document.getElementById("assetAnnoEdit").onclick = () => {
+  if (annotating) return;
+  if (assetType === "silhouette" || assetType === "depth") annotateDerived(assetType);
+};
+/* 資產卡批註說明與主欄位雙向同步 */
+document.getElementById("assetNote").addEventListener("input", e => {
+  document.getElementById("note").value = e.target.value;
+  const on = document.getElementById("origNote"); if (on) on.value = e.target.value;
+});
+
 /* 原圖檢視的批註編輯：在原圖本身圈選，輔助說明原圖（不載入立繪） */
 function annotateOriginal() {
   const origs = currentOriginals();
@@ -2152,6 +2258,7 @@ document.getElementById("origNote").addEventListener("input", e => {
 });
 document.getElementById("note").addEventListener("input", e => {
   document.getElementById("origNote").value = e.target.value;
+  const an = document.getElementById("assetNote"); if (an) an.value = e.target.value;
 });
 /* 已完成專案：把立繪載入批註區修改（原圖分頁也載入立繪，方便對照後批註） */
 function loadPortraitForEdit(type) {
@@ -2359,17 +2466,32 @@ function buildSubmitMetadata() {
     : undefined;
   const pd = missingProduceDef();
   if (pd) return buildProduceMetadata(pd);
+  const derivedKind = (mode === "edit" && !pendingStyleId &&
+    (assetKey === "silhouette" || assetKey === "depth") && assetValue(assetKey))
+    ? assetKey : "";
+  const variantStyle = derivedKind
+    ? ((currentVariant() || {}).style || proj.style) : undefined;
   return {
     project,
     base_project: (mode === "edit" ? (baseProject || project) : baseProject) || undefined,
     target_action: targetAction || undefined,
-    type: reqType,
+    type: derivedKind ? "批註修改" : reqType,
+    asset: derivedKind || undefined,
+    variant_style: variantStyle,
+    derived_adjustment: derivedKind === "silhouette"
+      ? "剪影為立繪自動衍生：依批註圈選調整描繪參數（平滑程度／節點密度／填色描邊）重新衍生；若問題源自立繪輪廓，先修立繪再重新衍生剪影與深度圖。"
+      : derivedKind === "depth"
+      ? "深度圖為立繪自動衍生：依批註圈選調整深度對比／浮雕高度重新衍生；若問題源自立繪本身，先修立繪再重新衍生深度圖與剪影。"
+      : undefined,
     from_style: fromStyle,
     style: (() => { const st = currentStyle();
       return { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt }; })(),
     note: document.getElementById("note").value.trim(),
-    actions: [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
-    stroke_count: img ? strokes.length : 0,
+    actions: derivedKind ? [] :
+      [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
+    stroke_count: derivedKind
+      ? (annoAssetKey === derivedKind ? strokes.length : 0)
+      : (img ? strokes.length : 0),
     originals: originalsMetadata(),
     submitted_at: new Date().toISOString()
   };
@@ -2420,7 +2542,21 @@ document.getElementById("submit").onclick = async () => {
     await submitOrder(metadata, dataUrl, document.getElementById("submit"), extra);
     return;
   }
-  const dataUrl = compositeDataURL();
+  let dataUrl;
+  if (metadata.asset === "silhouette" || metadata.asset === "depth") {
+    if (img && annoAssetKey === metadata.asset) dataUrl = compositeDataURL();
+    else if (metadata.asset === "silhouette") {
+      const im = new Image();
+      await new Promise(res => { im.onload = res; im.onerror = res; im.src = silhouetteRasterURL(); });
+      if (im.naturalWidth) {
+        const c = document.createElement("canvas");
+        c.width = im.naturalWidth; c.height = im.naturalHeight;
+        c.getContext("2d").drawImage(im, 0, 0);
+        dataUrl = c.toDataURL("image/png");
+      }
+    } else dataUrl = await srcToDataURL(assetValue("depth"));
+    if (!dataUrl) return setStatus("資產圖載入失敗，請重新整理後再送出。", "err");
+  } else dataUrl = compositeDataURL();
   await submitOrder(metadata, dataUrl, document.getElementById("submit"));
 };
 async function submitOrder(metadata, dataUrl, btn, extraImages) {
