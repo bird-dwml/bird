@@ -74,8 +74,8 @@ body{
 .summary .tag.style{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
 /* ===== Layout ===== */
 .layout{
-  flex:1;min-height:0;width:100%;max-width:1480px;margin:0 auto;
-  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr);
+  flex:1;min-height:0;width:100%;max-width:1680px;margin:0 auto;
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr) minmax(0,3fr);
   gap:16px;padding:16px 20px 20px;
 }
 .card{
@@ -369,6 +369,41 @@ body[data-mode="edit"].productView .inspector>.card:first-of-type .cardHead{disp
   border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-full);
   box-shadow:var(--shadow-2);padding:7px 14px;font-size:14px;font-weight:600;white-space:nowrap}
 #assetBar.show{display:flex}
+/* ===== 第一欄：商品圖類型 ===== */
+.typeNav{display:flex;flex-direction:column;gap:8px;min-height:0}
+.typeNav .cardHead{margin-bottom:2px}
+.typeList{display:flex;flex-direction:column;gap:7px;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.typeItem{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+  min-height:52px;padding:9px 13px;border-radius:var(--md-sys-shape-m);
+  border:1px solid var(--md-sys-color-outline-variant);
+  background:var(--md-sys-color-surface-container-low);color:var(--md-sys-color-on-surface)}
+.typeItem:hover{background:var(--md-sys-color-surface-container)}
+.typeItem.on{background:var(--md-sys-color-primary-container);
+  color:var(--md-sys-color-on-primary-container);border-color:transparent}
+.typeItem .tName{flex:1;font-size:15px;font-weight:700;white-space:nowrap}
+.typeItem .tUse{display:block;font-size:11.5px;font-weight:400;color:var(--md-sys-color-on-surface-variant);white-space:normal;line-height:1.35}
+.typeItem .tState{flex:none;font-size:11.5px;font-weight:700;border-radius:var(--md-sys-shape-full);padding:3px 9px;
+  background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+.typeItem.has .tState{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+.typeItem .tDot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--md-sys-color-outline-variant)}
+.typeItem.has .tDot{background:var(--md-sys-color-primary)}
+.editSubSwitch{display:none !important}
+/* 第三欄依類型顯示相關設定 */
+#assetActionCard{display:none}
+body[data-asset="depth"] #assetActionCard,body[data-asset="views"] #assetActionCard,
+body[data-asset="silhouette"] #assetActionCard,body[data-asset="original"] #assetActionCard{display:flex}
+body[data-asset="depth"] #mainCard,body[data-asset="views"] #mainCard,
+body[data-asset="silhouette"] #mainCard{display:none}
+body[data-mode="new"] #assetActionCard{display:none !important}
+body[data-mode="new"] #mainCard{display:flex !important}
+.assetActionBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.assetActionBtns button{flex:1}
+#assetActionDesc{font-size:13px;color:var(--md-sys-color-on-surface-variant);line-height:1.6}
+body:not([data-asset="animation"]) .transport .playGroup,
+body:not([data-asset="animation"]) .transport .fpsGroup{display:none}
+body[data-asset="depth"] #annoToggle,body[data-asset="views"] #annoToggle,
+body[data-asset="silhouette"] #annoToggle,body[data-asset="overview"] #annoToggle{display:none}
+body[data-mode="new"] .transport .playGroup,body[data-mode="new"] .transport .fpsGroup{display:none}
 /* ===== Mobile ===== */
 @media(max-width:900px){
   .appbar{padding:7px 14px;gap:10px}
@@ -376,7 +411,13 @@ body[data-mode="edit"].productView .inspector>.card:first-of-type .cardHead{disp
   .brand p{display:none}
   .brand .mark{width:34px;height:34px;border-radius:11px}
   .summary{display:none}
-  .layout{grid-template-columns:1fr;grid-template-rows:minmax(0,45%) minmax(0,55%);gap:9px;padding:9px 11px 11px}
+  .layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,34%) minmax(0,1fr);gap:8px;padding:9px 11px 11px}
+  .typeNav{padding:8px 10px}
+  .typeNav .cardHead{display:none}
+  .typeList{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
+  .typeItem{flex:none;width:auto;min-height:40px;padding:6px 12px;border-radius:var(--md-sys-shape-full)}
+  .typeItem .tUse{display:none}
+  .typeItem .tName{font-size:13.5px}
   .card{padding:10px 13px;border-radius:var(--md-sys-shape-m)}
   .cardHead{margin-bottom:7px;gap:7px;flex-wrap:wrap}
   .projGroup{gap:6px}
@@ -401,7 +442,7 @@ body[data-mode="edit"].productView .inspector>.card:first-of-type .cardHead{disp
   .inspector{gap:8px}
   .modeSwitch{padding:3px}
   .modeSwitch button{min-height:38px;font-size:14.5px}
-  .layout{grid-template-rows:minmax(0,37%) minmax(0,63%)}
+  .layout{grid-template-rows:auto minmax(0,32%) minmax(0,1fr)}
   .noteField textarea{min-height:46px}
   .projRow button{padding:6px 12px;font-size:13.5px;min-height:38px}
   .reqRow{margin-top:7px}
@@ -450,11 +491,11 @@ body[data-mode="edit"].productView .inspector>.card:first-of-type .cardHead{disp
   .variantRow select{min-height:36px}
   #assetBar{bottom:8px;padding:5px 10px;font-size:12.5px}
   #assetBarLabel{max-width:38vw;overflow:hidden;text-overflow:ellipsis}
-  body[data-mode="edit"].productView .layout{grid-template-rows:minmax(0,30%) minmax(0,70%)}
+  body[data-mode="edit"].productView .layout{grid-template-rows:auto minmax(0,26%) minmax(0,1fr)}
 }
 </style>
 </head>
-<body data-mode="edit">
+<body data-mode="edit" data-asset="portrait">
 <header class="appbar">
   <div class="brand">
     <span class="mark" aria-hidden="true">
@@ -470,7 +511,15 @@ body[data-mode="edit"].productView .inspector>.card:first-of-type .cardHead{disp
 </header>
 
 <main class="layout">
-  <!-- 左：舞台預覽 -->
+  <!-- 第一欄（2）：商品圖類型 -->
+  <nav class="card typeNav" aria-label="商品圖類型">
+    <div class="cardHead"><h2>商品圖類型</h2>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品圖類型" data-body="點選類型切換中間預覽與右邊設定：原圖、立繪（各風格變體）、剪影 SVG（雷切底板）、深度灰階圖（UV 浮雕）、三視圖（生成 3D 模型）、動畫（抽幀播放）、商品資產總覽（備齊狀態與產製）。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+    </div>
+    <div class="typeList" id="typeList" role="tablist" aria-label="商品圖類型清單"></div>
+  </nav>
+
+  <!-- 第二欄（5）：舞台預覽 -->
   <section class="card" aria-label="預覽舞台">
     <div class="cardHead">
       <h2 id="stageTitle">預覽</h2>
@@ -623,6 +672,12 @@ body[data-mode="edit"].productView .inspector>.card:first-of-type .cardHead{disp
       <div class="assetMatrix" id="assetMatrix"></div>
     </section>
 
+    <section class="card" id="assetActionCard" aria-label="資產操作">
+      <div class="cardHead"><h2 id="assetActionTitle">資產操作</h2></div>
+      <div id="assetActionDesc"></div>
+      <div class="assetActionBtns" id="assetActionBtns"></div>
+    </section>
+
     <div class="submitBar">
       <span class="step" id="stepSubmit">3</span>
       <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="送出製作" data-body="確認圈選、批註說明與選項後，按「送出製作」建立製作單；完成後會更新到專案清單。「下載標註圖」可先把圈選圖存到本機。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
@@ -669,6 +724,7 @@ function loadProjectAssets() {
   originalImg.src = proj.original || "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 }
 loadProjectAssets();
+let variantIdx = 0, viewSide = "front";
 let view = "立繪", action = 0, playing = true, fps = FPS[0], frameF = 0, lastT = performance.now();
 let img = null, strokes = [], current = null, baseProject = "", targetAction = "";
 let annotating = false, wasPlaying = true, editPaper = false;
@@ -683,12 +739,18 @@ const SIL_COLORS = [
   { value: "#1c1f1a", label: "黑" },
   { value: "#ffffff", label: "白" }
 ];
+function curSilhouette() {
+  if (!proj) return null;
+  const vs = projectVariants(proj);
+  const v = vs[Math.min(variantIdx, vs.length - 1)] || {};
+  return v.silhouette || proj.silhouette || null;
+}
 function updateSilhouette() {
   const wrap = document.getElementById("stageWrap");
-  const show = mode === "edit" && view === "剪影" && !!(proj && proj.silhouette);
+  const show = mode === "edit" && view === "剪影" && !!(proj && curSilhouette());
   wrap.classList.toggle("showSil", show);
   if (!show) return;
-  const sil = proj.silhouette;
+  const sil = curSilhouette();
   const svg = document.getElementById("silSvg");
   svg.setAttribute("viewBox", sil.viewBox);
   const path = document.getElementById("silPath");
@@ -736,8 +798,8 @@ SIL_COLORS.forEach(c => {
   silSwatches.appendChild(b);
 });
 document.getElementById("silDownload").onclick = () => {
-  if (!proj || !proj.silhouette) return;
-  const sil = proj.silhouette;
+  if (!proj || !curSilhouette()) return;
+  const sil = curSilhouette();
   const fill = silMode === "fill" ? silColor : "none";
   const stroke = silMode === "fill" ? "none" : silColor;
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + sil.viewBox +
@@ -752,31 +814,203 @@ document.getElementById("silDownload").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   setStatus("已下載「" + a.download + "」。", "ok");
 };
+let assetType = "portrait"; /* 第一欄所選商品圖類型 */
+const ASSET_TYPES = [
+  { id:"original", label:"原圖", use:"上傳參考照片" },
+  { id:"portrait", label:"立繪", use:"各風格變體主圖" },
+  { id:"silhouette", label:"剪影", use:"SVG・雷切底板" },
+  { id:"depth", label:"深度灰階圖", use:"UV 浮雕高度" },
+  { id:"views", label:"三視圖", use:"正／背／側・3D 模型" },
+  { id:"animation", label:"動畫", use:"影片抽幀播放" },
+  { id:"overview", label:"商品資產總覽", use:"備齊狀態與產製" }
+];
+function typeState(id) {
+  if (!proj) return ["未製作", false];
+  const vs = projectVariants(proj), v = vs[Math.min(variantIdx, vs.length - 1)] || {};
+  switch (id) {
+    case "original": return proj.original ? ["已有", true] : ["未製作", false];
+    case "portrait": return (v.portrait || proj.portrait) ? ["已有", true] : ["未製作", false];
+    case "silhouette": return curSilhouette() ? ["已有", true] : ["未製作", false];
+    case "depth": return v.depth ? ["已有", true] : ["未製作", false];
+    case "views": {
+      const n = ["front","back","side"].filter(k => (v.views || {})[k]).length;
+      return n === 3 ? ["備齊", true] : n ? [n + "/3", false] : ["未製作", false];
+    }
+    case "animation": return proj.sheet ? ["已有", true] : ["未製作", false];
+    case "overview": {
+      const ready = PRODUCT_TYPES.filter(t => t.needs.every(k => assetValue(k))).length;
+      return [ready + "/" + PRODUCT_TYPES.length + " 備齊", ready === PRODUCT_TYPES.length];
+    }
+  }
+  return ["", false];
+}
+function renderTypeNav() {
+  const box = document.getElementById("typeList");
+  if (!box) return;
+  box.innerHTML = "";
+  ASSET_TYPES.forEach(t => {
+    const [state, has] = typeState(t.id);
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "tab");
+    b.className = "typeItem" + (t.id === assetType ? " on" : "") + (has ? " has" : "");
+    b.setAttribute("aria-selected", t.id === assetType ? "true" : "false");
+    b.innerHTML = '<span class="tDot"></span><span class="tName">' + t.label +
+      '<span class="tUse">' + t.use + '</span></span>' +
+      '<span class="tState">' + state + "</span>";
+    b.onclick = () => setAssetType(t.id);
+    box.appendChild(b);
+  });
+}
+function stageTabBtn(label, on, fn) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = label;
+  if (on) b.className = "on";
+  b.onclick = fn;
+  tabs.appendChild(b);
+  return b;
+}
 function renderTabs() {
   tabs.innerHTML = "";
-  const head = (proj && proj.original ? ["原圖", "立繪"] : ["立繪"])
-    .concat(proj && proj.silhouette ? ["剪影"] : []);
-  const names = proj && proj.sheet ? head.concat(ACTIONS) : head;
-  names.forEach(name => {
-    const b = document.createElement("button");
-    b.textContent = name;
-    if (name === view) b.className = "on";
-    b.onclick = () => {
-      if (annotating) setAnnotating(false); /* 筆跡保留，切回該分頁仍顯示 */
-      view = name; frameF = 0;
-      if (ACTIONS.includes(name)) {
-        action = ACTIONS.indexOf(name); fps = FPS[action];
+  if (mode === "new") { updateSilhouette(); return; }
+  const vs = projectVariants(proj);
+  if (assetType === "portrait" || assetType === "overview") {
+    vs.forEach((v, i) => {
+      let lbl = v.style;
+      try { const st = STYLES.find(x => x.id === v.style); if (st) lbl = st.label; } catch (e) {}
+      stageTabBtn(lbl, i === variantIdx, () => {
+        if (annotating) setAnnotating(false);
+        variantIdx = i; view = "立繪";
+        portraitImg.src = v.portrait || proj.portrait;
+        document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
+        renderTabs(); renderTypeNav(); redrawAnno(); updateSilhouette();
+        if (typeof renderProduct === "function") renderProduct();
+      });
+    });
+  } else if (assetType === "views") {
+    [["front","正面"],["back","背面"],["side","側面"]].forEach(([k, label]) => {
+      stageTabBtn(label, k === viewSide, () => { viewSide = k; renderTabs(); showViewPreview(); renderAssetAction(); });
+    });
+  } else if (assetType === "animation") {
+    ACTIONS.forEach((name, i) => {
+      stageTabBtn(name, name === view, () => {
+        if (annotating) setAnnotating(false);
+        closeAssetPreview();
+        view = name; action = i; frameF = 0; fps = FPS[i];
         fpsEl.value = fps; fpsv.textContent = fps;
-      }
-      [...tabs.children].forEach(x => x.className = x.textContent === name ? "on" : "");
-      document.getElementById("loadForEditLabel").textContent =
-        ACTIONS.includes(name) ? "載入「" + name + "」批註" : "載入立繪批註";
-      redrawAnno();
-      updateSilhouette();
-    };
-    tabs.appendChild(b);
-  });
+        document.getElementById("loadForEditLabel").textContent = "載入「" + name + "」批註";
+        renderTabs(); redrawAnno(); updateSilhouette();
+      });
+    });
+  } else if (assetType === "silhouette") {
+    [["fill","填色"],["stroke","描邊"]].forEach(([m, label]) => {
+      stageTabBtn(label, m === silMode, () => {
+        silMode = m;
+        document.querySelectorAll("#silModeSeg button").forEach(x =>
+          x.classList.toggle("on", x.dataset.silmode === m));
+        renderTabs(); updateSilhouette();
+      });
+    });
+  } else {
+    const t = ASSET_TYPES.find(x => x.id === assetType);
+    stageTabBtn(t ? t.label : assetType, true, () => {});
+  }
   updateSilhouette();
+}
+function showViewPreview() {
+  const key = { front:"viewFront", back:"viewBack", side:"viewSide" }[viewSide];
+  const def = ASSET_DEFS.find(a => a.key === key);
+  if (assetValue(key)) { previewAsset(def); return; }
+  document.getElementById("assetPreview").classList.remove("show");
+  document.getElementById("assetBarLabel").textContent =
+    proj.name + "・" + def.label + "（未製作，右邊按產製）";
+  document.getElementById("assetDownload").style.display = "none";
+  document.getElementById("assetBar").classList.add("show");
+  previewDef = null;
+}
+function setAssetType(id) {
+  if (mode !== "edit") setMode("edit");
+  if (annotating) setAnnotating(false);
+  assetType = id;
+  document.body.dataset.asset = id;
+  const vs = projectVariants(proj);
+  const v = vs[Math.min(variantIdx, vs.length - 1)] || {};
+  if (id === "overview") {
+    closeAssetPreview(); view = "立繪";
+    portraitImg.src = v.portrait || proj.portrait;
+    setProductView(true);
+  } else {
+    setProductView(false);
+    if (id === "original") { closeAssetPreview(); view = "原圖"; }
+    else if (id === "portrait") {
+      closeAssetPreview(); view = "立繪";
+      portraitImg.src = v.portrait || proj.portrait;
+      document.getElementById("loadForEditLabel").textContent = "載入立繪批註";
+    }
+    else if (id === "silhouette") { closeAssetPreview(); view = "剪影"; }
+    else if (id === "depth") {
+      view = "立繪";
+      const def = ASSET_DEFS.find(a => a.key === "depth");
+      if (assetValue("depth")) previewAsset(def);
+      else {
+        document.getElementById("assetPreview").classList.remove("show");
+        document.getElementById("assetBarLabel").textContent = proj.name + "・深度灰階圖（未製作，右邊按產製）";
+        document.getElementById("assetDownload").style.display = "none";
+        document.getElementById("assetBar").classList.add("show");
+        previewDef = null;
+      }
+    }
+    else if (id === "views") { view = "立繪"; showViewPreview(); }
+    else if (id === "animation") {
+      closeAssetPreview();
+      if (!ACTIONS.includes(view)) { view = ACTIONS[0]; action = 0; }
+      fps = FPS[action]; fpsEl.value = fps; fpsv.textContent = fps;
+      document.getElementById("loadForEditLabel").textContent = "載入「" + view + "」批註";
+    }
+  }
+  document.getElementById("stageTitle").textContent =
+    (ASSET_TYPES.find(t => t.id === id) || {}).label || "預覽";
+  renderTabs(); renderTypeNav(); renderAssetAction(); redrawAnno(); updateSilhouette();
+}
+/* 第三欄：依類型顯示下載／產製等相關設定 */
+function renderAssetAction() {
+  const card = document.getElementById("assetActionCard");
+  if (!card || !proj) return;
+  const title = document.getElementById("assetActionTitle");
+  const desc = document.getElementById("assetActionDesc");
+  const btns = document.getElementById("assetActionBtns");
+  btns.innerHTML = "";
+  const mk = (label, cls, fn) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = cls; b.textContent = label; b.onclick = fn;
+    btns.appendChild(b); return b;
+  };
+  const v = currentVariant() || {};
+  if (assetType === "original") {
+    title.textContent = "原圖";
+    desc.textContent = "上傳的參考照片。批註修改請切到「立繪」載入批註；原圖可下載留存。";
+    mk("下載原圖", "tonal", () => triggerDownload(proj.original, proj.name + "-原圖.png"));
+  } else if (assetType === "silhouette") {
+    title.textContent = "剪影 SVG";
+    desc.textContent = "雷切／3D 列印底板用。舞台下方可切填色／描邊與顏色。";
+    mk("下載 SVG", "filled", () => document.getElementById("silDownload").click());
+  } else if (assetType === "depth") {
+    const def = ASSET_DEFS.find(a => a.key === "depth");
+    title.textContent = "深度灰階圖";
+    desc.textContent = assetValue("depth")
+      ? "黑白浮雕高度圖，交給 UV 印刷機製作立體浮雕冰貼。"
+      : "尚未製作。產製會以目前風格變體立繪產生黑白深度圖。";
+    if (assetValue("depth")) mk("下載深度圖", "filled", () => downloadAsset(def));
+    else mk("產製深度灰階圖", "filled", e => produceAsset(def, e.currentTarget));
+  } else if (assetType === "views") {
+    const key = { front:"viewFront", back:"viewBack", side:"viewSide" }[viewSide];
+    const def = ASSET_DEFS.find(a => a.key === key);
+    title.textContent = def.label;
+    desc.textContent = assetValue(key)
+      ? "給外部工具生成 3D 模型用，比例與特徵須與立繪一致。"
+      : "尚未製作。產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。";
+    if (assetValue(key)) mk("下載" + def.label, "filled", () => downloadAsset(def));
+    else mk("產製三視圖", "filled", e => produceAsset(def, e.currentTarget));
+  }
 }
 renderTabs();
 sel.onchange = () => {
@@ -1316,6 +1550,8 @@ function setMode(next) {
   document.getElementById("stepSubmit").textContent = next === "new" ? "2" : "3";
   syncStageUpload();
   syncRestyleType(); updateActionsLabel(); redrawAnno(); updateSilhouette();
+  if (next === "edit") setAssetType(assetType);
+  else { document.body.dataset.asset = "original"; renderTypeNav(); }
   setStatus(next === "new"
     ? (img ? "新製作：圖已在舞台，可圈選特徵，填名稱與風格後送出。"
            : "新製作：按左側舞台中央「上傳圖片」（或拖圖進來），再填名稱、選風格與動作。")
@@ -1351,7 +1587,6 @@ const ASSET_DEFS = [
     produceType: "確認定稿做動畫" },
   { key: "qr", label: "QR 觀看頁", use: "掃碼看動畫／解說", kind: "link" }
 ];
-let variantIdx = 0;
 function projectVariants(p) {
   if (!p) return [];
   if (Array.isArray(p.variants) && p.variants.length) return p.variants;
@@ -1459,7 +1694,7 @@ function renderProduct() {
   }
   mx.appendChild(srow);
 }
-variantSel.onchange = () => { variantIdx = +variantSel.value; renderProduct(); };
+variantSel.onchange = () => { variantIdx = +variantSel.value; renderProduct(); renderTabs(); renderTypeNav(); };
 function setProductView(on) {
   document.body.classList.toggle("productView", on);
   document.getElementById("subAnno").classList.toggle("on", !on);
@@ -1471,7 +1706,7 @@ function setProductView(on) {
 }
 document.getElementById("subAnno").onclick = () => setProductView(false);
 document.getElementById("subProduct").onclick = () => setProductView(true);
-sel.addEventListener("change", () => { variantIdx = 0; closeAssetPreview(); renderProduct(); });
+sel.addEventListener("change", () => { variantIdx = 0; closeAssetPreview(); renderProduct(); setAssetType(assetType); });
 /* 資產預覽（左舞台） */
 let previewDef = null;
 function previewAsset(def) {
@@ -1486,6 +1721,7 @@ function previewAsset(def) {
     return;
   }
   previewDef = def;
+  document.getElementById("assetDownload").style.display = "";
   document.getElementById("assetPreviewImg").src = assetValue(def.key);
   document.getElementById("assetPreview").classList.add("show");
   document.getElementById("assetBarLabel").textContent =
@@ -1576,6 +1812,7 @@ async function produceAsset(def, btn) {
   renderProduct();
 }
 renderProduct();
+setAssetType("portrait");
 
 /* ---------- 說明彈窗（! 圖示，hover / 點按） ---------- */
 const infoPop = document.getElementById("infoPop");
