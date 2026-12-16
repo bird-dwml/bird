@@ -1294,13 +1294,19 @@ button.mark{padding:0;min-height:42px}
 .driveLinkToggle input{width:17px;height:17px;accent-color:var(--pink-deep);cursor:pointer}
 #driveLinkWrap{display:flex;flex-direction:column;gap:7px}
 #driveLinkWrap[hidden]{display:none !important}
-#driveLinkWrap input[type="text"],#driveLinkWrap select{width:100%;box-sizing:border-box;
-  padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card-hi);
-  font:inherit;font-size:13.5px;color:var(--ink)}
-#driveLinkWrap .driveRow{display:flex;gap:7px}
-#driveLinkWrap .driveRow select{flex:0 0 104px}
-#driveLinkWrap .driveRow input{flex:1;min-width:0}
 #driveLinkHint{font-size:12px;line-height:1.55;color:var(--ink-soft)}
+@media (max-width:760px){
+  body.driveRig .styleBlock{display:none !important}
+  body.driveRig .layout{grid-template-rows:auto minmax(0,22%) minmax(0,1fr)}
+  body.driveRig .animMethod{margin-top:6px;gap:6px}
+  body.driveRig .animMethod>span{display:none}
+  body.driveRig #driveLinkHint{font-size:11.5px;line-height:1.45}
+  body.driveRig .noteField{margin-top:6px;flex:none}
+  body.driveRig .noteField textarea{flex:none}
+  body.driveRig .noteField textarea{height:38px;min-height:38px}
+  body.driveRig .actionsRow{margin-top:6px;gap:4px}
+  body.driveRig .checks label{min-height:28px;padding:3px 9px}
+}
 #driveLinkHint.err{color:#b22c2c}
 #driveLinkHint.ok{color:#186e42}
 /* 舞台已上傳模型資訊卡（不假裝 3D 預覽） */
@@ -1698,11 +1704,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
           <label class="driveLinkToggle"><input type="checkbox" id="driveLinkToggle">使用 Google Drive 檔案（大檔推薦）</label>
           <div id="driveLinkWrap" hidden>
             <button type="button" id="driveFolderOpen" class="tonal">開啟我的 Drive 資料夾</button>
-            <div class="driveRow">
-              <select id="driveLinkFormat" aria-label="模型格式"><option value="fbx">FBX</option><option value="glb">GLB</option></select>
-              <input type="text" id="driveLinkName" placeholder="檔名（選填，不填自動抓最新模型）" autocomplete="off" spellcheck="false">
-            </div>
-            <span id="driveLinkHint">按上方按鈕開你的 Drive 資料夾，把模型上傳進去，回來勾選後直接送出。資料夾共用維持「知道連結者可檢視」即可；製作端下載校驗後立即刪除原始檔，資料夾保持清空，製作單不附任何連結。</span>
+            <span id="driveLinkHint">開資料夾上傳模型，回來直接送出。製作端下載校驗後刪除原始檔，製作單不附連結。</span>
           </div>
           <div id="modelInfo" hidden>
             <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
@@ -2765,11 +2767,10 @@ function assetStatusText() {
   if (assetKey === "sheet") {
     if (animMethod === "rig3d") {
       const eff = driveLinkMode ? driveLinkModel() : modelFile;
-      return eff
-        ? "已備妥模型「" + eff.name + "」" + (driveLinkMode ? "（Google Drive 資料夾）" : "") +
-          "：勾選要綁骨的動作、寫批註後按「送出製作」將送出「外部3D綁骨動畫」單。"
-        : driveLinkMode
-        ? "外部 3D 綁骨：按「開啟我的 Drive 資料夾」上傳模型，回來勾選後送出綁骨單（不用貼連結）。"
+      return driveLinkMode
+        ? "外部 3D 綁骨：按「開啟我的 Drive 資料夾」上傳模型，勾選動作、寫批註後按「送出製作」送出綁骨單（不用貼連結）。"
+        : eff
+        ? "已備妥模型「" + eff.name + "」：勾選要綁骨的動作、寫批註後按「送出製作」將送出「外部3D綁骨動畫」單。"
         : "外部 3D 綁骨：上傳生成好的 GLB / FBX 模型，或勾「使用 Google Drive 檔案」用自己的 Drive 資料夾送單，勾選要綁骨的動作、寫批註後按「送出製作」。";
     }
     return assetValue("sheet")
@@ -3263,16 +3264,14 @@ function fmtBytes(n) {
 }
 function driveLinkModel() {
   if (!driveLinkMode) return null;
-  const format = document.getElementById("driveLinkFormat").value;
-  let name = document.getElementById("driveLinkName").value.trim();
-  if (name && !/\.(glb|fbx)$/i.test(name)) name += "." + format;
-  return { name: name || ("drive-folder-model." + format), size: null, format,
-           source: "google-drive-folder", drive_folder: true, name_explicit: !!name };
+  /* 實際檔名/格式由後端送單當下快照資料夾最新模型，不在前端假造檔卡 */
+  return { name: null, size: null, format: null,
+           source: "google-drive-folder", drive_folder: true };
 }
 function syncDriveLinkHint() {
   const hint = document.getElementById("driveLinkHint");
   hint.className = "";
-  hint.textContent = "按上方按鈕開你的 Drive 資料夾，把模型上傳進去，回來勾選後直接送出。資料夾共用維持「知道連結者可檢視」即可；製作端下載校驗後立即刪除原始檔，資料夾保持清空，製作單不附任何連結。";
+  hint.textContent = "開資料夾上傳模型，回來直接送出。製作端下載校驗後刪除原始檔，製作單不附連結。";
 }
 async function openDriveFolder() {
   const hint = document.getElementById("driveLinkHint");
@@ -3300,16 +3299,15 @@ function syncAnimMethod() {
   });
   document.getElementById("modelUpload").hidden = animMethod !== "rig3d";
   document.getElementById("driveLinkWrap").hidden = !driveLinkMode;
+  document.body.classList.toggle("driveRig", show && animMethod === "rig3d" && driveLinkMode);
   document.getElementById("modelPick").hidden = driveLinkMode;
-  const dlModel = driveLinkModel();
-  const effModel = driveLinkMode ? dlModel : modelFile;
+  const effModel = driveLinkMode ? null : modelFile;
   const info = document.getElementById("modelInfo");
   info.hidden = !effModel;
   if (effModel) {
     document.getElementById("modelName").textContent = effModel.name;
-    document.getElementById("modelSize").textContent = driveLinkMode
-      ? effModel.format.toUpperCase() + "・Google Drive 資料夾"
-      : effModel.format.toUpperCase() + "・" + fmtBytes(effModel.size);
+    document.getElementById("modelSize").textContent =
+      effModel.format.toUpperCase() + "・" + fmtBytes(effModel.size);
   }
   document.getElementById("modelPickLabel").textContent =
     modelFile ? "重新選擇 GLB / FBX 模型" : "上傳 GLB / FBX 模型";
@@ -3318,9 +3316,8 @@ function syncAnimMethod() {
   card.classList.toggle("show", showCard);
   if (showCard) {
     document.getElementById("modelStageName").textContent = effModel.name;
-    document.getElementById("modelStageMeta").textContent = driveLinkMode
-      ? effModel.format.toUpperCase() + "・Google Drive 檔案・待送出綁骨"
-      : effModel.format.toUpperCase() + "・" + fmtBytes(effModel.size) + "・待送出綁骨";
+    document.getElementById("modelStageMeta").textContent =
+      effModel.format.toUpperCase() + "・" + fmtBytes(effModel.size) + "・待送出綁骨";
   }
   const nl = document.getElementById("noteLabel");
   const note = document.getElementById("note");
@@ -3348,22 +3345,7 @@ document.getElementById("driveLinkToggle").onchange = e => {
   if (stageId === "animation" && assetKey === "sheet") setStatus(assetStatusText(), "ok");
 };
 document.getElementById("driveFolderOpen").onclick = openDriveFolder;
-["driveLinkName"].forEach(id =>
-  document.getElementById(id).addEventListener("input", () => {
-    syncDriveLinkHint(); syncAnimMethod(); updateSummary();
-  }));
-document.getElementById("driveLinkFormat").onchange = () => {
-  syncAnimMethod(); updateSummary();
-};
 document.getElementById("modelRemove").onclick = () => {
-  if (driveLinkMode) {
-    document.getElementById("driveLinkName").value = "";
-    document.getElementById("driveLinkToggle").checked = false;
-    driveLinkMode = false;
-    syncDriveLinkHint(); syncAnimMethod(); updateSummary();
-    setStatus("已取消使用 Google Drive 檔案，可改走上傳。", "ok");
-    return;
-  }
   modelFile = null;
   document.getElementById("modelFile").value = "";
   syncAnimMethod();
@@ -4126,8 +4108,7 @@ function buildSubmitMetadata() {
       animation_method: "external-3d-rig",
       model_file: (() => { const eff = driveLinkMode ? driveLinkModel() : modelFile;
         return eff ? { name: eff.name, size: eff.size, format: eff.format,
-          ...(driveLinkMode ? { source: "google-drive-folder", drive_folder: true,
-            name_explicit: !!eff.name_explicit } : {}) } : null; })(),
+          ...(driveLinkMode ? { source: "google-drive-folder", drive_folder: true } : {}) } : null; })(),
       variant_style: v.style || (proj && proj.style),
       style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
       species: (proj && proj.species) || undefined,
@@ -4479,8 +4460,7 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
     let modelPayload = null;
     if (model && model.drive_folder) {
       modelPayload = { name: model.name, size: model.size, format: model.format,
-        source: "google-drive-folder", drive_folder: true,
-        name_explicit: !!model.name_explicit };
+        source: "google-drive-folder", drive_folder: true };
       metadata.model_file = modelPayload;
     } else if (model && model.drive && model.file) {
       modelPayload = await driveUploadModel(model, metadata.project);

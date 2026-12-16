@@ -309,7 +309,7 @@ export default async function handler(req, res) {
     const mf = body.model_file || metadata.model_file;
     if (mf && (mf.parts || mf.content_base64 || mf.drive || mf.drive_folder)) {
       const ext = String(mf.format || "").toLowerCase();
-      if (!["glb", "fbx"].includes(ext)) {
+      if (!mf.drive_folder && !["glb", "fbx"].includes(ext)) {
         return res.status(400).json({ error: "model_file 格式須為 glb 或 fbx" });
       }
       if (mf.size && Number(mf.size) > (mf.drive || mf.drive_folder
@@ -327,11 +327,9 @@ export default async function handler(req, res) {
             "（請確認 Apps Script 已貼新版 Code.gs 並更新部署版本）" });
         }
         const files = (listed.files || []).filter(f => /\.(glb|fbx)$/i.test(f.name || ""));
-        const want = mf.name_explicit ? String(mf.name || "") : "";
-        const picked = want ? files.find(f => f.name === want) : files[0];
-        if (!picked) return res.status(400).json({ error: want
-          ? "Drive 資料夾裡找不到「" + want + "」，請確認已上傳完成再送出"
-          : "Drive 資料夾裡還沒有 GLB/FBX 模型，請先按「開啟我的 Drive 資料夾」上傳完成再送出" });
+        const picked = files[0];
+        if (!picked) return res.status(400).json({ error:
+          "Drive 資料夾裡還沒有 GLB/FBX 模型，請先按「開啟我的 Drive 資料夾」上傳完成再送出" });
         if (Number(picked.size) > DRIVE_MODEL_MAX_BYTES)
           return res.status(400).json({ error: "Drive 模型檔超過 600 MB 上限，請先減面／壓縮" });
         modelInfo = { name: String(picked.name).slice(0, 160),
