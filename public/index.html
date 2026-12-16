@@ -333,7 +333,7 @@ body[data-mode="new"] .fieldGrid[data-mode-show="new"]{display:grid !important}
 .reqRow{margin-top:10px}
 #styleRowWrap{display:none}
 body[data-mode="new"] #styleRowWrap{display:block}
-body[data-mode="edit"].restyle #styleRowWrap{display:block}
+body[data-mode="edit"].restyle #styleRowWrap{display:none}
 body[data-mode="new"] #tabs,body[data-mode="new"] .transport .playGroup,
 body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgGroup{display:none}
 /* ===== 商品資產（文創管線） ===== */
@@ -416,21 +416,25 @@ body[data-mode="new"] .transport .playGroup,body[data-mode="new"] .transport .fp
 .typeSection:first-child{margin-top:0}
 /* 資產頁籤列：預覽框外、舞台上方獨立一列 */
 .assetTabBar{flex:none;display:flex;align-items:center;gap:8px;min-height:42px;
-  margin-bottom:10px;padding:1px;overflow-x:auto;scrollbar-width:none}
+  margin-bottom:10px;padding:1px;overflow:hidden}
 .assetTabBar::-webkit-scrollbar{display:none}
 .assetTabBar.empty{display:none}
 body[data-mode="new"] .assetTabBar{display:none}
-#tabs{display:flex;align-items:center;gap:7px;flex:none}
-#tabs button{flex:none;min-height:40px;padding:7px 16px;font-size:14.5px;font-weight:500;
+#tabs{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 13px;font-size:14.5px;white-space:nowrap;font-weight:500;
   color:var(--md-sys-color-on-surface-variant);
   border:1px solid var(--md-sys-color-outline);border-radius:var(--md-sys-shape-full);
   background:var(--md-sys-color-surface-container-low)}
 #tabs button:hover{background:var(--md-sys-color-surface-container)}
 #tabs button.on{background:var(--md-sys-color-secondary-container);
   color:var(--md-sys-color-on-secondary-container);font-weight:700;border-color:transparent}
-#tabs button .tabState{font-size:10.5px;font-weight:700;margin-left:5px;opacity:.75}
-#portraitStyleSel{flex:none;width:auto;min-width:186px;max-width:238px;min-height:40px;
-  padding:7px 34px 7px 14px;font-size:14px;font-weight:600;
+#tabs button .tabDot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--md-sys-color-primary)}
+#tabs button.missing{color:var(--md-sys-color-on-surface-variant);opacity:.72}
+#tabs button.missing .tabDot{background:transparent;border:1.5px solid var(--md-sys-color-outline)}
+#tabs button.missing.on{opacity:1}
+#portraitStyleSel{flex:0 1 214px;width:214px;min-width:0;max-width:214px;min-height:40px;
+  padding:7px 30px 7px 12px;font-size:13.5px;text-overflow:ellipsis;font-weight:600;
   border-radius:var(--md-sys-shape-full);
   background:var(--md-sys-color-tertiary-container);
   color:var(--md-sys-color-on-tertiary-container);border-color:transparent}
@@ -438,6 +442,8 @@ body[data-mode="new"] .assetTabBar{display:none}
 body.annotating #actionSel{display:none !important}
 .transport .bgGroup{order:8;margin-left:auto}
 #loadForEdit{margin-left:auto;flex:none}
+#restyleStyleRow{margin-top:10px}
+#restyleStyleRow[hidden]{display:none !important}
 body[data-asset="qr"] #assetActionCard{display:flex}
 body[data-asset="qr"] #mainCard{display:none}
 body.productView #assetActionCard{display:none !important}
@@ -491,7 +497,6 @@ body[data-mode="new"] #actionSel{display:none !important}
   .assetTabBar{margin-bottom:7px;min-height:38px}
   #tabs button{min-height:36px;padding:5px 12px;font-size:13.5px}
   #portraitStyleSel{min-width:116px;max-width:134px;min-height:34px;font-size:12.5px;padding:5px 26px 5px 10px}
-  #tabs button .tabState{display:none}
   #origThumbWrap{max-width:calc(100% - 118px)}
   .origThumb{width:46px;height:34px}
   .origAdd{width:34px;height:34px;min-height:34px}
@@ -705,10 +710,13 @@ body[data-mode="new"] #actionSel{display:none !important}
       </div>
       <label class="field reqRow" data-mode-show="edit"><span>需求類型</span>
         <select id="reqType">
-          <option value="批註修改">批註修改</option>
+          <option value="批註修改">依批註修改</option>
           <option value="確認定稿做動畫">確認定稿做動畫</option>
           <option value="換風格重製">換風格重製</option>
         </select>
+      </label>
+      <label class="field reqRow" id="restyleStyleRow" data-mode-show="edit" hidden><span>立繪風格</span>
+        <select id="restyleStyleSel" aria-label="換風格重製的立繪風格"></select>
       </label>
     </section>
 
@@ -964,18 +972,18 @@ const PRODUCT_TYPES = [
 ];
 const ASSET_DEFS = [
   { key: "portrait", label: "立繪", use: "商品主圖・UV 印刷彩圖", kind: "image", ext: "png" },
-  { key: "silhouette", label: "剪影 SVG", use: "雷切／3D 列印底板", kind: "svg", ext: "svg" },
-  { key: "depth", label: "深度灰階圖", use: "UV 印刷立體浮雕高度", kind: "image", ext: "png",
+  { key: "silhouette", label: "剪影 SVG", tabLabel: "剪影", use: "雷切／3D 列印底板", kind: "svg", ext: "svg" },
+  { key: "depth", label: "深度灰階圖", tabLabel: "深度圖", use: "UV 印刷立體浮雕高度", kind: "image", ext: "png",
     produceType: "製作深度灰階圖" },
-  { key: "viewFront", label: "三視圖・正面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
+  { key: "viewFront", label: "三視圖・正面", tabLabel: "正面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
     produceType: "製作三視圖" },
-  { key: "viewBack", label: "三視圖・背面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
+  { key: "viewBack", label: "三視圖・背面", tabLabel: "背面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
     produceType: "製作三視圖" },
-  { key: "viewSide", label: "三視圖・側面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
+  { key: "viewSide", label: "三視圖・側面", tabLabel: "側面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
     produceType: "製作三視圖" },
-  { key: "sheet", label: "動畫分格圖", use: "影片抽幀動畫", kind: "image", ext: "webp",
+  { key: "sheet", label: "動畫分格圖", tabLabel: "動畫", use: "影片抽幀動畫", kind: "image", ext: "webp",
     produceType: "確認定稿做動畫" },
-  { key: "qr", label: "QR 觀看頁", use: "掃碼看動畫／解說", kind: "link" }
+  { key: "qr", label: "QR 觀看頁", tabLabel: "QR 頁", use: "掃碼看動畫／解說", kind: "link" }
 ];
 let assetType = "portrait"; /* 目前預覽資產（由商品頁籤決定） */
 let productId = "uv-relief"; /* 第一欄所選商品 */
@@ -998,6 +1006,11 @@ function assetKeyLabel(key) {
   if (key === "original") return "原圖";
   const d = ASSET_DEFS.find(a => a.key === key);
   return d ? d.label : key;
+}
+function assetTabLabel(key) {
+  if (key === "original") return "原圖";
+  const d = ASSET_DEFS.find(a => a.key === key);
+  return d ? (d.tabLabel || d.label) : key;
 }
 function assetKeyHas(key) {
   if (!proj) return false;
@@ -1043,11 +1056,14 @@ function renderTypeNav() {
       "需要：" + t.needs.map(assetKeyLabel).join("、"), state, has);
   });
 }
-function stageTabBtn(label, on, fn, stateTxt) {
+function stageTabBtn(label, on, fn, has) {
   const b = document.createElement("button");
   b.type = "button";
-  b.innerHTML = label + (stateTxt ? '<span class="tabState">' + stateTxt + "</span>" : "");
-  if (on) b.className = "on";
+  b.innerHTML = '<span class="tabDot" aria-hidden="true"></span>' + label;
+  b.classList.toggle("missing", !has);
+  b.title = label + (has ? "（已有）" : "（尚未製作）");
+  b.setAttribute("aria-label", b.title);
+  if (on) b.classList.add("on");
   b.onclick = fn;
   tabs.appendChild(b);
   return b;
@@ -1057,14 +1073,14 @@ function buildPortraitStyleSel() {
   const selEl = document.createElement("select");
   selEl.id = "portraitStyleSel";
   selEl.setAttribute("aria-label", "切換立繪風格");
-  selEl.title = "切換立繪風格（未製作的選了會切到換風格重製）";
+  selEl.title = "切換立繪風格（○ 為尚未製作，選了會切到換風格重製）";
   let styles = null;
   try { styles = STYLES; } catch (e) { styles = null; }
   if (styles) {
     styles.forEach(st => {
       const o = document.createElement("option");
       o.value = st.id;
-      o.textContent = st.label + (variantIndexForStyle(st.id) >= 0 ? "・已有" : "・未製作");
+      o.textContent = (variantIndexForStyle(st.id) >= 0 ? "● " : "○ ") + st.label;
       selEl.appendChild(o);
     });
   } else {
@@ -1084,8 +1100,8 @@ function renderTabs() {
   const needs = productNeeds();
   let portraitBtn = null;
   if (needs.length > 1) needs.forEach(key => {
-    const b = stageTabBtn(assetKeyLabel(key), key === assetKey,
-      () => setAssetKey(key), assetKeyHas(key) ? "已有" : "未製作");
+    const b = stageTabBtn(assetTabLabel(key), key === assetKey,
+      () => setAssetKey(key), assetKeyHas(key));
     if (key === "portrait") portraitBtn = b;
   });
   const showStyleSel = needs.some(k => VARIANT_ASSET_KEYS.includes(k));
@@ -1107,6 +1123,8 @@ function applyStyleSelection(styleId) {
   if (ss && ss.value !== styleId) ss.value = styleId;
   const os = document.getElementById("origStyleSel");
   if (os && os.options.length) os.value = styleId;
+  const rs = document.getElementById("restyleStyleSel");
+  if (rs && rs.options.length) rs.value = styleId;
   try { updateStyleDesc(); } catch (e) {}
   try { updateSummary(); } catch (e) {}
   if (mode !== "edit" || isOriginalView() || !proj) {
@@ -1556,6 +1574,14 @@ function updateStyleDesc() {
   if (window.__infoFor === b) showInfo(b);
 }
 styleSel.onchange = () => applyStyleSelection(styleSel.value);
+const restyleStyleSel = document.getElementById("restyleStyleSel");
+STYLES.forEach(st => {
+  const o = document.createElement("option");
+  o.value = st.id; o.textContent = st.label;
+  restyleStyleSel.appendChild(o);
+});
+restyleStyleSel.value = styleSel.value;
+restyleStyleSel.onchange = () => applyStyleSelection(restyleStyleSel.value);
 updateStyleDesc();
 /* 已載入既有專案且所選風格不同 → 自動切「換風格重製」；選回原風格 → 切回批註修改 */
 function baseProjectObj() {
@@ -1567,8 +1593,12 @@ function currentReqType() {
   return document.getElementById("reqType").value;
 }
 function syncRestyleType() {
-  document.body.classList.toggle("restyle",
-    mode === "edit" && document.getElementById("reqType").value === "換風格重製");
+  const on = mode === "edit" && document.getElementById("reqType").value === "換風格重製";
+  document.body.classList.toggle("restyle", on);
+  const row = document.getElementById("restyleStyleRow");
+  if (row) row.hidden = !on;
+  const rs = document.getElementById("restyleStyleSel");
+  if (rs && rs.options.length && rs.value !== styleSel.value) rs.value = styleSel.value;
 }
 function applyProjectStyle() {
   if (!proj) return;
@@ -1576,6 +1606,8 @@ function applyProjectStyle() {
   const sid = v.style || proj.style;
   if (sid && STYLES.some(st => st.id === sid)) {
     styleSel.value = sid; updateStyleDesc();
+    const rs = document.getElementById("restyleStyleSel");
+    if (rs && rs.options.length) rs.value = sid;
   }
 }
 
@@ -1960,7 +1992,7 @@ function updateSummary() {
     ? (document.getElementById("project").value.trim() || "新製作")
     : (proj ? proj.name : "編輯既有")) + '</span>');
   parts.push('<span class="tag style">' + currentStyle().label + '</span>');
-  parts.push('<span class="tag">' + currentReqType() + '</span>');
+  parts.push('<span class="tag">' + (currentReqType() === "批註修改" ? "依批註修改" : currentReqType()) + '</span>');
   el.innerHTML = parts.join("");
 }
 sel.addEventListener("change", updateSummary);
