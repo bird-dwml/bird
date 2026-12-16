@@ -732,6 +732,8 @@ body[data-viewkind="depth"] .transport .bgGroup{display:none}
 #emptyAsset .eHint{font-size:13.5px}
 /* 右欄依階段 */
 body[data-mode="edit"]:not([data-stage="portrait"]) #editModeCard{display:none !important}
+/* 立繪階段不勾動作：做動畫一律走流程 4 動畫階段 */
+body[data-mode="edit"][data-stage="portrait"] .actionsRow{display:none !important}
 body[data-stage="output"] #productCard{display:flex !important}
 body[data-stage="output"] #editModeCard,body[data-stage="output"] #mainCard,
 body[data-stage="output"] #assetActionCard,body[data-stage="output"] .submitBar{display:none !important}
@@ -1468,7 +1470,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
     </span>
     <div style="display:flex;align-items:center;gap:8px">
       <h1>手繪動物動畫工作台</h1>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="使用流程" data-body="上傳照片 → 手繪立繪 → 圈選批註 → 動畫製作。新動物先上傳照片送「製作手繪立繪」；立繪確認後圈選批註修改；定稿後送「確認定稿做動畫」。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="使用流程" data-body="上傳照片 → 手繪立繪 → 圈選批註 → 動畫製作。新動物先上傳照片送「製作手繪立繪」；立繪確認後圈選批註修改；定稿後到流程 4 動畫階段送動畫單。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
     </div>
   </div>
   <span class="sp"></span>
@@ -1586,7 +1588,6 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
       <label class="field reqRow" data-mode-show="edit"><span>需求類型</span>
         <select id="reqType">
           <option value="批註修改">依批註修改</option>
-          <option value="確認定稿做動畫">確認定稿做動畫</option>
           <option value="換風格重製">換風格重製</option>
         </select>
       </label>
@@ -3634,9 +3635,7 @@ function annotateAsset(key) {
     view = label; closeAssetPreview(); hideEmptyAsset();
     setEditorImage(im, !exists || key.startsWith("view"), label);
     annoAssetKey = key; annoBaseExists = exists;
-    if (exists || key !== "sheet")
-      document.getElementById("reqType").value = "批註修改";
-    else document.getElementById("reqType").value = "確認定稿做動畫";
+    document.getElementById("reqType").value = "批註修改";
     syncRestyleType(); updateActionsLabel(); updateSilhouette(); renderTabs();
     setStatus(exists
       ? "直接在「" + label + "」上圈出要改的地方，寫批註說明後按「送出製作」，將以「依批註修改」送出（asset=" + key + "）。"
@@ -3980,7 +3979,7 @@ function buildSubmitMetadata() {
     style: (() => { const st = currentStyle();
       return { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt }; })(),
     note: document.getElementById("note").value.trim(),
-    actions: derivedKind ? [] :
+    actions: (derivedKind || (mode === "edit" && stageId === "portrait")) ? [] :
       [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
     stroke_count: derivedKind
       ? (annoAssetKey === derivedKind ? strokes.length : 0)
