@@ -2769,6 +2769,8 @@ function draw(t) {
     if (!annotating) return;
     hideEmptyAsset();
   }
+  /* 資產覆層（深度圖/三視圖等 DOM img）顯示時，canvas 不再畫立繪，避免透明處疊出兩張圖 */
+  if (document.getElementById("assetPreview").classList.contains("show") && !annotating) return;
   if (mode === "edit" && view === "剪影" && !(img && annoAssetKey === "silhouette")) return; /* SVG 剪影由 #silWrap 呈現；批註時改畫點陣剪影＋筆跡 */
   if (img && (annotating || strokesVisible() || mode === "new" || (annoAssetKey && view === annoView))) {
     const dims = imgDims(img);
