@@ -1386,8 +1386,8 @@ body[data-stage="output"] #origEditCard{display:none !important}
 #deleteProjectBtn{color:#b3261e}
 .flowHead #deleteProjectBtn{width:34px;height:34px;min-height:34px}
 .flowHead{flex-wrap:nowrap}
-.stageRow{display:flex;align-items:stretch;gap:6px;position:relative}
-.stageRow .stageItem{flex:1;min-width:0;width:auto}
+.stageRow{display:flex;align-items:stretch;position:relative}
+.stageRow .stageItem{flex:1;min-width:0;width:auto;padding-right:42px}
 .stageRow .stageItem::after{display:none}
 .stageRow:not(:last-child) .stageItem::after{display:block}
 .stageRow:nth-child(1){--st:var(--peach);--st-soft:var(--peach-soft);--st-deep:var(--peach-deep)}
@@ -1395,9 +1395,10 @@ body[data-stage="output"] #origEditCard{display:none !important}
 .stageRow:nth-child(3){--st:var(--sky);--st-soft:var(--sky-soft);--st-deep:var(--sky-deep)}
 .stageRow:nth-child(4){--st:var(--lav);--st-soft:var(--lav-soft);--st-deep:var(--lav-deep)}
 .stageRow:nth-child(5){--st:var(--mint);--st-soft:var(--mint-soft);--st-deep:var(--mint-deep)}
-.stageDots{flex:none;width:34px;min-height:34px;align-self:center;padding:0;display:grid;place-items:center;
-  border-radius:999px;border:1px solid var(--line);background:var(--card-hi);color:var(--ink-soft);font-size:18px;line-height:1}
-.stageDots:hover,.stageDots[aria-expanded="true"]{background:var(--pink-soft);color:var(--ink)}
+.stageDots{position:absolute;right:7px;top:50%;transform:translateY(-50%);z-index:2;
+  width:27px;height:38px;min-height:38px;padding:0;display:grid;place-items:center;
+  border-radius:999px;border:1px solid transparent;background:transparent;color:var(--ink-soft);font-size:22px;line-height:1}
+.stageDots:hover,.stageDots[aria-expanded="true"]{background:var(--st-soft,var(--pink-soft));color:var(--ink)}
 #stageMenu{position:fixed;z-index:300;display:none;min-width:210px;max-width:min(300px,calc(100vw - 24px));
   max-height:min(70vh,460px);overflow:auto;padding:6px;border-radius:14px;border:1px solid var(--line);
   background:var(--card-hi);color:var(--ink);box-shadow:0 18px 44px -12px rgba(0,0,0,.35)}
@@ -1408,7 +1409,7 @@ body[data-stage="output"] #origEditCard{display:none !important}
 #stageMenu button:hover{background:#fdf0ee}
 #stageMenu button:disabled{color:var(--ink-soft);cursor:default}
 #stageMenu button:disabled:hover{background:transparent}
-@media(max-width:900px){.stageRow{flex:none}.stageDots{width:32px}}
+@media(max-width:900px){.stageRow{flex:none}.stageRow .stageItem{padding-right:36px}.stageDots{right:4px;width:25px;height:32px;min-height:32px}}
 button.dangerBtn{flex:1;border:1px solid #e5a49e;background:#fdf0ee;color:#9c1f16}
 button.dangerBtn:hover{background:#fbe3df}
 .delModal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(40,20,25,.45);padding:18px}
@@ -2356,7 +2357,7 @@ function renderTypeNav() {
     row.className = "stageRow";
     const dots = document.createElement("button");
     dots.type = "button"; dots.className = "stageDots";
-    dots.textContent = "⋯";
+    dots.textContent = "⋮";
     dots.setAttribute("aria-label", st.label + "更多選項（刪除產出）");
     dots.setAttribute("aria-haspopup", "menu");
     dots.setAttribute("aria-expanded", "false");
