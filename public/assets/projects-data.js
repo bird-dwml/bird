@@ -22,5 +22,18 @@ window.PROJECTS=[
     silhouette:window.TEAL_SILHOUETTE,depth:window.TEAL_DEPTH,
     views:{front:"",back:"",side:""}}],
   species:{scientific:"Anas crecca",wiki:"",features:[],verified:false},
+  qr:{url:"",status:"規劃中"}},
+ {name:"東方澤鵟",style:"realistic-watercolor",
+  portrait:window.HARRIER_PORTRAIT,original:window.HARRIER_ORIGINAL,
+  originals:[{src:window.HARRIER_ORIGINAL,label:"主圖",role:"main"}],
+  silhouette:window.HARRIER_SILHOUETTE,sheet:"",
+  actions:["飛行"],
+  variants:[{style:"realistic-watercolor",portrait:window.HARRIER_PORTRAIT,
+    silhouette:window.HARRIER_SILHOUETTE,depth:window.HARRIER_DEPTH,
+    views:{front:"",back:"",side:""}}],
+  species:{scientific:"Circus spilonotus",
+    wiki:"https://zh.wikipedia.org/wiki/%E7%99%BD%E8%85%B9%E9%B9%9E",
+    features:["雌鳥型斑駁褐色（非雄鳥黑白灰）","頭頸淡皮黃色密布褐色縱紋、顏盤輪廓","飛羽灰褐色具深色橫帶、翼尖深色","尾褐色具深色橫帶","喙灰色、蠟膜與腳黃色","雙翼淺V形飛行姿態"],
+    verified:true},
   qr:{url:"",status:"規劃中"}}
 ];
