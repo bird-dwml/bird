@@ -2172,6 +2172,7 @@ const ICONS = {
   viewSide:_ic('<circle cx="12" cy="12" r="7"/><path d="M12 5v14"/>'),
   sheet:_ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 15h4M17 10h4M17 15h4"/>'),
   animation:_ic('<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5Z"/>'),
+  rig:_ic('<circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V14M5 10.5 12 12l7-1.5M12 14l-3.5 6M12 14l3.5 6"/><circle cx="5" cy="10.5" r="1.3"/><circle cx="19" cy="10.5" r="1.3"/><circle cx="8.5" cy="20" r="1.3"/><circle cx="15.5" cy="20" r="1.3"/>'),
   qr:_ic('<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><path d="M13 13h3v3h-3zM19 16v4h-4"/>'),
   magnet:_ic('<path d="M7 3v9a5 5 0 0 0 10 0V3"/><path d="M7 3h4v5H7zM13 3h4v5h-4z"/>'),
   cube:_ic('<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'),
@@ -2195,7 +2196,7 @@ function infoBtnHTML(title, body) {
 const PRODUCT_TYPES = [
   { id: "uv-relief", label: "冰貼浮雕", needs: ["portrait", "silhouette", "depth"] },
   { id: "print-3d", label: "3D 列印公仔", needs: ["viewFront", "viewBack", "viewSide"] },
-  { id: "anim-qr", label: "動畫 QR", needs: ["sheet", "qr"] }
+  { id: "anim-qr", label: "動畫 QR", needs: ["sheet", "rig", "qr"] }
 ];
 const ASSET_DEFS = [
   { key: "portrait", label: "立繪", use: "商品主圖・UV 印刷彩圖", kind: "image", ext: "png" },
@@ -2216,6 +2217,7 @@ const ASSET_DEFS = [
   { key: "viewSideDepth", label: "三視圖・側面深度圖", tabLabel: "深度圖", use: "側面自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
   { key: "sheet", label: "動畫分格圖", tabLabel: "動畫", use: "影片抽幀或外部 3D 綁骨動畫", kind: "image", ext: "webp",
     produceType: "確認定稿做動畫" },
+  { key: "rig", label: "綁骨動畫", tabLabel: "綁骨", use: "外部 3D 模型綁骨・QR 頁播放 3D 動畫", kind: "link" },
   { key: "qr", label: "QR 觀看頁", tabLabel: "QR 頁", use: "掃碼看動畫（抽幀／3D 綁骨）／解說", kind: "link" }
 ];
 /* 目前頁籤是尚未製作、且可由下方「送出製作」直接產製的資產（深度圖／三視圖／動畫）；
@@ -2253,7 +2255,7 @@ const STAGES = [
 function stageForAssetKey(key) {
   if (isViewDerivedKey(key)) return "views";
   return { original:"original", portrait:"portrait", silhouette:"portrait", depth:"portrait",
-    viewFront:"views", viewBack:"views", viewSide:"views", sheet:"animation", qr:"animation" }[key] || "portrait";
+    viewFront:"views", viewBack:"views", viewSide:"views", sheet:"animation", rig:"animation", qr:"animation" }[key] || "portrait";
 }
 function hasCurrentPortrait() {
   return mode === "edit" && !!proj && !pendingStyleId && !!assetValue("portrait");
@@ -2276,6 +2278,8 @@ function assetValueForStyle(key, styleId) {
     case "viewBack": return viewEntry("back", v).image;
     case "viewSide": return viewEntry("side", v).image;
     case "sheet": return pendingStyleId ? "" : (proj.sheet || "");
+    case "rig": return pendingStyleId ? "" : (((proj.qr || {}).playback === "3d" ||
+      proj.animation_method === "external-3d-rig") ? ((proj.qr || {}).url || "rig") : "");
     case "qr": return pendingStyleId ? "" : ((proj.qr || {}).url || "");
     default: return "";
   }
@@ -4401,6 +4405,8 @@ function assetValue(key) {
     case "viewBackDepth": return viewEntry("back", v).depth;
     case "viewSideDepth": return viewEntry("side", v).depth;
     case "sheet": return proj.sheet || "";
+    case "rig": return ((proj.qr || {}).playback === "3d" ||
+      proj.animation_method === "external-3d-rig") ? ((proj.qr || {}).url || "rig") : "";
     case "qr": return (proj.qr || {}).url || "";
     default: return "";
   }
@@ -4482,7 +4488,13 @@ function renderProduct() {
               (val ? "，可直接下載。" : "，點「去製作」跳回對應階段補齊。"));
           const b = document.createElement("button");
           b.type = "button";
-          if (val && def.kind === "link") {
+          if (key === "rig" && val && val !== "rig") {
+            b.className = "tonal"; b.innerHTML = ICONS.external + "開啟";
+            b.onclick = () => window.open(val, "_blank", "noopener");
+          } else if (key === "rig" && val) {
+            b.className = "tonal"; b.innerHTML = ICONS.make + "查看";
+            b.onclick = () => { setStage("animation", "sheet"); setAnimMethod("rig3d"); };
+          } else if (val && def.kind === "link") {
             b.className = "tonal"; b.innerHTML = ICONS.external + "開啟";
             b.onclick = () => window.open(val, "_blank", "noopener");
           } else if (val) {
@@ -4491,6 +4503,8 @@ function renderProduct() {
           } else {
             b.className = "outlined"; b.innerHTML = ICONS.make + "去製作";
             b.onclick = () => {
+              if (key === "rig") { setStage("animation", "sheet"); setAnimMethod("rig3d");
+                setStatus("外部 3D 綁骨：上傳 GLB / FBX 模型、勾選動作後送出製作。", "ok"); return; }
               const target = stageForAssetKey(key);
               if (stageLocked(target)) {
                 setStage("portrait", "portrait");
@@ -4501,38 +4515,6 @@ function renderProduct() {
           row.appendChild(b);
           inner.appendChild(row);
         });
-        if (t.id === "print-3d") {
-          /* 三面自動衍生剪影/深度圖：加分顯示，不擋 3D 列印備齊判定 */
-          VIEW_SIDES.forEach(sd => {
-            const entry = viewEntry(sd);
-            const faceDef = ASSET_DEFS.find(a => a.key === viewFaceKey(sd));
-            const row = document.createElement("div");
-            row.className = "checkRow" + ((entry.silhouette && entry.depth) ? " has" : "");
-            const state = !entry.image ? "待三視圖"
-              : (entry.silhouette && entry.depth) ? "已有"
-              : "缺" + (!entry.silhouette ? "剪影" : "") + (!entry.depth ? "深度圖" : "");
-            row.innerHTML = iconSpan("silhouette", true) +
-              '<span class="cAsset">' + faceDef.tabLabel + "衍生</span>" +
-              '<span class="cStateChip">' + state + "</span>" +
-              infoBtnHTML(faceDef.label + "衍生",
-                "三視圖裁切後自動延伸產生：剪影 SVG（雷切／列印底板）＋深度灰階圖（UV 浮雕）。加分資產，不影響 3D 列印備齊判定。");
-            [["silhouette","剪影"],["depth","深度圖"]].forEach(([kind,lab]) => {
-              const b = document.createElement("button");
-              b.type = "button"; b.className = "tonal";
-              b.innerHTML = ICONS.download + lab;
-              const dKey = viewDerivedKey(sd, kind);
-              b.disabled = !assetValue(dKey);
-              if (!assetValue(dKey)) b.style.opacity = ".45";
-              b.onclick = () => {
-                if (kind === "silhouette") { setStage("views", viewFaceKey(sd)); setViewKind("silhouette");
-                  setTimeout(() => document.getElementById("silDownload").click(), 60); }
-                else downloadAsset(ASSET_DEFS.find(a => a.key === dKey));
-              };
-              row.appendChild(b);
-            });
-            inner.appendChild(row);
-          });
-        }
         if (!missing.length) {
           const dl = document.createElement("button");
           dl.type = "button"; dl.className = "filled dlAll";
