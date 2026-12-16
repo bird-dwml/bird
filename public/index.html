@@ -1469,10 +1469,45 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 .inspector .cardHead>button.tonal{order:98;margin-left:auto;align-self:center;flex:none}
 .inspector .cardHead:has(>button.tonal:not([hidden]))>.infoBtn{margin-left:0}
 .inspector .cardHead:has(>button.tonal[hidden])>.infoBtn{margin-left:auto}
+/* ===== 密碼門 ===== */
+#pwGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(1000px 560px at 15% -10%,var(--bg1) 0%,transparent 60%),
+    radial-gradient(820px 460px at 110% 110%,var(--mint-soft) 0%,transparent 55%),var(--cream)}
+#pwGate[hidden]{display:none}
+.pwCard{width:min(380px,100%);text-align:center;padding:36px 32px 30px;border-radius:24px;
+  background:linear-gradient(180deg,var(--card-hi),var(--card-lo));border:1px solid var(--line);
+  box-shadow:0 18px 48px -18px rgba(var(--sh-rgb),.45)}
+.pwCard .pwMark{width:56px;height:56px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;
+  background:var(--pink-deep);color:var(--white);box-shadow:var(--shadow-1)}
+.pwCard h2{margin:0 0 6px;font-size:21px;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;color:var(--title)}
+.pwCard p{margin:0 0 20px;font-size:13.5px;color:var(--ink-soft)}
+.pwCard input{width:100%;padding:11px 16px;font-size:17px;text-align:center;letter-spacing:.35em;
+  border-radius:999px;border:1.5px solid var(--line);background:var(--card-hi);color:var(--ink);outline:none}
+.pwCard input:focus{border-color:var(--pink-deep);box-shadow:0 0 0 3px var(--pink-soft)}
+.pwCard button{width:100%;margin-top:14px;padding:11px 18px;font-size:15.5px;border:none;cursor:pointer;
+  border-radius:999px;background:var(--pink-deep);color:var(--white);
+  font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;box-shadow:var(--shadow-1)}
+.pwCard button:hover{filter:brightness(1.06)}
+.pwErr{min-height:20px;margin-top:12px;font-size:13px;color:#b3261e}
+.pwCard.shake{animation:pwShake .4s}
+@keyframes pwShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#lockBtn{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;cursor:pointer;
+  background:var(--card-hi);border:1px solid var(--line);color:var(--pink-deep);box-shadow:var(--shadow-soft)}
+#lockBtn:hover{border-color:var(--pink-deep)}
 </style>
 <script>try{var t=localStorage.getItem("handdrawn-theme");if(t&&t!=="macaron")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-mode="edit" data-asset="portrait" data-stage="portrait">
+<div id="pwGate" role="dialog" aria-modal="true" aria-label="密碼驗證">
+  <form class="pwCard" id="pwForm">
+    <div class="pwMark"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8c-5.5-.6-11 2.2-13.7 7.1C4.4 14.7 3.6 19 3.4 20.6c1.6-.2 5.9-1 9.7-3.1 4.9-2.7 7.7-8.2 7.1-13.7Z"/><path d="M3.4 20.6C6 15.5 10.5 10.5 16 6.5"/></svg></div>
+    <h2>手繪動物動畫工作台</h2>
+    <p>請輸入密碼進入</p>
+    <input type="password" id="pwInput" inputmode="numeric" autocomplete="current-password" aria-label="密碼" placeholder="••••••••">
+    <button type="submit">進入工作台</button>
+    <div class="pwErr" id="pwErr" role="alert"></div>
+  </form>
+</div>
 <header class="appbar">
   <div class="brand">
     <span class="markWrap">
@@ -1494,6 +1529,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 
     <button type="button" id="trashBtn" aria-label="回收筒（已刪除項目，可還原）" title="回收筒（已刪除項目，可還原）"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 5.2 4h13.6L21 9.5"/><path d="M3 9.5h18V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 4.6-1.6M14.5 17.5a2.8 2.8 0 0 1-4.6 1.6"/><path d="M14.3 9.6v2.6h-2.6M9.7 21.4v-2.6h2.6"/></svg><span id="trashCount"></span></button>
     <button type="button" id="newBtn" class="filled">新製作</button>
+    <button type="button" id="lockBtn" aria-label="鎖定（登出）" title="鎖定（登出）"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button>
   </div>
 </header>
 
@@ -4155,9 +4191,11 @@ async function prepareSubmitImages(rawImages, maxEdge, quality) {
 async function postSubmit(payload) {
   const r = await fetch("/api/submit", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json",
+      "X-Workbench-Auth": window.__wbAuth || "" },
     body: JSON.stringify(payload)
   });
+  if (r.status === 401 && window.__wbLock) window.__wbLock();
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
     const err = new Error(data.error || ("HTTP " + r.status));
@@ -5684,6 +5722,37 @@ if(proj&&hiddenProjects().has(proj.name)){
 }
 
 window.__trashState=()=>({trash,perm});
+})();
+</script>
+<script>
+/* ===== 密碼門：雜湊驗證，登入狀態存 localStorage ===== */
+(function(){
+  var HASH="4fc53e8e2a35743bf0c215ac06b8be4c148af19baf3815ee4790ec8b5e3da94e";
+  var KEY="handdrawn-auth";
+  var gate=document.getElementById("pwGate"),form=document.getElementById("pwForm"),
+      input=document.getElementById("pwInput"),err=document.getElementById("pwErr");
+  function unlock(){window.__wbAuth=HASH;gate.hidden=true;}
+  window.__wbLock=function(){
+    try{localStorage.removeItem(KEY)}catch(e){}
+    window.__wbAuth="";gate.hidden=false;input.value="";err.textContent="";
+    setTimeout(function(){input.focus()},50);
+  };
+  try{if(localStorage.getItem(KEY)===HASH)unlock();}catch(e){}
+  if(!gate.hidden)setTimeout(function(){input.focus()},50);
+  document.getElementById("lockBtn").addEventListener("click",window.__wbLock);
+  form.addEventListener("submit",async function(e){
+    e.preventDefault();
+    var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(input.value));
+    var hex=[].map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,"0")}).join("");
+    if(hex===HASH){
+      try{localStorage.setItem(KEY,HASH)}catch(e2){}
+      err.textContent="";unlock();
+    }else{
+      err.textContent="密碼錯誤，請再試一次";
+      form.classList.remove("shake");void form.offsetWidth;form.classList.add("shake");
+      input.select();
+    }
+  });
 })();
 </script>
 </body>

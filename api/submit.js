@@ -40,9 +40,15 @@ async function gh(path, token, options = {}) {
   return data;
 }
 
+const AUTH_HASH =
+  "4fc53e8e2a35743bf0c215ac06b8be4c148af19baf3815ee4790ec8b5e3da94e";
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "method_not_allowed" });
+  }
+  if ((req.headers["x-workbench-auth"] || "") !== AUTH_HASH) {
+    return res.status(401).json({ error: "unauthorized：請先在工作台輸入密碼登入" });
   }
   const token = process.env.GITHUB_TOKEN;
   const owner = process.env.GITHUB_OWNER;
