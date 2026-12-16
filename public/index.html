@@ -1142,8 +1142,13 @@ button.mark .themeDots i:nth-child(3){background:var(--sky)}
   --btn-shadow-hover:0 8px 18px -8px rgba(var(--ac-rgb),.55);
 }
 /* 內文：黑體 400 */
-body,input,select,textarea,option,optgroup{
+body,input,textarea{
   font-family:var(--font-body);font-weight:400}
+/* 下拉選單（含頂欄專案/風格、需求類型、動作）：襯線 900 */
+select,option,optgroup,
+.headControls select,#projectSel,#styleSel,#actionSel,#reqType,
+#portraitStyleSel,.variantRow select,.reqRow select{
+  font-family:var(--font-title);font-weight:900}
 body{line-height:1.55}
 p,small,.tUse,.tDesc,.eHint,.dropHint,.flowNote,.cardHead .sub,
 .checkRow .cAsset small,.assetRow .aUse,.currentStyle small,#status{
