@@ -1028,6 +1028,26 @@ input[type=range],input[type=checkbox],input[type=radio]{accent-color:#e86a92}
 #infoPop h3{color:var(--pink-deep)}
 #infoPop p{color:var(--ink-soft)}
 .stageItem.on.done .stageNum{background:var(--st);color:#4a3a42;border-color:var(--st)}
+
+/* ===== 批註框拉滿高度＋未製作空狀態覆蓋修正 ===== */
+/* tooltip 定位規則曾把 #emptyAsset 改成 relative，空狀態只剩標題高、立繪從下方露出 */
+#emptyAsset{position:absolute;inset:0;z-index:4}
+/* 右欄批註卡撐滿剩餘高度，textarea 吃掉卡內剩餘空間，不留大片空白 */
+#assetActionCard:has(>.assetNoteWrap:not([hidden])),
+body[data-asset="original"] #assetActionCard{flex:1 1 auto;min-height:0}
+.origExtras{flex:1 1 auto;min-height:0}
+.assetNoteWrap{flex:1 1 auto;min-height:0}
+.noteField{flex:1 1 auto;min-height:0}
+.noteField>span{flex:none}
+.noteField textarea{flex:1 1 auto;height:auto;min-height:64px}
+.origExtras textarea{height:auto;min-height:64px}
+.assetActionBtns{flex:none}
+@media(max-height:780px) and (min-width:901px){
+  .noteField textarea,.origExtras textarea{min-height:44px}
+}
+@media(max-width:900px){
+  .noteField textarea,.origExtras textarea{min-height:40px}
+}
 </style>
 </head>
 <body data-mode="edit" data-asset="portrait" data-stage="portrait">
@@ -2101,8 +2121,9 @@ function redrawAnno() {
 }
 document.getElementById("annoExit").onclick = () => {
   setAnnotating(false);
+  /* 無筆跡離開批註：回到該資產原本預覽（未製作顯示空狀態，不留立繪底圖） */
+  if (mode === "edit" && !strokes.length) showAssetKey();
   updateSilhouette();
-  if (pendingStyleId && mode === "edit" && assetKey === "portrait") showAssetKey();
   const pdExit = missingProduceDef();
   setStatus(strokes.length
     ? "已圈選 " + strokes.length + " 處" +
@@ -2116,6 +2137,12 @@ function draw(t) {
   lastT = t;
   sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   sctx.clearRect(0, 0, stageW, stageH);
+  /* 未製作空狀態：非批註時不畫立繪/分格圖充數，只留空狀態引導；
+     批註時底圖完整 contain（fitRect）且不與「尚未製作」標題重疊 */
+  if (document.getElementById("emptyAsset").classList.contains("show")) {
+    if (!annotating) return;
+    hideEmptyAsset();
+  }
   if (mode === "edit" && view === "剪影" && !(img && annoAssetKey === "silhouette")) return; /* SVG 剪影由 #silWrap 呈現；批註時改畫點陣剪影＋筆跡 */
   if (img && (annotating || strokesVisible() || mode === "new" || (annoAssetKey && view === annoView))) {
     const dims = imgDims(img);
