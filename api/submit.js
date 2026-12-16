@@ -7,7 +7,9 @@
 // 最終送單 images[] 只帶已上傳路徑；也支援舊版單次 images[] base64 與
 // model_file.content_base64 直接 binary。
 export const config = { maxDuration: 60 };
-const MODEL_MAX_BYTES = 20 * 1024 * 1024;
+const MODEL_MAX_BYTES = 20 * 1024 * 1024; /* repo 分段路徑上限 */
+const DRIVE_MODEL_MAX_BYTES = 600 * 1024 * 1024; /* Drive 直傳上限 */
+import { createHmac } from "node:crypto";
 
 function slugify(s) {
   const slug = String(s || "project")
@@ -69,6 +71,17 @@ export default async function handler(req, res) {
   }
 
   const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+
+  /* Drive 大檔直傳：密碼門通過後發 2 小時 HMAC token，前端直傳 Apps Script。
+     需 Vercel env：DRIVE_UPLOAD_URL（Apps Script /exec）、DRIVE_UPLOAD_SECRET（與腳本屬性相同） */
+  if (body.drive_upload_token) {
+    const url = process.env.DRIVE_UPLOAD_URL, secret = process.env.DRIVE_UPLOAD_SECRET;
+    if (!url || !secret) return res.status(501).json({
+      error: "Drive 大檔直傳尚未設定（缺 DRIVE_UPLOAD_URL / DRIVE_UPLOAD_SECRET），請先完成 Apps Script 部署授權" });
+    const exp = Date.now() + 2 * 3600 * 1000;
+    const sig = createHmac("sha256", secret).update(String(exp)).digest("hex");
+    return res.status(200).json({ ok: true, url, token: exp + "." + sig, exp });
+  }
 
   const commitFile = async (path, message, contentB64) => {
     const put = await gh(
@@ -269,15 +282,26 @@ export default async function handler(req, res) {
     // 外部 3D 模型檔：分段路徑（前端已分段上傳）或直接 binary 欄位
     let modelInfo = null;
     const mf = body.model_file || metadata.model_file;
-    if (mf && (mf.parts || mf.content_base64)) {
+    if (mf && (mf.parts || mf.content_base64 || mf.drive)) {
       const ext = String(mf.format || "").toLowerCase();
       if (!["glb", "fbx"].includes(ext)) {
         return res.status(400).json({ error: "model_file 格式須為 glb 或 fbx" });
       }
-      if (mf.size && Number(mf.size) > MODEL_MAX_BYTES) {
-        return res.status(400).json({ error: "model_file 超過 20 MB 上限，請壓縮模型後再上傳" });
+      if (mf.size && Number(mf.size) > (mf.drive ? DRIVE_MODEL_MAX_BYTES : MODEL_MAX_BYTES)) {
+        return res.status(400).json({ error: "model_file 超過上限（repo 路徑 20 MB／Drive 直傳 600 MB）" });
       }
-      if (Array.isArray(mf.parts) && mf.parts.length) {
+      if (mf.drive) {
+        const d = mf.drive;
+        if (!/^[A-Za-z0-9_-]{8,80}$/.test(String(d.upload_id || "")) ||
+            !(Number(d.chunks) >= 1 && Number(d.chunks) <= 200) ||
+            !/^[a-f0-9]{64}$/.test(String(d.sha256 || ""))) {
+          return res.status(400).json({ error: "model_file.drive 參數不正確" });
+        }
+        modelInfo = { name: mf.name || ("model." + ext), size: Number(mf.size) || null,
+          format: ext, drive: { upload_id: d.upload_id, chunks: Number(d.chunks),
+            chunk_bytes: Number(d.chunk_bytes) || null, sha256: d.sha256,
+            folder_name: String(d.folder_name || "").slice(0, 80) } };
+      } else if (Array.isArray(mf.parts) && mf.parts.length) {
         const parts = mf.parts.filter(x =>
           typeof x === "string" && x.startsWith("inbox/") && !x.includes(".."));
         if (parts.length !== mf.parts.length) {
@@ -336,7 +360,11 @@ export default async function handler(req, res) {
       ...(modelInfo ? ["外部 3D 模型檔：" + modelInfo.name + "（" +
         modelInfo.format.toUpperCase() +
         (modelInfo.size ? "，" + modelInfo.size + " bytes" : "") + "）",
-        ...(modelInfo.parts
+        ...(modelInfo.drive
+          ? ["模型檔在 Google Drive 直傳資料夾：upload_id=" + modelInfo.drive.upload_id +
+             "，共 " + modelInfo.drive.chunks + " 段，SHA-256=" + modelInfo.drive.sha256 +
+             "（下載分段依序串接、校驗後處理，處理完刪除原始分段）"]
+          : modelInfo.parts
           ? ["模型分段檔（依序串接還原）：" + modelInfo.parts.join("、")]
           : ["模型檔路徑：" + modelInfo.path])] : []),
       "",

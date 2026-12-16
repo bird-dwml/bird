@@ -1679,7 +1679,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
         </div>
         <div id="modelUpload" hidden>
           <input type="file" id="modelFile" accept=".glb,.fbx" hidden>
-          <button type="button" id="modelPick" class="tonal"><span id="modelPickLabel">上傳 GLB / FBX 模型</span><span class="infoBtn" role="button" tabindex="0" aria-label="上傳模型說明" aria-expanded="false" data-title="上傳 GLB / FBX 模型" data-body="上傳外部工具生成好的 GLB / FBX 模型（上限 20 MB），在下方勾選要綁骨的動作、批註說明動作需求，送出後製作端綁骨；完成後 QR 觀看頁播放 3D 動畫。超過上限請先壓縮模型，或改用影片抽幀。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></span></button>
+          <button type="button" id="modelPick" class="tonal"><span id="modelPickLabel">上傳 GLB / FBX 模型</span><span class="infoBtn" role="button" tabindex="0" aria-label="上傳模型說明" aria-expanded="false" data-title="上傳 GLB / FBX 模型" data-body="上傳外部工具生成好的 GLB / FBX 模型（20 MB 內走站內分段，超過自動改 Google Drive 直傳，上限 600 MB），在下方勾選要綁骨的動作、批註說明動作需求，送出後製作端減面綁骨；完成後 QR 觀看頁播放 3D 動畫。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></span></button>
           <div id="modelInfo" hidden>
             <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
             <span class="mMeta"><span class="mName" id="modelName"></span><span class="mSize" id="modelSize"></span></span>
@@ -2297,7 +2297,8 @@ let materialId = "portrait"; /* 相容舊呼叫 */
 let assetKey = "portrait"; /* 預覽上方頁籤所選資產 key */
 let animMethod = "frames"; /* 動畫製作方式：frames 影片抽幀／rig3d 外部 3D 綁骨 */
 let modelFile = null; /* 已上傳外部 3D 模型 {name,size,format,contentBase64} */
-const MODEL_MAX_BYTES = 20 * 1024 * 1024; /* GLB/FBX 上傳上限 20 MB */
+const MODEL_MAX_BYTES = 20 * 1024 * 1024; /* repo 分段上限；超過改 Drive 直傳 */
+const DRIVE_MODEL_MAX_BYTES = 600 * 1024 * 1024;
 function isRigAnim() { return mode === "edit" && stageId === "animation" &&
   assetKey === "sheet" && animMethod === "rig3d"; }
 let stageId = "portrait"; /* 工作流階段：original/portrait/views/animation/output */
@@ -3290,19 +3291,25 @@ document.getElementById("modelFile").onchange = async e => {
   const ext = (f.name.split(".").pop() || "").toLowerCase();
   if (!["glb", "fbx"].includes(ext))
     return setStatus("只接受 GLB / FBX 模型檔，請重新選擇。", "err");
-  if (f.size > MODEL_MAX_BYTES)
-    return setStatus("模型檔 " + fmtBytes(f.size) + " 超過 20 MB 上限，請先壓縮模型（減面／壓縮貼圖）後再上傳，或改用影片抽幀方式。", "err");
-  const dataUrl = await readFileDataURL(f);
-  if (!dataUrl) return setStatus("模型檔讀取失敗，請重新選擇。", "err");
-  modelFile = { name: f.name, size: f.size, format: ext,
-                contentBase64: dataUrl.split(",")[1] || "" };
+  if (f.size > DRIVE_MODEL_MAX_BYTES)
+    return setStatus("模型檔 " + fmtBytes(f.size) + " 超過 600 MB 上限，請先減面／壓縮貼圖後再上傳。", "err");
+  if (f.size > MODEL_MAX_BYTES) {
+    /* 大檔不讀進記憶體轉 base64，保留 File，送出時 Drive 分段直傳 */
+    modelFile = { name: f.name, size: f.size, format: ext, file: f, drive: true };
+  } else {
+    const dataUrl = await readFileDataURL(f);
+    if (!dataUrl) return setStatus("模型檔讀取失敗，請重新選擇。", "err");
+    modelFile = { name: f.name, size: f.size, format: ext,
+                  contentBase64: dataUrl.split(",")[1] || "" };
+  }
   syncAnimMethod();
   setStatus("已上傳模型「" + f.name + "」（" + fmtBytes(f.size) +
     "）：勾選要綁骨的動作、寫批註後按「送出製作」將送出「外部3D綁骨動畫」單。", "ok");
 };
 window.__animMethodState = () => ({ animMethod, isRigAnim: isRigAnim(),
   modelFile: modelFile ? { name: modelFile.name, size: modelFile.size,
-    format: modelFile.format, base64Len: modelFile.contentBase64.length } : null });
+    format: modelFile.format, drive: !!modelFile.drive,
+    base64Len: (modelFile.contentBase64 || "").length } : null });
 
 /* ---------- 上傳與畫筆圈選 ---------- */
 const wrap = stageWrap;
@@ -4246,6 +4253,54 @@ async function prepareSubmitImages(rawImages, maxEdge, quality) {
   }
   return out;
 }
+
+/* Drive 大檔直傳：向 /api/submit 領 2 小時 token，4 MB 分段 POST Apps Script
+   （text/plain 免 CORS preflight），localStorage 記已傳段可續傳；整檔 SHA-256 校驗 */
+async function driveUploadModel(model, project) {
+  const CHUNK = 4 * 1024 * 1024;
+  const total = Math.ceil(model.size / CHUNK);
+  const key = "driveup:" + model.name + ":" + model.size + ":" + model.file.lastModified;
+  let sess = {};
+  try { sess = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) {}
+  if (!sess.upload_id) sess = { upload_id: "up-" + Date.now().toString(36) + "-" +
+    Math.random().toString(36).slice(2, 10), done: [] };
+  const done = new Set(sess.done || []);
+  const save = () => { try { localStorage.setItem(key,
+    JSON.stringify({ upload_id: sess.upload_id, done: [...done] })); } catch (e) {} };
+  save();
+  setStatus("計算模型檔校驗碼中…");
+  const digest = await crypto.subtle.digest("SHA-256", await model.file.arrayBuffer());
+  const sha256 = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+  let auth = await postSubmit({ drive_upload_token: true });
+  const post = async payload => {
+    const r = await fetch(auth.url, { method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ token: auth.token, ...payload }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.error) throw new Error(d.error || ("Drive 上傳 HTTP " + r.status));
+    return d;
+  };
+  for (let i = 0; i < total; i++) {
+    if (done.has(i)) continue;
+    if (Date.now() > auth.exp - 60000) auth = await postSubmit({ drive_upload_token: true });
+    const buf = new Uint8Array(await model.file.slice(i * CHUNK, (i + 1) * CHUNK).arrayBuffer());
+    let bin = ""; for (let j = 0; j < buf.length; j += 32768)
+      bin += String.fromCharCode.apply(null, buf.subarray(j, j + 32768));
+    setStatus("Drive 直傳模型檔中 " + Math.round(done.size / total * 100) +
+      "%（第 " + (i + 1) + "/" + total + " 段，中斷可續傳）…");
+    await post({ action: "chunk", upload_id: sess.upload_id, index: i, total,
+      name: model.name, project, content_base64: btoa(bin) });
+    done.add(i); save();
+  }
+  const fin = await post({ action: "complete", upload_id: sess.upload_id, total,
+    name: model.name, size: model.size, sha256, project });
+  try { localStorage.removeItem(key); } catch (e) {}
+  setStatus("Drive 直傳完成（" + fmtBytes(model.size) + "），送出製作單中…", "ok");
+  return { name: model.name, size: model.size, format: model.format,
+    drive: { upload_id: sess.upload_id, chunks: total, chunk_bytes: CHUNK,
+             sha256, folder_name: fin.folder_name || "" } };
+}
+
 async function postSubmit(payload) {
   const r = await fetch("/api/submit", {
     method: "POST",
@@ -4332,7 +4387,10 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
   try {
     /* 模型檔先分段上傳（每段約 1 MB），最終送單只帶分段路徑 */
     let modelPayload = null;
-    if (model && model.contentBase64) {
+    if (model && model.drive && model.file) {
+      modelPayload = await driveUploadModel(model, metadata.project);
+      metadata.model_file = modelPayload;
+    } else if (model && model.contentBase64) {
       const total = Math.ceil(model.contentBase64.length / FILE_CHUNK_B64);
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       const parts = [];
