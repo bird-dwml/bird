@@ -334,7 +334,6 @@ body[data-mode="new"] .fieldGrid[data-mode-show="new"]{display:grid !important}
 #styleRowWrap{display:none}
 body[data-mode="new"] #styleRowWrap{display:block}
 body[data-mode="edit"].restyle #styleRowWrap{display:block}
-body[data-mode="new"] #restyleBtn{display:none}
 body[data-mode="new"] #tabs,body[data-mode="new"] .transport .playGroup,
 body[data-mode="new"] .transport .fpsGroup,body[data-mode="new"] .transport .bgGroup{display:none}
 /* ===== 商品資產（文創管線） ===== */
@@ -415,17 +414,30 @@ body[data-mode="new"] .transport .playGroup,body[data-mode="new"] .transport .fp
 
 .typeSection{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--md-sys-color-on-surface-variant);margin:6px 2px 0}
 .typeSection:first-child{margin-top:0}
-.stageTabs{position:absolute;top:12px;left:12px;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:7px;max-width:calc(100% - 24px)}
-.stageTabs .segmented{background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 88%,transparent);backdrop-filter:blur(6px);box-shadow:var(--shadow-1)}
-body[data-mode="new"] .stageTabs{display:none}
-#actionSel{position:absolute;top:12px;right:12px;z-index:4;background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 92%,transparent);box-shadow:var(--shadow-1)}
-.stageWrap.annotating #actionSel{display:none}
+/* 資產頁籤列：預覽框外、舞台上方獨立一列 */
+.assetTabBar{flex:none;display:flex;align-items:center;gap:8px;min-height:42px;
+  margin-bottom:10px;padding:1px;overflow-x:auto;scrollbar-width:none}
+.assetTabBar::-webkit-scrollbar{display:none}
+.assetTabBar.empty{display:none}
+body[data-mode="new"] .assetTabBar{display:none}
+#tabs{display:flex;align-items:center;gap:7px;flex:none}
+#tabs button{flex:none;min-height:40px;padding:7px 16px;font-size:14.5px;font-weight:500;
+  color:var(--md-sys-color-on-surface-variant);
+  border:1px solid var(--md-sys-color-outline);border-radius:var(--md-sys-shape-full);
+  background:var(--md-sys-color-surface-container-low)}
+#tabs button:hover{background:var(--md-sys-color-surface-container)}
+#tabs button.on{background:var(--md-sys-color-secondary-container);
+  color:var(--md-sys-color-on-secondary-container);font-weight:700;border-color:transparent}
+#tabs button .tabState{font-size:10.5px;font-weight:700;margin-left:5px;opacity:.75}
+#portraitStyleSel{flex:none;width:auto;min-width:186px;max-width:238px;min-height:40px;
+  padding:7px 34px 7px 14px;font-size:14px;font-weight:600;
+  border-radius:var(--md-sys-shape-full);
+  background:var(--md-sys-color-tertiary-container);
+  color:var(--md-sys-color-on-tertiary-container);border-color:transparent}
+#actionSel{flex:none;margin-left:auto;background:var(--md-sys-color-surface-container-low);box-shadow:var(--shadow-1)}
+body.annotating #actionSel{display:none !important}
 .transport .bgGroup{order:8;margin-left:auto}
 #loadForEdit{margin-left:auto;flex:none}
-.subTabsWrap{display:flex;justify-content:flex-start;min-height:0}
-.subTabs:empty{display:none}
-.subTabs button{padding:4px 11px;font-size:12.5px;min-height:30px}
-#tabs button .tabState{font-size:10.5px;font-weight:700;margin-left:5px;opacity:.75}
 body[data-asset="qr"] #assetActionCard{display:flex}
 body[data-asset="qr"] #mainCard{display:none}
 body.productView #assetActionCard{display:none !important}
@@ -476,7 +488,10 @@ body[data-mode="new"] #actionSel{display:none !important}
   .typeItem{flex:none;width:auto;min-height:40px;padding:6px 12px;border-radius:var(--md-sys-shape-full)}
   .typeItem .tUse{display:none}
   .typeSection{display:none}
-  .stageTabs{top:8px;left:8px;max-width:calc(100% - 16px)}
+  .assetTabBar{margin-bottom:7px;min-height:38px}
+  #tabs button{min-height:36px;padding:5px 12px;font-size:13.5px}
+  #portraitStyleSel{min-width:116px;max-width:134px;min-height:34px;font-size:12.5px;padding:5px 26px 5px 10px}
+  #tabs button .tabState{display:none}
   #origThumbWrap{max-width:calc(100% - 118px)}
   .origThumb{width:46px;height:34px}
   .origAdd{width:34px;height:34px;min-height:34px}
@@ -488,7 +503,6 @@ body[data-mode="new"] #actionSel{display:none !important}
   .card{padding:10px 13px;border-radius:var(--md-sys-shape-m)}
   .cardHead{margin-bottom:7px;gap:7px;flex-wrap:wrap}
   .projGroup{gap:6px}
-  #tabs{order:5}
   .cardHead .sub{display:none}
   .cardHead h2{font-size:15.5px;white-space:nowrap}
   .step{width:23px;height:23px;font-size:13px}
@@ -496,9 +510,7 @@ body[data-mode="new"] #actionSel{display:none !important}
   #projectSel{min-height:38px;padding:6px 10px;font-size:14px}
   #loadForEdit{min-height:38px;padding:6px 14px;font-size:13.5px}
   .segmented button{padding:5px 11px;font-size:13px;min-height:34px}
-  #tabs{max-width:100%}
   #tabs button{padding:5px 8px;font-size:12.5px;min-height:32px}
-  #tabs{margin-bottom:8px !important}
   .transport{margin-top:7px;gap:5px;flex-wrap:nowrap}
   .transport .bgGroup{display:none}
   .transport label{gap:5px;font-size:13px}
@@ -602,15 +614,14 @@ body[data-mode="new"] #actionSel{display:none !important}
 
   <!-- 第二欄（5）：舞台預覽 -->
   <section class="card" aria-label="預覽舞台">
+    <div class="assetTabBar" id="assetTabBar">
+      <div id="tabs" role="tablist" aria-label="商品所需資產"></div>
+      <select id="actionSel" aria-label="選擇動作"></select>
+    </div>
     <div class="stageWrap bg-paper" id="stageWrap">
       <canvas id="stage" class="stage"></canvas>
       <canvas id="annoCanvas" aria-label="批註畫布"></canvas>
       <div class="annoBadge">批註編輯中・直接在圖上圈選</div>
-      <div class="stageTabs">
-        <div class="segmented" id="tabs" role="tablist" aria-label="商品所需資產"></div>
-        <div class="subTabsWrap"><div class="segmented subTabs" id="subTabs" role="tablist" aria-label="素材切換"></div></div>
-      </div>
-      <select id="actionSel" aria-label="選擇動作"></select>
       <div id="stageUpload">
         <button type="button" id="pickBtn" class="filled">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -706,7 +717,7 @@ body[data-mode="new"] #actionSel{display:none !important}
         <span class="step" id="stepMain" data-stepnum>2</span>
         <h2 data-mode-show="new">名稱、風格與動作</h2>
         <h2 data-mode-show="edit">批註與動作</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="名稱、風格與動作／批註與動作" data-body="新製作：填動物名、選立繪風格與想要的動作，可在批註說明補充特徵重點。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改，並勾選相關動作；選「換風格重製」時在這裡挑新風格。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="名稱、風格與動作／批註與動作" data-body="新製作：填動物名、選立繪風格與想要的動作，可在批註說明補充特徵重點。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改，並勾選相關動作；選「換風格重製」時在這裡挑新風格（或用預覽上方立繪旁的風格下拉），寫批註後按「送出製作」。"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button>
         <button id="loadForEdit" class="tonal small" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           <span id="loadForEditLabel">批註編輯・立繪</span>
@@ -720,10 +731,6 @@ body[data-mode="new"] #actionSel{display:none !important}
           <label class="field"><span>立繪風格 <button type="button" class="infoBtn" id="styleInfo" aria-label="風格說明" aria-expanded="false"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.6" r="0.6" fill="currentColor"/></svg></button></span>
             <select id="styleSel"></select>
           </label>
-          <button type="button" id="restyleBtn" class="outlined">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
-            以所選風格重製
-          </button>
         </div>
       </div>
       <label class="field noteField"><span>批註說明（圈選處要怎麼改）</span>
@@ -846,6 +853,21 @@ function updateSteps() {
   if (lbl) lbl.textContent = isOriginalView() ? "製作立繪" : "送出製作";
 }
 let variantIdx = 0, viewSide = "front";
+let pendingStyleId = null; /* 已選但尚未製作的立繪風格（換風格重製待送出） */
+const VARIANT_ASSET_KEYS = ["portrait","silhouette","depth","viewFront","viewBack","viewSide"];
+function variantIndexForStyle(styleId) {
+  if (!proj || !styleId) return -1;
+  return projectVariants(proj).findIndex(v => v.style === styleId);
+}
+function selectedStyleId() {
+  if (pendingStyleId) return pendingStyleId;
+  const v = projectVariants(proj)[Math.min(variantIdx, projectVariants(proj).length - 1)];
+  return (v && v.style) || (proj && proj.style) || "natural-history";
+}
+function styleLabelSafe(styleId) {
+  try { const st = STYLES.find(x => x.id === styleId); if (st) return st.label; } catch (e) {}
+  return styleId || "";
+}
 let view = "立繪", action = 0, playing = true, fps = FPS[0], frameF = 0, lastT = performance.now();
 let img = null, strokes = [], current = null, baseProject = "", targetAction = "";
 let annotating = false, wasPlaying = true, editPaper = false;
@@ -861,7 +883,7 @@ const SIL_COLORS = [
   { value: "#ffffff", label: "白" }
 ];
 function curSilhouette() {
-  if (!proj) return null;
+  if (!proj || pendingStyleId) return null;
   const vs = projectVariants(proj);
   const v = vs[Math.min(variantIdx, vs.length - 1)] || {};
   return v.silhouette || proj.silhouette || null;
@@ -1030,43 +1052,99 @@ function stageTabBtn(label, on, fn, stateTxt) {
   tabs.appendChild(b);
   return b;
 }
-function subTabBtn(label, on, fn) {
-  const b = document.createElement("button");
-  b.type = "button"; b.textContent = label;
-  if (on) b.className = "on";
-  b.onclick = fn;
-  document.getElementById("subTabs").appendChild(b);
-  return b;
+/* 立繪頁籤旁的風格下拉：全部 13 風格，已有變體可切換、未製作選了走換風格重製 */
+function buildPortraitStyleSel() {
+  const selEl = document.createElement("select");
+  selEl.id = "portraitStyleSel";
+  selEl.setAttribute("aria-label", "切換立繪風格");
+  selEl.title = "切換立繪風格（未製作的選了會切到換風格重製）";
+  let styles = null;
+  try { styles = STYLES; } catch (e) { styles = null; }
+  if (styles) {
+    styles.forEach(st => {
+      const o = document.createElement("option");
+      o.value = st.id;
+      o.textContent = st.label + (variantIndexForStyle(st.id) >= 0 ? "・已有" : "・未製作");
+      selEl.appendChild(o);
+    });
+  } else {
+    const o = document.createElement("option");
+    o.value = selectedStyleId(); o.textContent = styleLabelSafe(selectedStyleId());
+    selEl.appendChild(o);
+  }
+  selEl.value = selectedStyleId();
+  selEl.onchange = () => applyStyleSelection(selEl.value);
+  return selEl;
 }
-/* 主頁籤 = 所選商品所需資產；次列 = 風格變體；動作在標題列下拉；填色/描邊在舞台下方剪影工具列 */
+/* 主頁籤 = 所選商品所需資產（預覽框外上方一列）；立繪旁風格下拉；動作下拉在同列右側 */
 function renderTabs() {
   tabs.innerHTML = "";
-  const sub = document.getElementById("subTabs");
-  if (sub) sub.innerHTML = "";
-  if (mode === "new") { updateSilhouette(); return; }
+  const bar = document.getElementById("assetTabBar");
+  if (mode === "new") { if (bar) bar.classList.add("empty"); updateSilhouette(); return; }
   const needs = productNeeds();
+  let portraitBtn = null;
   if (needs.length > 1) needs.forEach(key => {
-    stageTabBtn(assetKeyLabel(key), key === assetKey,
+    const b = stageTabBtn(assetKeyLabel(key), key === assetKey,
       () => setAssetKey(key), assetKeyHas(key) ? "已有" : "未製作");
+    if (key === "portrait") portraitBtn = b;
   });
-  const vs = projectVariants(proj);
-  if (["portrait","silhouette","depth","viewFront","viewBack","viewSide"].includes(assetKey) && vs.length > 1) {
-    vs.forEach((v, i) => {
-      let lbl = v.style;
-      try { const st = STYLES.find(x => x.id === v.style); if (st) lbl = st.label; } catch (e) {}
-      subTabBtn(lbl, i === variantIdx, () => {
-        if (annotating) setAnnotating(false);
-        variantIdx = i;
-        portraitImg.src = v.portrait || proj.portrait;
-        renderTabs(); renderTypeNav(); redrawAnno(); updateSilhouette();
-        if (typeof renderProduct === "function") renderProduct();
-        showAssetKey();
-      });
-    });
+  const showStyleSel = needs.some(k => VARIANT_ASSET_KEYS.includes(k));
+  if (showStyleSel) {
+    const selEl = buildPortraitStyleSel();
+    if (portraitBtn && portraitBtn.nextSibling) tabs.insertBefore(selEl, portraitBtn.nextSibling);
+    else tabs.appendChild(selEl);
   }
+  if (bar) bar.classList.toggle("empty", tabs.children.length === 0 && assetKey !== "sheet");
   const as = document.getElementById("actionSel");
   if (as) as.value = ACTIONS[action];
   updateSilhouette();
+}
+/* 風格切換（頁籤下拉與右欄立繪風格共用）：已有變體直接切換預覽；
+   未製作風格顯示未製作引導並自動切需求類型為換風格重製，送出即執行 */
+function applyStyleSelection(styleId) {
+  if (annotating) setAnnotating(false);
+  const ss = document.getElementById("styleSel");
+  if (ss && ss.value !== styleId) ss.value = styleId;
+  const os = document.getElementById("origStyleSel");
+  if (os && os.options.length) os.value = styleId;
+  try { updateStyleDesc(); } catch (e) {}
+  try { updateSummary(); } catch (e) {}
+  if (mode !== "edit" || isOriginalView() || !proj) {
+    if (mode === "edit" && proj) {
+      const i2 = variantIndexForStyle(styleId);
+      pendingStyleId = i2 >= 0 ? null : styleId;
+      if (i2 >= 0) variantIdx = i2;
+    }
+    renderTabs(); return;
+  }
+  const idx = variantIndexForStyle(styleId);
+  const reqEl = document.getElementById("reqType");
+  if (idx >= 0) {
+    pendingStyleId = null;
+    variantIdx = idx;
+    const v = projectVariants(proj)[idx];
+    portraitImg.src = v.portrait || proj.portrait;
+    if (reqEl.value === "換風格重製") reqEl.value = "批註修改";
+    syncRestyleType(); updateActionsLabel();
+    if (typeof renderProduct === "function") renderProduct();
+    showAssetKey(); renderTabs(); renderTypeNav(); renderAssetAction();
+    redrawAnno(); updateSilhouette();
+    setStatus("已切換到「" + styleLabelSafe(styleId) + "」立繪變體。", "ok");
+  } else {
+    pendingStyleId = styleId;
+    reqEl.value = "換風格重製";
+    syncRestyleType(); updateActionsLabel();
+    const v = projectVariants(proj)[Math.min(variantIdx, projectVariants(proj).length - 1)] || {};
+    portraitImg.src = v.portrait || proj.portrait; /* 送單附圖以現有立繪為參考 */
+    if (typeof renderProduct === "function") renderProduct();
+    if (productNeeds().includes("portrait") && assetKey !== "portrait") {
+      setAssetKey("portrait", true);
+    } else {
+      showAssetKey(); renderTabs(); renderTypeNav(); renderAssetAction();
+      redrawAnno(); updateSilhouette();
+    }
+    setStatus("「" + styleLabelSafe(styleId) + "」尚未製作：需求類型已切換為「換風格重製」，寫批註說明後按「送出製作」即送出重製單。", "ok");
+  }
 }
 function showEmptyAsset(title, hint) {
   document.getElementById("assetPreview").classList.remove("show");
@@ -1084,7 +1162,9 @@ function showViewPreview() {
   const def = ASSET_DEFS.find(a => a.key === key);
   if (assetValue(key)) { hideEmptyAsset(); previewAsset(def); return; }
   showEmptyAsset(def.label + "・尚未製作",
-    "產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。在右邊按「產製三視圖」送出製作單。");
+    pendingStyleId
+      ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（需求類型已切換，寫批註後按右下「送出製作」），立繪完成後再產製三視圖。"
+      : "產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。在右邊按「產製三視圖」送出製作單。");
 }
 function keyToAssetType(key) {
   return { original:"original", portrait:"portrait", silhouette:"silhouette",
@@ -1093,6 +1173,7 @@ function keyToAssetType(key) {
 }
 function enterNew() {
   /* 只有按「新製作」才進上傳空狀態：清空名稱與上傳圖 */
+  pendingStyleId = null;
   productId = "__original"; assetKey = "original"; assetType = "original";
   modeState.new = null;
   if (mode !== "new") setMode("new");
@@ -1132,6 +1213,7 @@ function setAssetKey(key, keepProduct) {
   showAssetKey();
   renderTabs(); renderTypeNav(); renderAssetAction(); redrawAnno(); updateSilhouette();
   renderOrigThumbs();
+  try { updateSummary(); } catch (e) {}
 }
 function showAssetKey() {
   hideEmptyAsset();
@@ -1146,16 +1228,23 @@ function showAssetKey() {
     closeAssetPreview(); view = "立繪";
     portraitImg.src = v.portrait || proj.portrait;
     document.getElementById("loadForEditLabel").textContent = "批註編輯・立繪";
+    if (pendingStyleId) showEmptyAsset(
+      "「" + styleLabelSafe(pendingStyleId) + "」立繪・尚未製作",
+      "需求類型已切換為「換風格重製」。可按「批註編輯」在現有立繪上圈選要保留／強調的特徵，寫批註說明後按右下「送出製作」，完成後會新增這個風格變體。");
   }
   else if (key === "silhouette") { closeAssetPreview(); view = "剪影";
     if (!curSilhouette()) showEmptyAsset("剪影 SVG・尚未製作",
-      "立繪完成後會自動由透明圖描繪剪影，作為雷切／列印底板素材。"); }
+      pendingStyleId
+        ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，立繪完成後會自動描繪剪影。"
+        : "立繪完成後會自動由透明圖描繪剪影，作為雷切／列印底板素材。"); }
   else if (key === "depth") {
     view = "立繪";
     const def = ASSET_DEFS.find(a => a.key === "depth");
     if (assetValue("depth")) previewAsset(def);
     else showEmptyAsset("深度灰階圖・尚未製作",
-      "以目前風格變體立繪產生黑白浮雕高度圖。在右邊按「產製深度灰階圖」送出製作單。");
+      pendingStyleId
+        ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，立繪完成後再產製深度圖。"
+        : "以目前風格變體立繪產生黑白浮雕高度圖。在右邊按「產製深度灰階圖」送出製作單。");
   }
   else if (["viewFront","viewBack","viewSide"].includes(key)) {
     view = "立繪";
@@ -1225,25 +1314,33 @@ function renderAssetAction() {
         proj.name + "-原圖" + (origIdx + 1) + ".png"));
   } else if (assetType === "silhouette") {
     title.textContent = "剪影 SVG";
-    desc.textContent = "雷切／3D 列印底板用。舞台下方可切填色／描邊與顏色。";
-    mk("下載 SVG", "filled", () => document.getElementById("silDownload").click());
+    if (pendingStyleId) {
+      desc.textContent = "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（寫批註後按右下「送出製作」），立繪完成後自動描繪剪影。";
+    } else {
+      desc.textContent = "雷切／3D 列印底板用。舞台下方可切填色／描邊與顏色。";
+      mk("下載 SVG", "filled", () => document.getElementById("silDownload").click());
+    }
   } else if (assetType === "depth") {
     const def = ASSET_DEFS.find(a => a.key === "depth");
     title.textContent = "深度灰階圖";
     desc.textContent = assetValue("depth")
       ? "黑白浮雕高度圖，交給 UV 印刷機製作立體浮雕冰貼。"
-      : "尚未製作。產製會以目前風格變體立繪產生黑白深度圖。";
+      : pendingStyleId
+        ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，立繪完成後再產製深度圖。"
+        : "尚未製作。產製會以目前風格變體立繪產生黑白深度圖。";
     if (assetValue("depth")) mk("下載深度圖", "filled", () => downloadAsset(def));
-    else mk("產製深度灰階圖", "filled", e => produceAsset(def, e.currentTarget));
+    else if (!pendingStyleId) mk("產製深度灰階圖", "filled", e => produceAsset(def, e.currentTarget));
   } else if (assetType === "views") {
     const key = { front:"viewFront", back:"viewBack", side:"viewSide" }[viewSide];
     const def = ASSET_DEFS.find(a => a.key === key);
     title.textContent = def.label;
     desc.textContent = assetValue(key)
       ? "給外部工具生成 3D 模型用，比例與特徵須與立繪一致。"
-      : "尚未製作。產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。";
+      : pendingStyleId
+        ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（寫批註後按右下「送出製作」），立繪完成後再產製三視圖。"
+        : "尚未製作。產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。";
     if (assetValue(key)) mk("下載" + def.label, "filled", () => downloadAsset(def));
-    else mk("產製三視圖", "filled", e => produceAsset(def, e.currentTarget));
+    else if (!pendingStyleId) mk("產製三視圖", "filled", e => produceAsset(def, e.currentTarget));
   } else if (assetType === "qr") {
     title.textContent = "QR 觀看頁";
     desc.textContent = assetValue("qr")
@@ -1256,7 +1353,7 @@ function renderAssetAction() {
 renderTabs();
 sel.onchange = () => {
   /* 選專案：直接進該專案原圖檢視（既有 originals），不顯示上傳空狀態 */
-  proj = PROJECTS[+sel.value]; variantIdx = 0; frameF = 0;
+  proj = PROJECTS[+sel.value]; variantIdx = 0; pendingStyleId = null; frameF = 0;
   loadProjectAssets();
   modeState.edit = null; /* 不還原其他專案的編輯暫存 */
   if (mode !== "edit") setMode("edit");
@@ -1328,6 +1425,7 @@ function fitRect(nw, nh, pad) {
 function imgDims(im) { return [im.naturalWidth || im.width, im.naturalHeight || im.height]; }
 function setAnnotating(on) {
   annotating = on;
+  document.body.classList.toggle("annotating", on);
   stageWrap.classList.toggle("annotating", on);
   if (on) { wasPlaying = playing; playing = false; playBtn.innerHTML = ICON_PLAY; }
   else { playing = wasPlaying; playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; }
@@ -1357,6 +1455,7 @@ function redrawAnno() {
 }
 document.getElementById("annoExit").onclick = () => {
   setAnnotating(false);
+  if (pendingStyleId && mode === "edit" && assetKey === "portrait") showAssetKey();
   setStatus(strokes.length
     ? "已圈選 " + strokes.length + " 處，寫好批註說明後按「" + (isOriginalView() ? "製作立繪" : "送出製作") + "」。想再改可按「批註編輯」繼續圈。"
     : "尚未圈選。按「批註編輯」可在圖上圈出要說明的地方。", "ok");
@@ -1453,10 +1552,10 @@ function updateStyleDesc() {
   const b = document.getElementById("styleInfo");
   b.dataset.title = st.label;
   b.dataset.body = st.form + " × " + st.medium + "｜" + st.desc +
-    " 編輯既有專案想換風格：需求類型選「換風格重製」，在這裡挑新風格後按「以所選風格重製」。";
+    " 編輯既有專案想換風格：需求類型選「換風格重製」，在這裡或預覽上方立繪旁下拉挑新風格，寫批註後按「送出製作」。";
   if (window.__infoFor === b) showInfo(b);
 }
-styleSel.onchange = () => { updateStyleDesc(); syncRestyleType(); };
+styleSel.onchange = () => applyStyleSelection(styleSel.value);
 updateStyleDesc();
 /* 已載入既有專案且所選風格不同 → 自動切「換風格重製」；選回原風格 → 切回批註修改 */
 function baseProjectObj() {
@@ -1472,8 +1571,11 @@ function syncRestyleType() {
     mode === "edit" && document.getElementById("reqType").value === "換風格重製");
 }
 function applyProjectStyle() {
-  if (proj && proj.style && STYLES.some(st => st.id === proj.style)) {
-    styleSel.value = proj.style; updateStyleDesc();
+  if (!proj) return;
+  const v = projectVariants(proj)[Math.min(variantIdx, projectVariants(proj).length - 1)] || {};
+  const sid = v.style || proj.style;
+  if (sid && STYLES.some(st => st.id === sid)) {
+    styleSel.value = sid; updateStyleDesc();
   }
 }
 
@@ -1680,10 +1782,7 @@ STYLES.forEach(st => {
   origStyleSel.appendChild(o);
 });
 origStyleSel.value = styleSel.value;
-origStyleSel.onchange = () => {
-  styleSel.value = origStyleSel.value;
-  updateStyleDesc(); updateSummary();
-};
+origStyleSel.onchange = () => applyStyleSelection(origStyleSel.value);
 styleSel.addEventListener("change", () => { origStyleSel.value = styleSel.value; });
 document.getElementById("origNote").addEventListener("input", e => {
   document.getElementById("note").value = e.target.value;
@@ -1696,7 +1795,7 @@ function loadPortraitForEdit(type) {
   if (!proj) return;
   if (img && baseProject === proj.name && !targetAction) {
     /* 已載入同一張立繪：保留筆跡，只更新類型後重開批註 */
-    view = "立繪"; renderTabs();
+    view = "立繪"; hideEmptyAsset(); renderTabs();
     document.getElementById("reqType").value = type;
     if (type !== "換風格重製") applyProjectStyle();
     syncRestyleType(); updateActionsLabel();
@@ -1709,7 +1808,7 @@ function loadPortraitForEdit(type) {
   const im = new Image();
   im.onload = () => {
     baseProject = proj.name; targetAction = "";
-    view = "立繪"; renderTabs();
+    view = "立繪"; hideEmptyAsset(); renderTabs();
     setEditorImage(im, true, "立繪");
     document.getElementById("reqType").value = type;
     if (type !== "換風格重製") applyProjectStyle();
@@ -1717,10 +1816,11 @@ function loadPortraitForEdit(type) {
     setActionChecks(ACTIONS);
     updateActionsLabel();
     setStatus(type === "換風格重製"
-      ? "已載入「" + proj.name + "」立繪，將以「" + currentStyle().label + "」重製，可圈選保留/強調的特徵，寫批註後送出。"
+      ? "已載入「" + proj.name + "」立繪，將以「" + currentStyle().label + "」重製，可圈選保留/強調的特徵，寫批註後按「送出製作」。"
       : "已載入「" + proj.name + "」立繪到左側舞台，直接在圖上圈出要改的地方，寫批註後送出。", "ok");
   };
-  im.src = proj.portrait;
+  const cv = projectVariants(proj)[Math.min(variantIdx, projectVariants(proj).length - 1)] || {};
+  im.src = cv.portrait || proj.portrait;
 }
 document.getElementById("loadForEdit").onclick = () => {
   if (annotating) return;
@@ -1733,16 +1833,12 @@ document.getElementById("loadForEdit").onclick = () => {
     view = annoView; renderTabs(); syncLoadLabel();
     return setAnnotating(true); /* 回到筆跡所在資產繼續圈 */
   }
+  if (pendingStyleId || document.getElementById("reqType").value === "換風格重製")
+    return loadPortraitForEdit("換風格重製");
   if (ACTIONS.includes(view)) return loadActionForEdit();
   loadPortraitForEdit("批註修改");
 };
-/* 換風格重製：一鍵以所選風格重製目前專案 */
-document.getElementById("restyleBtn").onclick = () => {
-  if (!proj) return;
-  if (proj.style && styleSel.value === proj.style)
-    return setStatus("「" + proj.name + "」目前就是「" + currentStyle().label + "」，請先在風格下拉選一個不同的風格，再按重製。", "err");
-  loadPortraitForEdit("換風格重製");
-};
+/* 換風格重製：需求類型選「換風格重製」＋挑風格，送出即執行（無另外按鈕） */
 /* 已完成動作：把目前分頁的動作幀載入批註區修改 */
 function loadActionForEdit() {
   if (!proj) return;
@@ -1784,7 +1880,15 @@ function updateActionsLabel() {
     type === "批註修改" ? "有同樣問題、要一起修的動作"
     : type === "換風格重製" ? "重製後想要的動作" : "想要的動作";
 }
-document.getElementById("reqType").onchange = () => { syncRestyleType(); updateActionsLabel(); };
+document.getElementById("reqType").onchange = e => {
+  if (e.target.value !== "換風格重製" && pendingStyleId) {
+    pendingStyleId = null;
+    applyProjectStyle();
+    showAssetKey(); renderTabs(); renderTypeNav(); renderAssetAction(); updateSilhouette();
+    setStatus("已取消換風格重製，回到目前風格變體。", "ok");
+  }
+  syncRestyleType(); updateActionsLabel();
+};
 function pos(e) {
   const cr = annoCanvas.getBoundingClientRect();
   const dims = imgDims(img);
@@ -1879,10 +1983,13 @@ function buildSubmitMetadata() {
     ? document.getElementById("project").value.trim()
     : (proj ? proj.name : "");
   const reqType = currentReqType();
-  const bp = baseProjectObj();
-  const fromStyle = (reqType === "換風格重製" && bp && bp.style)
-    ? (() => { const st = STYLES.find(s2 => s2.id === bp.style);
-        return st ? { id: st.id, label: st.label } : { id: bp.style, label: bp.style }; })()
+  const bp = baseProjectObj() || (mode === "edit" ? proj : null);
+  const fromStyleId = bp
+    ? ((projectVariants(bp)[Math.min(variantIdx, projectVariants(bp).length - 1)] || {}).style || bp.style)
+    : null;
+  const fromStyle = (reqType === "換風格重製" && fromStyleId)
+    ? (() => { const st = STYLES.find(s2 => s2.id === fromStyleId);
+        return st ? { id: st.id, label: st.label } : { id: fromStyleId, label: fromStyleId }; })()
     : undefined;
   return {
     project,
@@ -1922,8 +2029,8 @@ document.getElementById("submit").onclick = async () => {
   if (mode === "edit" && !proj) return setStatus("請先選專案。", "err");
   if (isOriginalView() && !currentOriginals().length)
     return setStatus("請先上傳參考圖，再按「製作立繪」。", "err");
-  if (metadata.type === "換風格重製" && proj && proj.style && styleSel.value === proj.style)
-    return setStatus("「" + proj.name + "」目前就是「" + currentStyle().label + "」，請先選一個不同的風格再送出。", "err");
+  if (metadata.type === "換風格重製" && proj && variantIndexForStyle(styleSel.value) >= 0)
+    return setStatus("「" + proj.name + "」已經有「" + currentStyle().label + "」變體，請在立繪旁風格下拉選一個未製作的風格再送出。", "err");
   if (isOriginalView()) {
     /* 附圖 = 批註圈選圖（未圈選則目前原圖）；原圖多圖全部一併附上 */
     let dataUrl = (img && annoView === "原圖") ? compositeDataURL() : null;
@@ -2047,6 +2154,7 @@ function currentVariant() {
 }
 function assetValue(key) {
   if (!proj) return "";
+  if (pendingStyleId && VARIANT_ASSET_KEYS.includes(key)) return "";
   const v = currentVariant() || {};
   switch (key) {
     case "portrait": return v.portrait || proj.portrait || "";
@@ -2140,7 +2248,11 @@ function renderProduct() {
   }
   mx.appendChild(srow);
 }
-variantSel.onchange = () => { variantIdx = +variantSel.value; renderProduct(); setAssetKey(assetKey, true); };
+variantSel.onchange = () => {
+  const v = projectVariants(proj)[+variantSel.value];
+  if (v) applyStyleSelection(v.style);
+  else { variantIdx = +variantSel.value; renderProduct(); setAssetKey(assetKey, true); }
+};
 function setProductView(on) {
   document.body.classList.toggle("productView", on);
   document.getElementById("subAnno").classList.toggle("on", !on);
@@ -2225,7 +2337,7 @@ function buildProduceMetadata(def) {
     base_project: proj.name,
     type: def.produceType,
     asset: def.key,
-    variant_style: v.style || proj.style,
+    variant_style: pendingStyleId || v.style || proj.style,
     style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
     species: proj.species || undefined,
     note: "產製「" + def.label + "」（" + def.use + "）。形態正確性最重要：製作前上網搜 Wiki 比對" +
