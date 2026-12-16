@@ -1276,6 +1276,7 @@ button.mark{padding:0;min-height:42px}
 .animMethodSeg button{flex:1;font-family:var(--font-title);font-weight:900}
 #modelUpload{display:flex;flex-direction:column;gap:8px}
 #modelUpload[hidden]{display:none !important}
+#modelPick[hidden]{display:none !important}
 #modelPick{width:100%;display:flex;align-items:center;justify-content:center;gap:7px}
 #modelPick .infoBtn{flex:none}
 .outputStyleField{margin-bottom:16px}
@@ -1288,6 +1289,20 @@ button.mark{padding:0;min-height:42px}
   color:var(--lav-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #modelInfo .mSize{display:block;font-size:12px;color:var(--ink-soft)}
 #modelRemove{flex:none}
+.driveLinkToggle{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;padding:2px 2px}
+.driveLinkToggle input{width:17px;height:17px;accent-color:var(--pink-deep);cursor:pointer}
+#driveLinkWrap{display:flex;flex-direction:column;gap:7px}
+#driveLinkWrap[hidden]{display:none !important}
+#driveLinkWrap input[type="text"],#driveLinkWrap select{width:100%;box-sizing:border-box;
+  padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card-hi);
+  font:inherit;font-size:13.5px;color:var(--ink)}
+#driveLinkWrap .driveRow{display:flex;gap:7px}
+#driveLinkWrap .driveRow select{flex:0 0 104px}
+#driveLinkWrap .driveRow input{flex:1;min-width:0}
+#driveLinkHint{font-size:12px;line-height:1.55;color:var(--ink-soft)}
+#driveLinkHint.err{color:#b22c2c}
+#driveLinkHint.ok{color:#186e42}
 /* 舞台已上傳模型資訊卡（不假裝 3D 預覽） */
 #modelStageCard{position:absolute;inset:0;z-index:5;display:none;
   align-items:center;justify-content:center;padding:24px;pointer-events:none}
@@ -1575,7 +1590,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
         </svg>
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
-      <div id="modelStageCard" aria-live="polite"><div class="mCard"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="mName" id="modelStageName"></span><span class="mMeta" id="modelStageMeta"></span><span class="mNote">已上傳外部 3D 模型，送出後製作端綁骨製作動畫；完成後 QR 觀看頁播放 3D 動畫。</span></div></div>
+      <div id="modelStageCard" aria-live="polite"><div class="mCard"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="mName" id="modelStageName"></span><span class="mMeta" id="modelStageMeta"></span><span class="mNote">外部 3D 模型已備妥，送出後製作端綁骨製作動畫；完成後 QR 觀看頁播放 3D 動畫。</span></div></div>
       <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
         <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div></div></div>
     <div class="transport">
@@ -1679,7 +1694,16 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
         </div>
         <div id="modelUpload" hidden>
           <input type="file" id="modelFile" accept=".glb,.fbx" hidden>
-          <button type="button" id="modelPick" class="tonal"><span id="modelPickLabel">上傳 GLB / FBX 模型</span><span class="infoBtn" role="button" tabindex="0" aria-label="上傳模型說明" aria-expanded="false" data-title="上傳 GLB / FBX 模型" data-body="上傳外部工具生成好的 GLB / FBX 模型（20 MB 內走站內分段，超過自動改 Google Drive 直傳，上限 600 MB），在下方勾選要綁骨的動作、批註說明動作需求，送出後製作端減面綁骨；完成後 QR 觀看頁播放 3D 動畫。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></span></button>
+          <button type="button" id="modelPick" class="tonal"><span id="modelPickLabel">上傳 GLB / FBX 模型</span><span class="infoBtn" role="button" tabindex="0" aria-label="上傳模型說明" aria-expanded="false" data-title="上傳 GLB / FBX 模型" data-body="大檔建議勾「使用 Google Drive 檔案」：自己上傳 Drive、共用改「知道連結的任何人」，貼連結送單最快。未勾選則走上傳（20 MB 內站內分段，超過自動 Drive 直傳，上限 600 MB）。勾選要綁骨的動作、批註說明動作需求，送出後製作端減面綁骨；完成後 QR 觀看頁播放 3D 動畫。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></span></button>
+          <label class="driveLinkToggle"><input type="checkbox" id="driveLinkToggle">使用 Google Drive 檔案（大檔推薦）</label>
+          <div id="driveLinkWrap" hidden>
+            <input type="text" id="driveLinkInput" placeholder="貼上 Drive 分享連結（drive.google.com/file/d/…）" autocomplete="off" spellcheck="false">
+            <div class="driveRow">
+              <select id="driveLinkFormat" aria-label="模型格式"><option value="fbx">FBX</option><option value="glb">GLB</option></select>
+              <input type="text" id="driveLinkName" placeholder="檔名（選填，例：model.fbx）" autocomplete="off" spellcheck="false">
+            </div>
+            <span id="driveLinkHint">先把模型上傳到自己的 Google Drive，共用改「知道連結的任何人」，再貼連結。送單只帶連結、不經本站上傳；製作單會附連結，處理完會提醒關閉共用。</span>
+          </div>
           <div id="modelInfo" hidden>
             <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
             <span class="mMeta"><span class="mName" id="modelName"></span><span class="mSize" id="modelSize"></span></span>
@@ -2297,6 +2321,7 @@ let materialId = "portrait"; /* 相容舊呼叫 */
 let assetKey = "portrait"; /* 預覽上方頁籤所選資產 key */
 let animMethod = "frames"; /* 動畫製作方式：frames 影片抽幀／rig3d 外部 3D 綁骨 */
 let modelFile = null; /* 已上傳外部 3D 模型 {name,size,format,contentBase64} */
+let driveLinkMode = false; /* 使用 Google Drive 檔案：貼分享連結送單，不經本站上傳 */
 const MODEL_MAX_BYTES = 20 * 1024 * 1024; /* repo 分段上限；超過改 Drive 直傳 */
 const DRIVE_MODEL_MAX_BYTES = 600 * 1024 * 1024;
 function isRigAnim() { return mode === "edit" && stageId === "animation" &&
@@ -2738,9 +2763,15 @@ function assetStatusText() {
       : "「" + assetKeyLabel(assetKey) + "」尚未製作：可按右欄「批註編輯」以立繪為底圖圈選，說明三視圖要注意的形態，寫批註後按「送出製作」。";
   }
   if (assetKey === "sheet") {
-    if (animMethod === "rig3d") return modelFile
-      ? "已上傳模型「" + modelFile.name + "」：勾選要綁骨的動作、寫批註後按「送出製作」將送出「外部3D綁骨動畫」單。"
-      : "外部 3D 綁骨：上傳生成好的 GLB / FBX 模型，勾選要綁骨的動作、寫批註後按「送出製作」送出綁骨單。";
+    if (animMethod === "rig3d") {
+      const eff = driveLinkMode ? driveLinkModel() : modelFile;
+      return eff
+        ? "已備妥模型「" + eff.name + "」" + (driveLinkMode ? "（Google Drive 連結）" : "") +
+          "：勾選要綁骨的動作、寫批註後按「送出製作」將送出「外部3D綁骨動畫」單。"
+        : driveLinkMode
+        ? "外部 3D 綁骨：把模型上傳自己的 Google Drive、共用改「知道連結的任何人」，貼分享連結後送出綁骨單。"
+        : "外部 3D 綁骨：上傳生成好的 GLB / FBX 模型，或勾「使用 Google Drive 檔案」貼分享連結，勾選要綁骨的動作、寫批註後按「送出製作」送出綁骨單。";
+    }
     return assetValue("sheet")
       ? "目前是「" + name + "」動畫：標題列下拉切換動作，按「批註編輯」可圈選目前動作幀。"
       : "動畫尚未製作：可按「批註編輯」以立繪為底圖圈選說明動作需求，勾選動作、寫批註後按「送出製作」送出「確認定稿做動畫」單；也可切換右欄製作方式為「外部 3D 綁骨」上傳模型。";
@@ -3230,6 +3261,43 @@ function fmtBytes(n) {
   if (n >= 1024) return (n / 1024).toFixed(1) + " KB";
   return n + " B";
 }
+function parseDriveLink(raw) {
+  const t = String(raw || "").trim();
+  if (!t) return null;
+  if (/drive\.google\.com\/drive\/folders\//.test(t))
+    return { error: "這是資料夾連結，請改貼模型檔案本身的分享連結（在檔案上按共用→複製連結）。" };
+  const m = t.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/) ||
+            t.match(/drive\.google\.com\/(?:open|uc)\?[^\s]*\bid=([A-Za-z0-9_-]{10,})/) ||
+            t.match(/docs\.google\.com\/[^\s]*\/d\/([A-Za-z0-9_-]{10,})/);
+  if (!m) return { error: "連結格式不正確：請貼 Google Drive 檔案分享連結（drive.google.com/file/d/…），並確認共用為「知道連結的任何人」。" };
+  const id = m[1];
+  return { id, url: "https://drive.google.com/file/d/" + id + "/view?usp=sharing" };
+}
+function driveLinkModel() {
+  if (!driveLinkMode) return null;
+  const parsed = parseDriveLink(document.getElementById("driveLinkInput").value);
+  if (!parsed || parsed.error) return null;
+  const format = document.getElementById("driveLinkFormat").value;
+  let name = document.getElementById("driveLinkName").value.trim();
+  if (name && !/\.(glb|fbx)$/i.test(name)) name += "." + format;
+  if (!name) name = "drive-model." + format;
+  return { name, size: null, format, source: "google-drive-link",
+           drive_file_id: parsed.id, drive_link: parsed.url };
+}
+function syncDriveLinkHint() {
+  const hint = document.getElementById("driveLinkHint");
+  const raw = document.getElementById("driveLinkInput").value;
+  const parsed = parseDriveLink(raw);
+  if (!raw.trim()) {
+    hint.className = "";
+    hint.textContent = "先把模型上傳到自己的 Google Drive，共用改「知道連結的任何人」，再貼連結。送單只帶連結、不經本站上傳；製作單會附連結，處理完會提醒關閉共用。";
+  } else if (parsed && parsed.error) {
+    hint.className = "err"; hint.textContent = parsed.error;
+  } else {
+    hint.className = "ok";
+    hint.textContent = "連結格式正確（file id：" + parsed.id.slice(0, 8) + "…）：勾選動作、寫批註後按「送出製作」即可，不需等上傳。";
+  }
+}
 function syncAnimMethod() {
   const wrap = document.getElementById("animMethod");
   if (!wrap) return;
@@ -3241,22 +3309,28 @@ function syncAnimMethod() {
     b.setAttribute("aria-selected", on ? "true" : "false");
   });
   document.getElementById("modelUpload").hidden = animMethod !== "rig3d";
+  document.getElementById("driveLinkWrap").hidden = !driveLinkMode;
+  document.getElementById("modelPick").hidden = driveLinkMode;
+  const dlModel = driveLinkModel();
+  const effModel = driveLinkMode ? dlModel : modelFile;
   const info = document.getElementById("modelInfo");
-  info.hidden = !modelFile;
-  if (modelFile) {
-    document.getElementById("modelName").textContent = modelFile.name;
-    document.getElementById("modelSize").textContent =
-      modelFile.format.toUpperCase() + "・" + fmtBytes(modelFile.size);
+  info.hidden = !effModel;
+  if (effModel) {
+    document.getElementById("modelName").textContent = effModel.name;
+    document.getElementById("modelSize").textContent = driveLinkMode
+      ? effModel.format.toUpperCase() + "・Google Drive 連結"
+      : effModel.format.toUpperCase() + "・" + fmtBytes(effModel.size);
   }
   document.getElementById("modelPickLabel").textContent =
     modelFile ? "重新選擇 GLB / FBX 模型" : "上傳 GLB / FBX 模型";
   const card = document.getElementById("modelStageCard");
-  const showCard = show && animMethod === "rig3d" && !!modelFile;
+  const showCard = show && animMethod === "rig3d" && !!effModel;
   card.classList.toggle("show", showCard);
   if (showCard) {
-    document.getElementById("modelStageName").textContent = modelFile.name;
-    document.getElementById("modelStageMeta").textContent =
-      modelFile.format.toUpperCase() + "・" + fmtBytes(modelFile.size) + "・待送出綁骨";
+    document.getElementById("modelStageName").textContent = effModel.name;
+    document.getElementById("modelStageMeta").textContent = driveLinkMode
+      ? effModel.format.toUpperCase() + "・Google Drive 檔案・待送出綁骨"
+      : effModel.format.toUpperCase() + "・" + fmtBytes(effModel.size) + "・待送出綁骨";
   }
   const nl = document.getElementById("noteLabel");
   const note = document.getElementById("note");
@@ -3278,7 +3352,26 @@ document.querySelectorAll("[data-anim-method]").forEach(b => {
 });
 document.getElementById("modelPick").onclick = () =>
   document.getElementById("modelFile").click();
+document.getElementById("driveLinkToggle").onchange = e => {
+  driveLinkMode = e.target.checked;
+  syncDriveLinkHint(); syncAnimMethod(); updateSummary();
+  if (stageId === "animation" && assetKey === "sheet") setStatus(assetStatusText(), "ok");
+};
+["driveLinkInput", "driveLinkName"].forEach(id =>
+  document.getElementById(id).addEventListener("input", () => {
+    syncDriveLinkHint(); syncAnimMethod(); updateSummary();
+  }));
+document.getElementById("driveLinkFormat").onchange = () => {
+  syncAnimMethod(); updateSummary();
+};
 document.getElementById("modelRemove").onclick = () => {
+  if (driveLinkMode) {
+    document.getElementById("driveLinkInput").value = "";
+    document.getElementById("driveLinkName").value = "";
+    syncDriveLinkHint(); syncAnimMethod(); updateSummary();
+    setStatus("已清除 Drive 連結，可重新貼上，或取消勾選改走上傳。", "ok");
+    return;
+  }
   modelFile = null;
   document.getElementById("modelFile").value = "";
   syncAnimMethod();
@@ -3307,6 +3400,7 @@ document.getElementById("modelFile").onchange = async e => {
     "）：勾選要綁骨的動作、寫批註後按「送出製作」將送出「外部3D綁骨動畫」單。", "ok");
 };
 window.__animMethodState = () => ({ animMethod, isRigAnim: isRigAnim(),
+  driveLinkMode, driveLinkModel: driveLinkModel(),
   modelFile: modelFile ? { name: modelFile.name, size: modelFile.size,
     format: modelFile.format, drive: !!modelFile.drive,
     base64Len: (modelFile.contentBase64 || "").length } : null });
@@ -4038,13 +4132,15 @@ function buildSubmitMetadata() {
       type: "外部3D綁骨動畫",
       asset: "sheet",
       animation_method: "external-3d-rig",
-      model_file: modelFile ? { name: modelFile.name, size: modelFile.size,
-        format: modelFile.format } : null,
+      model_file: (() => { const eff = driveLinkMode ? driveLinkModel() : modelFile;
+        return eff ? { name: eff.name, size: eff.size, format: eff.format,
+          ...(driveLinkMode ? { source: "google-drive-link",
+            drive_file_id: eff.drive_file_id, drive_link: eff.drive_link } : {}) } : null; })(),
       variant_style: v.style || (proj && proj.style),
       style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
       species: (proj && proj.species) || undefined,
       views_reference: viewsReferenceMetadata(),
-      note: "外部 3D 綁骨動畫：模型檔已上傳至 inbox（見 model_file），請以 Blender 綁骨製作勾選動作，"
+      note: "外部 3D 綁骨動畫：模型檔見 model_file（Google Drive 連結／直傳分段／inbox 分段），請先下載校驗後以 Blender 減面綁骨製作勾選動作，"
         + "形態特徵查 Wiki 核對；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。"
         + viewsReferenceNote()
         + (document.getElementById("note").value.trim()
@@ -4127,18 +4223,25 @@ document.getElementById("submit").onclick = async () => {
   if (metadata.type === "換風格重製" && proj && variantIndexForStyle(stageStyleId("portrait")) >= 0)
     return setStatus("「" + proj.name + "」已經有「" + currentStyle().label + "」變體，請在立繪階段選一個未製作（○）的風格再送出。", "err");
   if (isRigAnim()) {
-    if (!modelFile)
-      return setStatus("請先上傳 GLB / FBX 模型檔，再按「送出製作」送出綁骨單。", "err");
-    if (modelFile.size > DRIVE_MODEL_MAX_BYTES)
-      return setStatus("模型檔超過 600 MB 上限，請先減面／壓縮貼圖後再上傳。", "err");
+    const effModel = driveLinkMode ? driveLinkModel() : modelFile;
+    if (driveLinkMode && !effModel) {
+      const parsed = parseDriveLink(document.getElementById("driveLinkInput").value);
+      return setStatus(parsed && parsed.error ? parsed.error
+        : "請先貼上 Google Drive 檔案分享連結（共用改「知道連結的任何人」），再按「送出製作」。", "err");
+    }
+    if (!effModel)
+      return setStatus("請先上傳 GLB / FBX 模型檔，或勾「使用 Google Drive 檔案」貼分享連結，再按「送出製作」送出綁骨單。", "err");
+    if (effModel.size && effModel.size > DRIVE_MODEL_MAX_BYTES)
+      return setStatus("模型檔超過 600 MB 上限，請先減面／壓縮貼圖後再上傳，或改用 Google Drive 檔案連結。", "err");
     if (!metadata.actions.length)
       return setStatus("請至少勾選一個要綁骨的動作。", "err");
-    setStatus("送出「外部3D綁骨動畫」製作單中（上傳模型檔）…");
+    setStatus(driveLinkMode ? "送出「外部3D綁骨動畫」製作單中（Drive 連結）…"
+      : "送出「外部3D綁骨動畫」製作單中（上傳模型檔）…");
     let dataUrl = (img && annoAssetKey === "sheet" && strokes.length)
       ? compositeDataURL() : null;
     if (!dataUrl) dataUrl = await srcToDataURL(assetValue("portrait"));
     await submitOrder(metadata, dataUrl, document.getElementById("submit"),
-      (await viewsReferenceExtras()).concat(sessionOriginalExtras()), modelFile);
+      (await viewsReferenceExtras()).concat(sessionOriginalExtras()), effModel);
     return;
   }
   const pd = missingProduceDef();
@@ -4387,7 +4490,12 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
   try {
     /* 模型檔先分段上傳（每段約 1 MB），最終送單只帶分段路徑 */
     let modelPayload = null;
-    if (model && model.drive && model.file) {
+    if (model && model.drive_file_id) {
+      modelPayload = { name: model.name, size: model.size, format: model.format,
+        source: "google-drive-link", drive_file_id: model.drive_file_id,
+        drive_link: model.drive_link };
+      metadata.model_file = modelPayload;
+    } else if (model && model.drive && model.file) {
       modelPayload = await driveUploadModel(model, metadata.project);
       metadata.model_file = modelPayload;
     } else if (model && model.contentBase64) {
@@ -4465,7 +4573,9 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
       "\n想要的動作：" + metadata.actions.join("、") +
       (metadata.model_file ? "\n外部 3D 模型檔：" + metadata.model_file.name +
         "（" + metadata.model_file.format + "，" + metadata.model_file.size + " bytes）" +
-        (metadata.model_file.parts ? "，分段路徑：" + metadata.model_file.parts.join("、") : "") : "") +
+        (metadata.model_file.parts ? "，分段路徑：" + metadata.model_file.parts.join("、") : "") +
+        (metadata.model_file.drive_link ? "，Google Drive 連結：" + metadata.model_file.drive_link +
+          "（file id：" + metadata.model_file.drive_file_id + "；製作端以公開連結下載、校驗大小與格式，處理完提醒關閉共用／刪除原始檔）" : "") : "") +
       (metadata.originals ? "\n原圖參考：" + metadata.originals.count + " 張（" +
         metadata.originals.items.map(o => o.name + "/" + o.role).join("、") + "）" : "") +
       "\n\n（請把下載的標註圖拖進這個 issue 附上）\n\n```json\n" +

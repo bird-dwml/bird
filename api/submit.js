@@ -282,15 +282,33 @@ export default async function handler(req, res) {
     // 外部 3D 模型檔：分段路徑（前端已分段上傳）或直接 binary 欄位
     let modelInfo = null;
     const mf = body.model_file || metadata.model_file;
-    if (mf && (mf.parts || mf.content_base64 || mf.drive)) {
+    if (mf && (mf.parts || mf.content_base64 || mf.drive || mf.drive_file_id || mf.drive_link)) {
       const ext = String(mf.format || "").toLowerCase();
       if (!["glb", "fbx"].includes(ext)) {
         return res.status(400).json({ error: "model_file 格式須為 glb 或 fbx" });
       }
-      if (mf.size && Number(mf.size) > (mf.drive ? DRIVE_MODEL_MAX_BYTES : MODEL_MAX_BYTES)) {
-        return res.status(400).json({ error: "model_file 超過上限（repo 路徑 20 MB／Drive 直傳 600 MB）" });
+      const isDriveLink = !!(mf.drive_file_id || mf.drive_link);
+      if (mf.size && Number(mf.size) > (isDriveLink ? 2 * 1024 * 1024 * 1024
+          : mf.drive ? DRIVE_MODEL_MAX_BYTES : MODEL_MAX_BYTES)) {
+        return res.status(400).json({ error: "model_file 超過上限（repo 路徑 20 MB／Drive 直傳 600 MB／Drive 連結 2 GB）" });
       }
-      if (mf.drive) {
+      if (isDriveLink) {
+        // 使用者手動上傳 Drive 並開「知道連結的任何人」：只收 file id，連結一律重組正規化
+        let fileId = String(mf.drive_file_id || "");
+        if (!fileId && mf.drive_link) {
+          const m = String(mf.drive_link).match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/) ||
+                    String(mf.drive_link).match(/drive\.google\.com\/(?:open|uc)\?[^\s]*\bid=([A-Za-z0-9_-]{10,})/);
+          fileId = m ? m[1] : "";
+        }
+        if (!/^[A-Za-z0-9_-]{10,128}$/.test(fileId)) {
+          return res.status(400).json({ error: "Google Drive 連結格式不正確：請貼檔案分享連結（drive.google.com/file/d/…），不要貼資料夾連結" });
+        }
+        modelInfo = { name: String(mf.name || ("model." + ext)).slice(0, 160),
+          size: Number(mf.size) || null, format: ext, source: "google-drive-link",
+          drive_file_id: fileId,
+          drive_link: "https://drive.google.com/file/d/" + fileId + "/view?usp=sharing",
+          download_url: "https://drive.google.com/uc?export=download&id=" + fileId };
+      } else if (mf.drive) {
         const d = mf.drive;
         if (!/^[A-Za-z0-9_-]{8,80}$/.test(String(d.upload_id || "")) ||
             !(Number(d.chunks) >= 1 && Number(d.chunks) <= 200) ||
@@ -360,7 +378,14 @@ export default async function handler(req, res) {
       ...(modelInfo ? ["外部 3D 模型檔：" + modelInfo.name + "（" +
         modelInfo.format.toUpperCase() +
         (modelInfo.size ? "，" + modelInfo.size + " bytes" : "") + "）",
-        ...(modelInfo.drive
+        ...(modelInfo.drive_file_id
+          ? ["模型檔在使用者 Google Drive（知道連結者可看）：drive_file_id=" + modelInfo.drive_file_id,
+             "分享連結：" + modelInfo.drive_link,
+             "製作端下載流程：以公開連結下載（" + modelInfo.download_url +
+               "；大檔出現病毒掃描確認頁時用 gdown 或帶 confirm token 下載），" +
+               "校驗檔案大小與格式、Blender 能開啟後再減面綁骨；原始大檔不要 commit 進 repo。" +
+               "處理完提醒使用者關閉共用或刪除 Drive 原始檔。"]
+          : modelInfo.drive
           ? ["模型檔在 Google Drive 直傳資料夾：upload_id=" + modelInfo.drive.upload_id +
              "，共 " + modelInfo.drive.chunks + " 段，SHA-256=" + modelInfo.drive.sha256 +
              "（下載分段依序串接、校驗後處理，處理完刪除原始分段）"]
