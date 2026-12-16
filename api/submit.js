@@ -330,13 +330,24 @@ export default async function handler(req, res) {
             "（請確認 Apps Script 已貼新版 Code.gs 並更新部署版本）" });
         }
         const files = (listed.files || []).filter(f => /\.(glb|fbx)$/i.test(f.name || ""));
-        const picked = files[0];
-        if (!picked) return res.status(400).json({ error:
-          "Drive 資料夾裡還沒有 GLB/FBX 模型，請先按「開啟我的 Drive 資料夾」上傳完成再送出" });
+        if (!files.length) return res.status(400).json({ error:
+          "Drive 資料夾裡還沒有 GLB/FBX 模型，請先按「開啟我的 Google Drive 資料夾」上傳完成再送出（未建單）" });
+        /* 新增檢查：baseline=前端記錄的上次已送出模型（name/size/updated）。
+           最新檔若仍是同一檔，視為沒有新增，明確退回不建單。 */
+        const base = mf.baseline || (metadata.model_file && metadata.model_file.baseline) || null;
+        const isBase = f => base && f.name === base.name &&
+          Number(f.size) === Number(base.size) &&
+          (!base.updated || Number(f.updated) === Number(base.updated));
+        const fresh = files.filter(f => !isBase(f));
+        if (!fresh.length) return res.status(400).json({ error:
+          "Drive 資料夾沒有新增的 GLB/FBX 模型（最新仍是上次送出的「" + files[0].name +
+          "」），請上傳新模型後再送出（未建單）" });
+        const picked = fresh[0];
         if (Number(picked.size) > DRIVE_MODEL_MAX_BYTES)
           return res.status(400).json({ error: "Drive 模型檔超過 600 MB 上限，請先減面／壓縮" });
         modelInfo = { name: String(picked.name).slice(0, 160),
           size: Number(picked.size) || null,
+          updated: Number(picked.updated) || null,
           format: String(picked.name).split(".").pop().toLowerCase(),
           source: "google-drive-folder", drive_folder: true };
       } else if (mf.drive) {
@@ -393,6 +404,7 @@ export default async function handler(req, res) {
     }
 
     // 3) 開 issue 當製作單
+    if (metadata.model_file) delete metadata.model_file.baseline;
     const fullMeta = { ...metadata, image_path: path, image_url: imageUrl,
       image_paths: committed.map(c => c.path), images: committed,
       ...(modelInfo ? { model_file: modelInfo } : {}) };
@@ -488,6 +500,7 @@ export default async function handler(req, res) {
       issue_number: issue.number,
       image_path: path,
       image_paths: committed.map(c => c.path),
+      ...(modelInfo ? { model_file: modelInfo } : {}),
     });
   } catch (err) {
     return res.status(502).json({ error: String(err.message || err) });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>東方澤鵟・3D 動畫觀看頁</title>
-<script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script type="module" src="../assets/model-viewer.min.js"></script>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:#f7f2e9;color:#3d3226;
@@ -26,7 +26,7 @@
   <h1>東方澤鵟</h1>
   <p class="latin">Circus spilonotus（白腹鷂）</p>
 </header>
-<model-viewer id="mv" src="../assets/harrier-rig.glb" alt="東方澤鵟 3D 模型"
+<model-viewer id="mv" draco-decoder-location="../assets/draco/" src="../assets/harrier-rig.glb" alt="東方澤鵟 3D 模型"
   camera-controls auto-rotate auto-rotate-delay="4000" rotation-per-second="18deg"
   shadow-intensity="0.7" exposure="1.05" camera-orbit="25deg 78deg 2.4m"
   min-camera-orbit="auto auto 1.2m" max-camera-orbit="auto auto 5m"

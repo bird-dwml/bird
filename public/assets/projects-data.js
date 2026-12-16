@@ -44,6 +44,7 @@ window.PROJECTS=[
     features:["雌鳥型斑駁褐色（非雄鳥黑白灰）","頭頸淡皮黃色密布褐色縱紋、顏盤輪廓","飛羽灰褐色具深色橫帶、翼尖深色","尾褐色具深色橫帶","喙灰色、蠟膜與腳黃色","雙翼淺V形飛行姿態"],
     verified:true},
   animation_method:"external-3d-rig",
+  rig:{glb:"assets/harrier-rig.glb",actions:["待機","走路","游泳","理毛","拍翅","飛行"]},
   qr:{url:"qr/harrier.html",status:"已建置",playback:"3d"}} ,
  {name:"東方白鸛",style:"chibi-figure-watercolor",
   portrait:window.STORK_PORTRAIT,original:window.STORK_ORIGINAL,

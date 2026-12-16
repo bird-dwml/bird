@@ -1300,7 +1300,11 @@ button.mark{padding:0;min-height:42px}
 #driveLinkHint{font-size:12px;line-height:1.55;color:var(--ink-soft)}
 @media (max-width:760px){
   body.driveRig .styleBlock{display:none !important}
-  body.driveRig .layout{grid-template-rows:auto minmax(0,22%) minmax(0,1fr)}
+  body.driveRig .layout{grid-template-rows:auto minmax(0,30%) minmax(0,1fr)}
+  body.driveRig[data-asset="rig"] .layout{grid-template-rows:auto minmax(0,42%) minmax(0,1fr)}
+  #rigHint{display:none}
+  #rigActions{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:8px 10px 10px}
+  #rigActions button{flex:none;min-height:32px;padding:5px 13px}
   body.driveRig .animMethod{margin-top:6px;gap:6px}
   body.driveRig .animMethod>span{display:none}
   body.driveRig #driveLinkHint{font-size:11.5px;line-height:1.45}
@@ -1311,6 +1315,14 @@ button.mark{padding:0;min-height:42px}
   body.driveRig .checks label{min-height:28px;padding:3px 9px}
 }
 #driveLinkHint.err{color:#b22c2c}
+#rigWrap{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;background:radial-gradient(560px 340px at 50% 42%,rgba(var(--hi-rgb),.8),transparent 72%),linear-gradient(160deg,var(--stage-a),var(--stage-b))}
+#rigWrap.show{display:flex}
+#rigWrap model-viewer{flex:1;width:100%;min-height:0;--poster-color:transparent}
+#rigActions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:10px 12px 12px}
+#rigActions button{min-height:34px;padding:6px 16px;border-radius:999px;font-family:var(--font-title);font-weight:900;background:var(--white);color:var(--ink-soft);border:1.5px solid var(--check-line);cursor:pointer}
+#rigActions button.on{background:var(--pink-deep);color:var(--on-dark);border-color:var(--pink-deep)}
+#rigHint{text-align:center;font-size:12px;color:var(--ink-soft);padding:0 12px 8px}
+body[data-asset="rig"] .transport .playGroup,body[data-asset="rig"] .transport .fpsGroup,body[data-asset="rig"] #actionSel{display:none !important}
 #driveLinkHint.ok{color:#186e42}
 /* 舞台已上傳模型資訊卡（不假裝 3D 預覽） */
 #modelStageCard{position:absolute;inset:0;z-index:5;display:none;
@@ -1600,6 +1612,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
       <div id="modelStageCard" aria-live="polite"><div class="mCard"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="mName" id="modelStageName"></span><span class="mMeta" id="modelStageMeta"></span><span class="mNote">外部 3D 模型已備妥，送出後製作端綁骨製作動畫；完成後 QR 觀看頁播放 3D 動畫。</span></div></div>
+      <div id="rigWrap" aria-label="綁骨 3D 預覽"><model-viewer id="rigViewer" draco-decoder-location="assets/draco/" alt="綁骨 3D 模型" camera-controls auto-rotate auto-rotate-delay="4000" rotation-per-second="18deg" shadow-intensity="0.7" exposure="1.05" autoplay></model-viewer><div id="rigHint">拖曳旋轉・滾輪／雙指縮放・點下方按鈕切換動作</div><div id="rigActions" role="group" aria-label="綁骨動作"></div></div>
       <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
         <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div></div></div>
     <div class="transport">
@@ -1702,18 +1715,8 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
           <button type="button" data-anim-method="rig3d" role="tab" aria-selected="false">外部 3D 綁骨</button>
         </div>
         <div id="modelUpload" hidden>
-          <input type="file" id="modelFile" accept=".glb,.fbx" hidden>
-          <button type="button" id="modelPick" class="tonal"><span id="modelPickLabel">上傳 GLB / FBX 模型</span><span class="infoBtn" role="button" tabindex="0" aria-label="上傳模型說明" aria-expanded="false" data-title="上傳 GLB / FBX 模型" data-body="大檔建議勾「使用 Google Drive 檔案」：按「開啟我的 Drive 資料夾」上傳模型，回來勾選送單，不用貼連結。未勾選則走上傳（20 MB 內站內分段，超過自動 Drive 直傳，上限 600 MB）。勾選要綁骨的動作、批註說明動作需求，送出後製作端減面綁骨；完成後 QR 觀看頁播放 3D 動畫。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></span></button>
-          <label class="driveLinkToggle"><input type="checkbox" id="driveLinkToggle">使用 Google Drive 檔案（大檔推薦）</label>
-          <div id="driveLinkWrap" hidden>
-            <button type="button" id="driveFolderOpen" class="tonal">開啟我的 Drive 資料夾</button>
-            <span id="driveLinkHint">開資料夾上傳模型，回來直接送出。製作端下載校驗後刪除原始檔，製作單不附連結。</span>
-          </div>
-          <div id="modelInfo" hidden>
-            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>
-            <span class="mMeta"><span class="mName" id="modelName"></span><span class="mSize" id="modelSize"></span></span>
-            <button type="button" id="modelRemove" class="outlined small">移除</button>
-          </div>
+          <button type="button" id="driveFolderOpen" class="tonal">開啟我的 Google Drive 資料夾</button>
+          <span id="driveLinkHint">把 GLB / FBX 模型上傳進資料夾，回來寫批註、勾動作後按「送出製作」；送出時會檢查資料夾是否有新增模型，沒有新增不會建單。製作端下載校驗後刪除原始檔，製作單不附連結。</span>
         </div>
       </div>
       <label class="field noteField"><span id="noteLabel">批註說明（圈選處要怎麼改）</span>
@@ -2327,9 +2330,9 @@ const ASSET_DEFS = [
     produceType: "製作三視圖" },
   { key: "viewSpreadSide", label: "展翅三視圖・側面", tabLabel: "側面", use: "展翅綁骨版・生成可綁骨 3D 模型", kind: "image", ext: "png",
     produceType: "製作三視圖" },
-  { key: "sheet", label: "動畫分格圖", tabLabel: "動畫", use: "影片抽幀或外部 3D 綁骨動畫", kind: "image", ext: "webp",
+  { key: "sheet", label: "動畫分格圖", tabLabel: "抽幀動畫", use: "影片抽幀動畫", kind: "image", ext: "webp",
     produceType: "確認定稿做動畫" },
-  { key: "rig", label: "綁骨動畫", tabLabel: "綁骨", use: "外部 3D 模型綁骨・QR 頁播放 3D 動畫", kind: "link" },
+  { key: "rig", label: "綁骨動畫", tabLabel: "綁骨 3D", use: "外部 3D 模型綁骨・GLB 動作播放", kind: "link" },
   { key: "qr", label: "QR 觀看頁", tabLabel: "QR 頁", use: "掃碼看動畫（抽幀／3D 綁骨）／解說", kind: "link" }
 ];
 /* 目前頁籤是尚未製作、且可由下方「送出製作」直接產製的資產（深度圖／三視圖／動畫）；
@@ -2354,17 +2357,17 @@ let materialId = "portrait"; /* 相容舊呼叫 */
 let assetKey = "portrait"; /* 預覽上方頁籤所選資產 key */
 let animMethod = "frames"; /* 動畫製作方式：frames 影片抽幀／rig3d 外部 3D 綁骨 */
 let modelFile = null; /* 已上傳外部 3D 模型 {name,size,format,contentBase64} */
-let driveLinkMode = false; /* 使用 Google Drive 檔案：貼分享連結送單，不經本站上傳 */
+let driveLinkMode = true; /* 外部 3D 綁骨一律走 Drive 資料夾：開資料夾上傳，送出時後端檢查新增模型 */
 const MODEL_MAX_BYTES = 20 * 1024 * 1024; /* repo 分段上限；超過改 Drive 直傳 */
 const DRIVE_MODEL_MAX_BYTES = 600 * 1024 * 1024;
 function isRigAnim() { return mode === "edit" && stageId === "animation" &&
-  assetKey === "sheet" && animMethod === "rig3d"; }
+  (assetKey === "rig" || (assetKey === "sheet" && animMethod === "rig3d")); }
 let stageId = "portrait"; /* 工作流階段：original/portrait/views/animation/output */
 const STAGES = [
   { id:"original", label:"原圖", use:"上傳・批註說明", keys:["original"] },
   { id:"portrait", label:"立繪", use:"衍生剪影＋深度圖", keys:["portrait","silhouette","depth"] },
   { id:"views", label:"三視圖", use:"正背側・每面衍生剪影深度", keys:["viewFront","viewBack","viewSide"] },
-  { id:"animation", label:"動畫", use:"抽幀／3D 綁骨・QR 頁", keys:["sheet","qr"] },
+  { id:"animation", label:"動畫", use:"抽幀／3D 綁骨・QR 頁", keys:["sheet","rig","qr"] },
   { id:"output", label:"商品輸出", use:"檢核・下載", keys:[] }
 ];
 function stageForAssetKey(key) {
@@ -2396,8 +2399,9 @@ function assetValueForStyle(key, styleId, pose) {
     case "viewSpreadBack": return viewEntry("back", v, "spread").image;
     case "viewSpreadSide": return viewEntry("side", v, "spread").image;
     case "sheet": return pendingStyleId ? "" : (proj.sheet || "");
-    case "rig": return pendingStyleId ? "" : (((proj.qr || {}).playback === "3d" ||
-      proj.animation_method === "external-3d-rig") ? ((proj.qr || {}).url || "rig") : "");
+    case "rig": return pendingStyleId ? "" : ((proj.rig && proj.rig.glb) ||
+      (((proj.qr || {}).playback === "3d" || proj.animation_method === "external-3d-rig")
+        ? ((proj.qr || {}).url || "rig") : ""));
     case "qr": return pendingStyleId ? "" : ((proj.qr || {}).url || "");
     default: return "";
   }
@@ -2559,7 +2563,7 @@ function stageTabBtn(label, on, fn, has, derived) {
   b.type = "button";
   b.innerHTML = '<span class="tabDot" aria-hidden="true"></span>' +
     iconSpan({ "立繪":"portrait","剪影":"silhouette","深度圖":"depth","正面":"viewFront",
-      "背面":"viewBack","側面":"viewSide","動畫":"animation","QR 頁":"qr" }[label] || "portrait", true) + label +
+      "背面":"viewBack","側面":"viewSide","抽幀動畫":"animation","綁骨 3D":"animation","QR 頁":"qr" }[label] || "portrait", true) + label +
     (derived ? '<span class="derived">自動衍生</span>' : "");
   b.classList.toggle("missing", !has);
   b.title = label + (has ? "（已有）" : "（尚未製作）");
@@ -2725,7 +2729,7 @@ function keyToAssetType(key) {
   if (isViewDerivedKey(key)) return "views";
   return { original:"original", portrait:"portrait", silhouette:"silhouette",
     depth:"depth", viewFront:"views", viewBack:"views", viewSide:"views",
-    sheet:"animation", qr:"qr" }[key] || "portrait";
+    sheet:"animation", rig:"rig", qr:"qr" }[key] || "portrait";
 }
 function enterNew() {
   /* 只有按「新製作」才進上傳空狀態：清空名稱與上傳圖，回到原圖階段 */
@@ -2821,25 +2825,65 @@ function assetStatusText() {
       : "「" + assetKeyLabel(assetKey) + "」尚未製作：可按右欄「批註編輯」以立繪為底圖圈選，說明三視圖要注意的形態，寫批註後按「送出製作」。";
   }
   if (assetKey === "sheet") {
-    if (animMethod === "rig3d") {
-      const eff = driveLinkMode ? driveLinkModel() : modelFile;
-      return driveLinkMode
-        ? "外部 3D 綁骨：按「開啟我的 Drive 資料夾」上傳模型，勾選動作、寫批註後按「送出製作」送出綁骨單（不用貼連結）。"
-        : eff
-        ? "已備妥模型「" + eff.name + "」：勾選要綁骨的動作、寫批註後按「送出製作」將送出「外部3D綁骨動畫」單。"
-        : "外部 3D 綁骨：上傳生成好的 GLB / FBX 模型，或勾「使用 Google Drive 檔案」用自己的 Drive 資料夾送單，勾選要綁骨的動作、寫批註後按「送出製作」。";
-    }
+    if (animMethod === "rig3d")
+      return "外部 3D 綁骨：按「開啟我的 Google Drive 資料夾」上傳模型，勾選動作、寫批註後按「送出製作」；送出時檢查資料夾是否有新增模型，沒有新增不會建單。";
     return assetValue("sheet")
       ? "目前是「" + name + "」動畫：標題列下拉切換動作，按「批註編輯」可圈選目前動作幀。"
-      : "動畫尚未製作：可按「批註編輯」以立繪為底圖圈選說明動作需求，勾選動作、寫批註後按「送出製作」送出「確認定稿做動畫」單；也可切換右欄製作方式為「外部 3D 綁骨」上傳模型。";
+      : "動畫尚未製作：可按「批註編輯」以立繪為底圖圈選說明動作需求，勾選動作、寫批註後按「送出製作」送出「確認定稿做動畫」單；也可切換右欄製作方式為「外部 3D 綁骨」用 Drive 資料夾送模型。";
   }
+  if (assetKey === "rig") return (proj.rig && proj.rig.glb)
+    ? "目前是「" + name + "」綁骨 3D：下方按鈕切換動作播放；要重綁新模型，按右欄開 Drive 資料夾上傳後送出。"
+    : "綁骨 3D 尚未製作：開 Drive 資料夾上傳模型，寫批註、勾動作後按「送出製作」。";
   if (assetKey === "qr") return assetValue("qr")
     ? "QR 觀看頁已建置，右欄可開啟" + ((proj.qr && proj.qr.playback === "3d") ? "（播放 3D 綁骨動畫）。" : "。")
     : "QR 觀看頁規劃中：動畫（影片抽幀或 3D 綁骨）完成後建置，3D 綁骨完成後觀看頁播放 3D 動畫。";
   return "尚未送出。";
 }
+let rigViewerLoaded = false;
+function showRigPreview() {
+  const wrap = document.getElementById("rigWrap");
+  const glb = proj && proj.rig && proj.rig.glb;
+  if (!glb) {
+    wrap.classList.remove("show");
+    showEmptyAsset("綁骨 3D・尚未製作",
+      "按右欄「開啟我的 Google Drive 資料夾」把 GLB / FBX 模型上傳進去，寫批註、勾動作後按「送出製作」送出綁骨單；送出時會檢查資料夾是否有新增模型。完成後這裡可直接播放 GLB 並切換動作。");
+    return;
+  }
+  hideEmptyAsset();
+  const mv = document.getElementById("rigViewer");
+  if (!rigViewerLoaded) {
+    rigViewerLoaded = true;
+    const sc = document.createElement("script");
+    sc.type = "module";
+    sc.src = "assets/model-viewer.min.js";
+    sc.onload = async () => {
+      await customElements.whenDefined("model-viewer");
+      const MV = customElements.get("model-viewer");
+      if (MV) MV.dracoDecoderLocation = "assets/draco/";
+      if (mv.getAttribute("src") !== glb) mv.setAttribute("src", glb);
+    };
+    document.head.appendChild(sc);
+  } else if (mv.getAttribute("src") !== glb) mv.setAttribute("src", glb);
+  const acts = (proj.rig.actions && proj.rig.actions.length) ? proj.rig.actions : ACTIONS;
+  const bar = document.getElementById("rigActions");
+  bar.innerHTML = "";
+  acts.forEach((name, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = name;
+    if (i === 0) { b.classList.add("on"); mv.setAttribute("animation-name", name); }
+    b.onclick = () => {
+      bar.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
+      mv.animationName = name; mv.currentTime = 0;
+      if (mv.play) mv.play();
+    };
+    bar.appendChild(b);
+  });
+  wrap.classList.add("show");
+}
 function showAssetKey() {
   hideEmptyAsset();
+  if (assetKey !== "rig") document.getElementById("rigWrap").classList.remove("show");
   const vs = projectVariants(proj);
   const v = vs[Math.min(variantIdx, vs.length - 1)] || {};
   const key = assetKey;
@@ -2885,7 +2929,7 @@ function showAssetKey() {
         view = "動畫"; hideEmptyAsset(); /* 立繪底圖圈選保留 */
       } else {
         showEmptyAsset("動畫・尚未製作",
-          "兩種製作方式（右欄切換）：影片抽幀——按「批註編輯」以立繪為底圖圈選說明動作需求，送出「確認定稿做動畫」單；外部 3D 綁骨——上傳 GLB / FBX 模型送出綁骨單，完成後 QR 觀看頁播放 3D 動畫。");
+          "兩種製作方式（右欄切換）：影片抽幀——按「批註編輯」以立繪為底圖圈選說明動作需求，送出「確認定稿做動畫」單；外部 3D 綁骨——開 Drive 資料夾上傳模型送出綁骨單，完成後 QR 觀看頁播放 3D 動畫。");
         if (!ACTIONS.includes(view)) { view = ACTIONS[0]; action = 0; }
       }
       document.getElementById("loadForEditLabel").textContent = "批註編輯・動畫需求";
@@ -2897,6 +2941,12 @@ function showAssetKey() {
     const asEl = document.getElementById("actionSel");
     if (asEl) { asEl.disabled = !assetValue("sheet");
       asEl.title = assetValue("sheet") ? "選擇動作" : "動畫尚未製作，動作需求請在右欄勾選"; }
+  }
+  else if (key === "rig") {
+    closeAssetPreview(); view = "立繪";
+    animMethod = "rig3d";
+    document.getElementById("loadForEditLabel").textContent = "批註編輯・綁骨需求";
+    showRigPreview();
   }
   else if (key === "qr") {
     view = "立繪";
@@ -3321,16 +3371,21 @@ function fmtBytes(n) {
   if (n >= 1024) return (n / 1024).toFixed(1) + " KB";
   return n + " B";
 }
+function lastRigModel() {
+  try { return JSON.parse(localStorage.getItem("rigLastModel:" + (proj ? proj.name : "")) || "null"); }
+  catch (e) { return null; }
+}
 function driveLinkModel() {
-  if (!driveLinkMode) return null;
-  /* 實際檔名/格式由後端送單當下快照資料夾最新模型，不在前端假造檔卡 */
+  /* 實際檔名/格式由後端送單當下 list_models 檢查新增模型；baseline=上次已送出的模型，
+     資料夾最新檔若仍是它（或沒有模型）後端明確退回、不建單 */
   return { name: null, size: null, format: null,
-           source: "google-drive-folder", drive_folder: true };
+           source: "google-drive-folder", drive_folder: true,
+           baseline: lastRigModel() };
 }
 function syncDriveLinkHint() {
   const hint = document.getElementById("driveLinkHint");
   hint.className = "";
-  hint.textContent = "開資料夾上傳模型，回來直接送出。製作端下載校驗後刪除原始檔，製作單不附連結。";
+  hint.textContent = "把 GLB / FBX 模型上傳進資料夾，回來寫批註、勾動作後按「送出製作」；送出時會檢查資料夾是否有新增模型，沒有新增不會建單。製作端下載校驗後刪除原始檔，製作單不附連結。";
 }
 async function openDriveFolder() {
   const hint = document.getElementById("driveLinkHint");
@@ -3340,7 +3395,7 @@ async function openDriveFolder() {
     if (!r || !r.url) throw new Error("後端未回傳資料夾連結");
     window.open(r.url, "_blank", "noopener");
     hint.className = "ok";
-    hint.textContent = "已開啟資料夾：把模型上傳進去，上傳完回來按「送出製作」即可。";
+    hint.textContent = "已開啟資料夾：把模型上傳進去，上傳完回來按「送出製作」，送出時會檢查是否有新增模型。";
   } catch (e) {
     hint.className = "err";
     hint.textContent = "開啟資料夾失敗：" + e.message + "（Apps Script 可能尚未更新部署版本）";
@@ -3349,7 +3404,7 @@ async function openDriveFolder() {
 function syncAnimMethod() {
   const wrap = document.getElementById("animMethod");
   if (!wrap) return;
-  const show = mode === "edit" && stageId === "animation" && assetKey === "sheet";
+  const show = mode === "edit" && stageId === "animation" && (assetKey === "sheet" || assetKey === "rig");
   wrap.hidden = !show;
   document.querySelectorAll("[data-anim-method]").forEach(b => {
     const on = b.dataset.animMethod === animMethod;
@@ -3357,27 +3412,8 @@ function syncAnimMethod() {
     b.setAttribute("aria-selected", on ? "true" : "false");
   });
   document.getElementById("modelUpload").hidden = animMethod !== "rig3d";
-  document.getElementById("driveLinkWrap").hidden = !driveLinkMode;
-  document.body.classList.toggle("driveRig", show && animMethod === "rig3d" && driveLinkMode);
-  document.getElementById("modelPick").hidden = driveLinkMode;
-  const effModel = driveLinkMode ? null : modelFile;
-  const info = document.getElementById("modelInfo");
-  info.hidden = !effModel;
-  if (effModel) {
-    document.getElementById("modelName").textContent = effModel.name;
-    document.getElementById("modelSize").textContent =
-      effModel.format.toUpperCase() + "・" + fmtBytes(effModel.size);
-  }
-  document.getElementById("modelPickLabel").textContent =
-    modelFile ? "重新選擇 GLB / FBX 模型" : "上傳 GLB / FBX 模型";
-  const card = document.getElementById("modelStageCard");
-  const showCard = show && animMethod === "rig3d" && !!effModel;
-  card.classList.toggle("show", showCard);
-  if (showCard) {
-    document.getElementById("modelStageName").textContent = effModel.name;
-    document.getElementById("modelStageMeta").textContent =
-      effModel.format.toUpperCase() + "・" + fmtBytes(effModel.size) + "・待送出綁骨";
-  }
+  document.body.classList.toggle("driveRig", show && animMethod === "rig3d");
+  document.getElementById("modelStageCard").classList.remove("show");
   const nl = document.getElementById("noteLabel");
   const note = document.getElementById("note");
   if (show && animMethod === "rig3d") {
@@ -3396,42 +3432,7 @@ function setAnimMethod(m) {
 document.querySelectorAll("[data-anim-method]").forEach(b => {
   b.onclick = () => setAnimMethod(b.dataset.animMethod);
 });
-document.getElementById("modelPick").onclick = () =>
-  document.getElementById("modelFile").click();
-document.getElementById("driveLinkToggle").onchange = e => {
-  driveLinkMode = e.target.checked;
-  syncDriveLinkHint(); syncAnimMethod(); updateSummary();
-  if (stageId === "animation" && assetKey === "sheet") setStatus(assetStatusText(), "ok");
-};
 document.getElementById("driveFolderOpen").onclick = openDriveFolder;
-document.getElementById("modelRemove").onclick = () => {
-  modelFile = null;
-  document.getElementById("modelFile").value = "";
-  syncAnimMethod();
-  setStatus("已移除模型檔，可重新上傳 GLB / FBX，或切回影片抽幀。", "ok");
-};
-document.getElementById("modelFile").onchange = async e => {
-  const f = e.target.files && e.target.files[0];
-  e.target.value = "";
-  if (!f) return;
-  const ext = (f.name.split(".").pop() || "").toLowerCase();
-  if (!["glb", "fbx"].includes(ext))
-    return setStatus("只接受 GLB / FBX 模型檔，請重新選擇。", "err");
-  if (f.size > DRIVE_MODEL_MAX_BYTES)
-    return setStatus("模型檔 " + fmtBytes(f.size) + " 超過 600 MB 上限，請先減面／壓縮貼圖後再上傳。", "err");
-  if (f.size > MODEL_MAX_BYTES) {
-    /* 大檔不讀進記憶體轉 base64，保留 File，送出時 Drive 分段直傳 */
-    modelFile = { name: f.name, size: f.size, format: ext, file: f, drive: true };
-  } else {
-    const dataUrl = await readFileDataURL(f);
-    if (!dataUrl) return setStatus("模型檔讀取失敗，請重新選擇。", "err");
-    modelFile = { name: f.name, size: f.size, format: ext,
-                  contentBase64: dataUrl.split(",")[1] || "" };
-  }
-  syncAnimMethod();
-  setStatus("已上傳模型「" + f.name + "」（" + fmtBytes(f.size) +
-    "）：勾選要綁骨的動作、寫批註後按「送出製作」將送出「外部3D綁骨動畫」單。", "ok");
-};
 window.__animMethodState = () => ({ animMethod, isRigAnim: isRigAnim(),
   driveLinkMode, driveLinkModel: driveLinkModel(),
   modelFile: modelFile ? { name: modelFile.name, size: modelFile.size,
@@ -4166,13 +4167,11 @@ function buildSubmitMetadata() {
       type: "外部3D綁骨動畫",
       asset: "sheet",
       animation_method: "external-3d-rig",
-      model_file: (() => { const eff = driveLinkMode ? driveLinkModel() : modelFile;
-        return eff ? { name: eff.name, size: eff.size, format: eff.format,
-          ...(driveLinkMode ? { source: "google-drive-folder", drive_folder: true } : {}) } : null; })(),
+      model_file: driveLinkModel(),
       variant_style: v.style || (proj && proj.style),
       style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
       species: (proj && proj.species) || undefined,
-      note: "外部 3D 綁骨動畫：模型檔見 model_file（Google Drive 資料夾／直傳分段／inbox 分段），請先下載校驗後以 Blender 減面綁骨製作勾選動作，"
+      note: "外部 3D 綁骨動畫：模型檔在 Google Drive 資料夾（送出時後端已檢查為新增模型），請先下載校驗後以 Blender 減面綁骨製作勾選動作，"
         + "形態特徵查 Wiki 核對，並直接讀專案資產庫的立繪與三視圖對照（本單不附參考圖）；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。"
         + (document.getElementById("note").value.trim()
           ? "\n使用者批註（要綁骨的動作需求）：" + document.getElementById("note").value.trim() : ""),
@@ -4256,15 +4255,10 @@ document.getElementById("submit").onclick = async () => {
   if (metadata.type === "換風格重製" && proj && variantIndexForStyle(stageStyleId("portrait")) >= 0)
     return setStatus("「" + proj.name + "」已經有「" + currentStyle().label + "」變體，請在立繪階段選一個未製作（○）的風格再送出。", "err");
   if (isRigAnim()) {
-    const effModel = driveLinkMode ? driveLinkModel() : modelFile;
-    if (!effModel)
-      return setStatus("請先上傳 GLB / FBX 模型檔，或勾「使用 Google Drive 檔案」把模型放進 Drive 資料夾，再按「送出製作」送出綁骨單。", "err");
-    if (effModel.size && effModel.size > DRIVE_MODEL_MAX_BYTES)
-      return setStatus("模型檔超過 600 MB 上限，請先減面／壓縮貼圖後再上傳，或改用 Google Drive 資料夾。", "err");
+    const effModel = driveLinkModel();
     if (!metadata.actions.length)
       return setStatus("請至少勾選一個要綁骨的動作。", "err");
-    setStatus(driveLinkMode ? "送出「外部3D綁骨動畫」製作單中（Drive 資料夾）…"
-      : "送出「外部3D綁骨動畫」製作單中（上傳模型檔）…");
+    setStatus("檢查 Drive 資料夾是否有新增模型，並送出「外部3D綁骨動畫」製作單中…");
     /* 綁骨單不附參考圖（立繪/三視圖/原圖製作端讀資產庫）；僅使用者有圈選批註時附批註圖 */
     const dataUrl = (img && annoAssetKey === "sheet" && strokes.length)
       ? compositeDataURL() : null;
@@ -4519,7 +4513,8 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
     let modelPayload = null;
     if (model && model.drive_folder) {
       modelPayload = { name: model.name, size: model.size, format: model.format,
-        source: "google-drive-folder", drive_folder: true };
+        source: "google-drive-folder", drive_folder: true,
+        baseline: model.baseline || null };
       metadata.model_file = modelPayload;
     } else if (model && model.drive && model.file) {
       modelPayload = await driveUploadModel(model, metadata.project);
@@ -4584,6 +4579,11 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
       }
     }
     if (!data) throw lastErr || new Error("送出失敗");
+    if (data.model_file && data.model_file.drive_folder) {
+      try { localStorage.setItem("rigLastModel:" + project, JSON.stringify({
+        name: data.model_file.name, size: data.model_file.size,
+        updated: data.model_file.updated || null })); } catch (e) {}
+    }
     bgClearPersisted();   /* 已送單：清暫存避免下次還原重複附上 */
     statusEl.innerHTML = '已送出，<a href="' + data.issue_url +
       '" target="_blank" rel="noopener">查看製作單</a>';
@@ -4592,6 +4592,14 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
     if (submitInfo) submitInfo.dataset.body =
       SUBMIT_INFO_BASE + " 目前狀態：已送出，製作單 " + data.issue_url;
   } catch (err) {
+    if (err.status === 400) { /* 後端明確退回（如 Drive 無新增模型）：不建單、不開預填頁 */
+      setStatus("未送出：" + err.message, "err");
+      const hint = document.getElementById("driveLinkHint");
+      if (hint && metadata.type === "外部3D綁骨動畫") {
+        hint.className = "err"; hint.textContent = err.message;
+      }
+      return;
+    }
     const cfg = await loadConfig();
     const title = "[" + metadata.type + "] " + project;
     const body = metadata.note + "\n\n立繪風格：" + metadata.style.label +
@@ -4708,8 +4716,9 @@ function assetValue(key) {
     case "viewBackDepth": return viewEntry("back", v, viewPose).depth;
     case "viewSideDepth": return viewEntry("side", v, viewPose).depth;
     case "sheet": return proj.sheet || "";
-    case "rig": return ((proj.qr || {}).playback === "3d" ||
-      proj.animation_method === "external-3d-rig") ? ((proj.qr || {}).url || "rig") : "";
+    case "rig": return (proj.rig && proj.rig.glb) ||
+      (((proj.qr || {}).playback === "3d" || proj.animation_method === "external-3d-rig")
+        ? ((proj.qr || {}).url || "rig") : "");
     case "qr": return (proj.qr || {}).url || "";
     default: return "";
   }
@@ -4791,12 +4800,15 @@ function renderProduct() {
               (val ? "，可直接下載。" : "，點「去製作」跳回對應階段補齊。"));
           const b = document.createElement("button");
           b.type = "button";
-          if (key === "rig" && val && val !== "rig") {
+          if (key === "rig" && val && /\.glb$/i.test(val)) {
+            b.className = "tonal"; b.innerHTML = ICONS.make + "查看";
+            b.onclick = () => { setStage("animation", "rig"); setAnimMethod("rig3d"); };
+          } else if (key === "rig" && val && val !== "rig") {
             b.className = "tonal"; b.innerHTML = ICONS.external + "開啟";
             b.onclick = () => window.open(val, "_blank", "noopener");
           } else if (key === "rig" && val) {
             b.className = "tonal"; b.innerHTML = ICONS.make + "查看";
-            b.onclick = () => { setStage("animation", "sheet"); setAnimMethod("rig3d"); };
+            b.onclick = () => { setStage("animation", "rig"); setAnimMethod("rig3d"); };
           } else if (val && def.kind === "link") {
             b.className = "tonal"; b.innerHTML = ICONS.external + "開啟";
             b.onclick = () => window.open(val, "_blank", "noopener");
@@ -4806,8 +4818,8 @@ function renderProduct() {
           } else {
             b.className = "outlined"; b.innerHTML = ICONS.make + "去製作";
             b.onclick = () => {
-              if (key === "rig") { setStage("animation", "sheet"); setAnimMethod("rig3d");
-                setStatus("外部 3D 綁骨：上傳 GLB / FBX 模型、勾選動作後送出製作。", "ok"); return; }
+              if (key === "rig") { setStage("animation", "rig"); setAnimMethod("rig3d");
+                setStatus("外部 3D 綁骨：開 Drive 資料夾上傳模型、勾選動作後送出製作。", "ok"); return; }
               const target = stageForAssetKey(key);
               if (key.startsWith("viewSpread")) viewPose = "spread";
               else if (["viewFront","viewBack","viewSide"].includes(key)) viewPose = "folded";
