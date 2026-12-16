@@ -4813,6 +4813,7 @@ async function downloadViewsZip() {
 const VIEWS_PRODUCE_NOTE = "三視圖一次生成三面在同一張圖：橫排正面／背面／側面（由左至右），" +
   "每面之間留足裁切間隙、以純色背景分隔，三面互不重疊、不跨界；同風格、同個體、同比例、同一站姿基準線、翅膀收摺。" +
   "工程圖中性姿勢（給 3D 工具讀）：側面頭與身體同方向、喙朝身體前方、不轉頭不回望；正面頭正中朝前、身體左右對稱；背面頭背對鏡頭、不露臉。" +
+  "柔和立體塑形（不要平面立繪式塗色）：上方漫射光，明暗只表現形體轉折——胸腹圓弧、翅膀疊層、頭頸轉折；無投影、無強高光、羽色標記保持清晰，三面光影方向與強度一致，給 3D 工具深度線索又不把假陰影烘進貼圖。立繪維持平面手繪感，只有三視圖加塑形。" +
   "白或透明底。製作端生成後依間隙裁切成三張，分別回填 views.front／views.back／views.side 的 image，不要逐面分開生成；" +
   "裁切後每面自動延伸產生剪影與深度圖（tools/silhouette.py＋tools/depthmap.py），回填各面 silhouette／depth。";
 function annoMatchesProduceDef(def) {
@@ -4837,6 +4838,7 @@ function buildProduceMetadata(def) {
       arrangement: "horizontal", crop_gap: "每面之間留足裁切間隙，純色背景分隔",
       crop_to: ["views.front.image","views.back.image","views.side.image"],
       neutral_pose: "工程圖中性姿勢：側面頭與身體同方向、喙朝身體前方、不轉頭不回望；正面頭正中朝前、身體對稱；背面頭背對鏡頭、不露臉；三面同站姿同基準線、翅膀收摺",
+      volumetric: "柔和立體塑形：上方漫射光、明暗只表現形體轉折（胸腹圓弧/翅膀疊層/頭頸轉折）、無投影無強高光、羽色標記清晰、三面光影一致；立繪維持平面手繪感",
       derived: "裁切後每面自動衍生剪影+深度圖，回填 views.<面>.silhouette/depth" } : undefined,
     note: "產製「" + def.label + "」（" + def.use + "）。" +
       (def.key === "views" ? VIEWS_PRODUCE_NOTE : "") +
