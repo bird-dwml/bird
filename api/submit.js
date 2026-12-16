@@ -83,6 +83,31 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, url, token: exp + "." + sig, exp });
   }
 
+  /* Drive 資料夾：folder id 只存在 Apps Script 指令碼屬性，經 token 向腳本取得
+     資料夾網址，只回給已通過密碼門的前端；不寫進 repo、不附公開製作單。 */
+  const driveScript = async (payload) => {
+    const url = process.env.DRIVE_UPLOAD_URL, secret = process.env.DRIVE_UPLOAD_SECRET;
+    if (!url || !secret) throw new Error("Drive 尚未設定（缺 DRIVE_UPLOAD_URL / DRIVE_UPLOAD_SECRET）");
+    const exp = Date.now() + 2 * 3600 * 1000;
+    const sig = createHmac("sha256", secret).update(String(exp)).digest("hex");
+    const r = await fetch(url, { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, token: exp + "." + sig }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.error) throw new Error(d.error || ("Apps Script HTTP " + r.status));
+    return d;
+  };
+  if (body.drive_folder_url) {
+    try {
+      const d = await driveScript({ action: "folder_url" });
+      if (!d.url) throw new Error("腳本未回傳資料夾網址，請更新 Apps Script 部署版本");
+      return res.status(200).json({ ok: true, url: d.url });
+    } catch (err) {
+      return res.status(502).json({ error: "取得 Drive 資料夾連結失敗：" + err.message +
+        "（請確認 Apps Script 已貼新版 Code.gs 並更新部署版本）" });
+    }
+  }
+
   const commitFile = async (path, message, contentB64) => {
     const put = await gh(
       "/repos/" + owner + "/" + repo + "/contents/" +
@@ -282,32 +307,37 @@ export default async function handler(req, res) {
     // 外部 3D 模型檔：分段路徑（前端已分段上傳）或直接 binary 欄位
     let modelInfo = null;
     const mf = body.model_file || metadata.model_file;
-    if (mf && (mf.parts || mf.content_base64 || mf.drive || mf.drive_file_id || mf.drive_link)) {
+    if (mf && (mf.parts || mf.content_base64 || mf.drive || mf.drive_folder)) {
       const ext = String(mf.format || "").toLowerCase();
       if (!["glb", "fbx"].includes(ext)) {
         return res.status(400).json({ error: "model_file 格式須為 glb 或 fbx" });
       }
-      const isDriveLink = !!(mf.drive_file_id || mf.drive_link);
-      if (mf.size && Number(mf.size) > (isDriveLink ? 2 * 1024 * 1024 * 1024
-          : mf.drive ? DRIVE_MODEL_MAX_BYTES : MODEL_MAX_BYTES)) {
-        return res.status(400).json({ error: "model_file 超過上限（repo 路徑 20 MB／Drive 直傳 600 MB／Drive 連結 2 GB）" });
+      if (mf.size && Number(mf.size) > (mf.drive || mf.drive_folder
+          ? DRIVE_MODEL_MAX_BYTES : MODEL_MAX_BYTES)) {
+        return res.status(400).json({ error: "model_file 超過上限（repo 路徑 20 MB／Drive 600 MB）" });
       }
-      if (isDriveLink) {
-        // 使用者手動上傳 Drive 並開「知道連結的任何人」：只收 file id，連結一律重組正規化
-        let fileId = String(mf.drive_file_id || "");
-        if (!fileId && mf.drive_link) {
-          const m = String(mf.drive_link).match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/) ||
-                    String(mf.drive_link).match(/drive\.google\.com\/(?:open|uc)\?[^\s]*\bid=([A-Za-z0-9_-]{10,})/);
-          fileId = m ? m[1] : "";
+      if (mf.drive_folder) {
+        // 使用者手動上傳到自己的 Drive 資料夾（不開共用、不貼連結）：
+        // 送單當下經授權腳本快照資料夾內最新模型檔，只記檔名/大小/格式進公開製作單，
+        // folder id、file id、連結一律不外洩；製作端再經腳本 list/download/delete 取檔。
+        let listed;
+        try { listed = await driveScript({ action: "list_models" }); }
+        catch (err) {
+          return res.status(502).json({ error: "讀取 Drive 資料夾失敗：" + err.message +
+            "（請確認 Apps Script 已貼新版 Code.gs 並更新部署版本）" });
         }
-        if (!/^[A-Za-z0-9_-]{10,128}$/.test(fileId)) {
-          return res.status(400).json({ error: "Google Drive 連結格式不正確：請貼檔案分享連結（drive.google.com/file/d/…），不要貼資料夾連結" });
-        }
-        modelInfo = { name: String(mf.name || ("model." + ext)).slice(0, 160),
-          size: Number(mf.size) || null, format: ext, source: "google-drive-link",
-          drive_file_id: fileId,
-          drive_link: "https://drive.google.com/file/d/" + fileId + "/view?usp=sharing",
-          download_url: "https://drive.google.com/uc?export=download&id=" + fileId };
+        const files = (listed.files || []).filter(f => /\.(glb|fbx)$/i.test(f.name || ""));
+        const want = mf.name_explicit ? String(mf.name || "") : "";
+        const picked = want ? files.find(f => f.name === want) : files[0];
+        if (!picked) return res.status(400).json({ error: want
+          ? "Drive 資料夾裡找不到「" + want + "」，請確認已上傳完成再送出"
+          : "Drive 資料夾裡還沒有 GLB/FBX 模型，請先按「開啟我的 Drive 資料夾」上傳完成再送出" });
+        if (Number(picked.size) > DRIVE_MODEL_MAX_BYTES)
+          return res.status(400).json({ error: "Drive 模型檔超過 600 MB 上限，請先減面／壓縮" });
+        modelInfo = { name: String(picked.name).slice(0, 160),
+          size: Number(picked.size) || null,
+          format: String(picked.name).split(".").pop().toLowerCase(),
+          source: "google-drive-folder", drive_folder: true };
       } else if (mf.drive) {
         const d = mf.drive;
         if (!/^[A-Za-z0-9_-]{8,80}$/.test(String(d.upload_id || "")) ||
@@ -378,13 +408,11 @@ export default async function handler(req, res) {
       ...(modelInfo ? ["外部 3D 模型檔：" + modelInfo.name + "（" +
         modelInfo.format.toUpperCase() +
         (modelInfo.size ? "，" + modelInfo.size + " bytes" : "") + "）",
-        ...(modelInfo.drive_file_id
-          ? ["模型檔在使用者 Google Drive（知道連結者可看）：drive_file_id=" + modelInfo.drive_file_id,
-             "分享連結：" + modelInfo.drive_link,
-             "製作端下載流程：以公開連結下載（" + modelInfo.download_url +
-               "；大檔出現病毒掃描確認頁時用 gdown 或帶 confirm token 下載），" +
-               "校驗檔案大小與格式、Blender 能開啟後再減面綁骨；原始大檔不要 commit 進 repo。" +
-               "處理完提醒使用者關閉共用或刪除 Drive 原始檔。"]
+        ...(modelInfo.drive_folder
+          ? ["模型檔在使用者 Google Drive 資料夾（未開共用；本單不附 folder/file id 或連結）。",
+             "製作端取檔流程：經授權 Apps Script（token 保護）list_models 依檔名/大小比對本單模型檔，" +
+               "以 list 回傳的 file id 直下（資料夾須開知道連結者檢視；id 只經 token 給製作端、不在本單）、校驗大小與 Blender 可開啟後，立即以 delete_file 刪除 Drive 原始檔，" +
+               "再減面綁骨；原始大檔不要 commit 進 repo。"]
           : modelInfo.drive
           ? ["模型檔在 Google Drive 直傳資料夾：upload_id=" + modelInfo.drive.upload_id +
              "，共 " + modelInfo.drive.chunks + " 段，SHA-256=" + modelInfo.drive.sha256 +
