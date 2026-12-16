@@ -1427,6 +1427,14 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 .trashItem .meta span{font-size:12.5px;color:var(--ink-soft)}
 .trashEmpty{padding:22px;text-align:center;color:var(--ink-soft)}
 @media(max-width:900px){#trashBtn,#deleteProjectBtn{width:36px;height:36px;min-height:36px}}
+
+/* ===== 流程 i 移至標題旁；右欄編號去圓圈 ===== */
+.flowHead{gap:7px}
+.card>.flowHead>.infoBtn{order:0;margin-left:0;flex:none;align-self:center}
+.flowHead #deleteProjectBtn{margin-left:auto;flex:none}
+.step{width:auto;height:auto;min-width:0;padding:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;color:var(--pink-deep);
+  font-family:var(--font-title);font-size:16px;font-weight:900;line-height:1}
 </style>
 <script>try{var t=localStorage.getItem("handdrawn-theme");if(t&&t!=="macaron")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -1459,9 +1467,10 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
   <!-- 第一欄（2）：商品清單 -->
   <nav class="card typeNav" aria-label="製作工作流">
     <div class="cardHead flowHead">
-      <h2 id="flowTitle">製作流程</h2><span class="sp"></span>
-      <button type="button" id="deleteProjectBtn" aria-label="刪除目前專案（移至回收筒）" title="刪除目前專案（移至回收筒）"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
+      <h2 id="flowTitle">製作流程</h2>
       <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="製作流程" data-body="一條流水線：原圖 → 立繪（定稿同時自動衍生剪影 SVG 與深度灰階圖）→ 三視圖（每面再自動衍生剪影與深度圖）→ 動畫 → 商品輸出檢核。階段 1–4 各自獨立選擇風格、互不影響，每個風格各自一組資產；某階段所選風格還沒有立繪時，該階段預覽為未製作，先在立繪階段以該風格製作。商品輸出是檢核表，缺項點了跳回對應階段補。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+      <span class="sp"></span>
+      <button type="button" id="deleteProjectBtn" aria-label="刪除目前專案（移至回收筒）" title="刪除目前專案（移至回收筒）"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="工作流階段"></div>
       </nav>
