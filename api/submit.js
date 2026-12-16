@@ -106,7 +106,8 @@ export default async function handler(req, res) {
     }
   }
 
-  // 逐圖先上傳（大 payload 時前端逐圖送，最終送單只帶路徑）：不開 issue
+  // 原圖背景逐張上傳原檔（不壓縮；大圖前端改 file_chunk 分段）：只 commit，不開 issue。
+  // 最終送單 images[] 只帶已上傳路徑，請求小而快。
   if (body.image_upload) {
     const iu = body.image_upload;
     const ext = String(iu.ext || "png").toLowerCase();
@@ -119,7 +120,7 @@ export default async function handler(req, res) {
     }
     try {
       const path = "inbox/" + safeStamp(iu.stamp) + "-" + slugify(iu.project) +
-        "-" + (index + 1) + "." + ext;
+        "-orig-" + Math.random().toString(36).slice(2, 8) + "." + ext;
       const url = await commitFile(path,
         "upload: 圖片 " + (iu.project || "") + " (" + (index + 1) + "/" + total + ")",
         iu.content_base64);

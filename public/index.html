@@ -484,7 +484,7 @@ body[data-asset="original"] .origExtras{display:flex}
 body[data-asset="animation"] #actionSel{display:block}
 body[data-mode="new"] #actionSel{display:none !important}
 /* 原圖多圖縮圖列 */
-#origThumbWrap{display:none;align-items:center;gap:4px;flex:1 1 auto;min-width:0;max-width:calc(100% - 170px);order:1}
+#origThumbWrap{display:none;align-items:center;gap:4px;flex:1 1 auto;min-width:0;max-width:calc(100% - 170px);order:0}
 #origThumbWrap.show{display:flex}
 .thumbArrow{flex:none;width:30px;height:40px;min-height:40px;padding:0;font-size:20px;line-height:1;border-radius:50%;
   background:var(--md-sys-color-surface-container);color:var(--md-sys-color-primary);display:none}
@@ -498,6 +498,15 @@ body[data-mode="new"] #actionSel{display:none !important}
 .origThumb.on{border-color:var(--md-sys-color-primary)}
 .origThumb .role{position:absolute;left:3px;bottom:3px;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(20,35,28,.78);color:var(--white)}
 .origThumb .del{position:absolute;top:2px;right:2px;width:18px;height:18px;min-height:18px;padding:0;border-radius:50%;background:rgba(20,35,28,.78);color:var(--white);font-size:12px;line-height:1}
+.origThumb .upBadge{position:absolute;right:3px;bottom:3px;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(20,35,28,.78);color:#fff;white-space:nowrap}
+.origThumb .upBadge.done{background:rgba(24,110,66,.9)}
+.origThumb .upBadge.error{background:rgba(178,44,44,.92);cursor:pointer}
+.origThumb .upBadge.uploading{background:rgba(146,96,16,.92)}
+.origThumb[draggable="true"]{cursor:grab;touch-action:pan-y}
+.origThumb.dragging{opacity:.45;cursor:grabbing}
+.origThumb.dragOver{outline:3px solid var(--accent,#e58aa5);outline-offset:1px}
+body.annotating #replaceBtn{display:none}
+body.annotating #origThumbWrap.show{min-width:150px;max-width:34%}
 .origAdd{flex:none;width:42px;height:42px;min-height:42px;padding:0;border-radius:10px;border:1.5px dashed var(--md-sys-color-outline);background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 90%,transparent);color:var(--md-sys-color-primary);font-size:22px;box-shadow:var(--shadow-1)}
 /* ===== Mobile ===== */
 @media(max-width:900px){
@@ -537,7 +546,7 @@ body[data-mode="new"] #actionSel{display:none !important}
   .segmented button{padding:5px 11px;font-size:13px;min-height:34px}
   #tabs button{padding:5px 8px;font-size:12.5px;min-height:32px}
   .transport{margin-top:7px;gap:5px;flex-wrap:nowrap;height:46px;min-height:46px}
-  body.annotating #origThumbWrap{display:none}
+  body.annotating #origThumbWrap.show{display:flex;max-width:38%}
   .annoBadge{display:none !important}
   .transport .bgGroup{display:none}
   .transport label{gap:5px;font-size:13px}
@@ -1281,6 +1290,13 @@ button.mark{padding:0;min-height:42px}
   max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #modelStageCard .mMeta{font-size:13px;color:var(--ink-soft)}
 #modelStageCard .mNote{font-size:12.5px;line-height:1.6;color:var(--ink-soft)}
+/* 批註中縮圖列與工具列同列不溢出（看背景上傳進度＋拖拉排序） */
+body.annotating #replaceBtn{display:none !important}
+body.annotating .annoBadge{display:none !important}
+body.annotating #origThumbWrap.show{flex:0 1 200px;min-width:130px;max-width:200px;order:0}
+body.annotating .annoBar{margin-left:auto;gap:5px;padding:5px 9px}
+body.annotating #brush{width:42px !important}
+.transport{overflow:hidden}
 </style>
 <script>try{var t=localStorage.getItem("handdrawn-theme");if(t&&t!=="macaron")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -1563,14 +1579,179 @@ function projectOriginals(p) {
     ? [{ src: p.original, label: "主圖", role: "main", source: "project" }] : [];
 }
 function currentOriginals() {
-  if (mode === "new") return sessionOriginals.map(o => ({ src: o.dataUrl, label: o.name, role: o.role, source: "upload" }));
-  return projectOriginals(proj).concat(
-    sessionOriginals.map(o => ({ src: o.dataUrl, label: o.name, role: o.role, source: "upload" })));
+  const up = sessionOriginals.map(o => ({ src: o.dataUrl, label: o.name, role: o.role, source: "upload", item: o }));
+  if (mode === "new") return up;
+  return projectOriginals(proj).concat(up);
 }
 function originalsMetadata() {
-  const items = currentOriginals().map(o => ({ name: o.label, role: o.role, source: o.source }));
+  const items = currentOriginals().map(o => {
+    const it = { name: o.label, role: o.role, source: o.source };
+    const up = o.item && o.item.upload;
+    if (up) {
+      it.upload_state = up.state;
+      if (up.path) it.path = up.path;
+      if (up.parts) it.parts = up.parts;
+      if (o.item.size) it.size = o.item.size;
+    }
+    return it;
+  });
   return { count: items.length, items, removed: removedOriginals };
 }
+/* ---------- 原圖背景逐張上傳（原檔不壓縮） ----------
+   上傳當下即背景佇列逐張傳原檔到 inbox/（單張超約 2.8 MB binary 自動分段，
+   每請求接近但不超 Vercel 4.5 MB 上限）；送單只帶已上傳路徑＋批註圖，
+   請求小而快。已上傳路徑以 localStorage 綁專案暫存，重新整理還原不重傳。
+   背景上傳失敗的圖，送單時走壓縮 fallback。 */
+const BG_STORE_KEY = "handdrawn-bg-originals-v1";
+/* 前端先判斷限制：超限不加入佇列、不給發送，挑圖當下明確提示 */
+const ORIG_MAX_BYTES = 25 * 1024 * 1024;    /* 單張原圖上限 25 MB */
+const ORIG_TOTAL_MAX_BYTES = 60 * 1024 * 1024; /* 原圖總量上限 60 MB */
+const ORIG_OK_EXTS = ["png", "jpg", "jpeg", "webp", "gif"];
+let submitBlockReason = "";
+function fmtMB(n) { return (n / 1024 / 1024).toFixed(1) + " MB"; }
+function syncSubmitGate() {
+  const btn = document.getElementById("submit");
+  const lbl = document.getElementById("submitLabel");
+  if (!btn || !lbl) return;
+  const pending = bgPending().length;
+  if (pending) {
+    btn.disabled = true;
+    lbl.textContent = "等待原圖上傳（剩 " + pending + " 張）";
+    btn.title = "原檔背景逐張上傳中，完成後自動啟用送出";
+    return;
+  }
+  if (submitBlockReason && !sessionOriginals.length &&
+      (mode === "new" || isOriginalView())) {
+    btn.disabled = true;
+    lbl.textContent = "圖片超限，無法送出";
+    btn.title = submitBlockReason;
+    return;
+  }
+  btn.disabled = false;
+  btn.title = "";
+  updateSteps();
+}
+let bgQueue = [], bgRunning = false, bgWaiters = [], bgSeq = 0;
+function bgBindKeys() {
+  if (mode === "new") {
+    const name = document.getElementById("project").value.trim();
+    return name ? ["new:" + name, "new:__draft__"] : ["new:__draft__"];
+  }
+  return ["edit:" + (proj ? proj.name : "")];
+}
+function bgLoadStore() {
+  try { return JSON.parse(localStorage.getItem(BG_STORE_KEY) || "{}") || {}; }
+  catch (e) { return {}; }
+}
+function bgPersist() {
+  try {
+    const store = bgLoadStore();
+    const done = sessionOriginals.filter(o => !o.deleted && o.upload && o.upload.state === "done")
+      .map(o => ({ name: o.name, role: o.role, ext: o.ext, size: o.size || null,
+        path: o.upload.path || null, parts: o.upload.parts || null,
+        url: o.upload.url || "", thumb: o.thumb || "", at: Date.now() }));
+    for (const k of bgBindKeys()) {
+      if (done.length) store[k] = done; else delete store[k];
+    }
+    localStorage.setItem(BG_STORE_KEY, JSON.stringify(store));
+  } catch (e) { /* localStorage 滿或不可用：不擋上傳流程 */ }
+}
+function bgRestore(key) {
+  const list = bgLoadStore()[key || bgBindKeys()[0]] || [];
+  return list.filter(o => o && (o.path || (o.parts && o.parts.length))).map(o => ({
+    id: "bg" + (++bgSeq), name: o.name || "參考圖", role: o.role || "reference",
+    ext: o.ext || "png", size: o.size || null, thumb: o.thumb || "",
+    dataUrl: o.url || o.thumb || "", source: "upload",
+    upload: { state: "done", progress: 100, path: o.path || null,
+              parts: o.parts || null, url: o.url || "" }
+  }));
+}
+function bgClearPersisted() {
+  try {
+    const store = bgLoadStore();
+    for (const k of bgBindKeys()) delete store[k];
+    localStorage.setItem(BG_STORE_KEY, JSON.stringify(store));
+  } catch (e) {}
+}
+function bgPending() {
+  return sessionOriginals.filter(o => !o.deleted && o.upload &&
+    (o.upload.state === "queued" || o.upload.state === "uploading"));
+}
+function bgEnqueue(item) {
+  item.deleted = false;
+  item.upload = { state: "queued", progress: 0 };
+  bgQueue.push(item);
+  renderOrigThumbs(); syncSubmitGate();
+  bgPump();
+}
+async function bgPump() {
+  if (bgRunning) return;
+  bgRunning = true;
+  while (bgQueue.length) {
+    const item = bgQueue.shift();
+    if (item.deleted || !item.upload || item.upload.state === "done") continue;
+    await bgUploadOne(item);
+  }
+  bgRunning = false;
+  bgWaiters.splice(0).forEach(r => r());
+}
+async function bgUploadOne(item) {
+  item.upload.state = "uploading"; item.upload.progress = 0;
+  renderOrigThumbs(); syncSubmitGate();
+  try {
+    if (!item.thumb) {
+      const t = await compressDataURL(item.dataUrl, 320, 0.7);
+      if (t && t.length < 90000) item.thumb = t;
+    }
+    const b64 = (item.dataUrl || "").split(",")[1] || "";
+    if (!b64) throw new Error("原圖讀取失敗");
+    const ext = item.ext || dataUrlExt(item.dataUrl);
+    const project = mode === "new"
+      ? (document.getElementById("project").value.trim() || "新製作")
+      : (proj ? proj.name : "project");
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-") + "-" + item.id;
+    if (b64.length <= FILE_CHUNK_B64) {
+      const d = await postSubmit({ image_upload: {
+        project, stamp, index: 0, total: 1, ext, name: item.name,
+        content_base64: b64 } });
+      item.upload = { state: "done", progress: 100, path: d.path, url: d.url || "" };
+    } else {
+      const total = Math.ceil(b64.length / FILE_CHUNK_B64);
+      const parts = [];
+      for (let i = 0; i < total; i++) {
+        const d = await postSubmit({ file_chunk: {
+          project, stamp, group: "orig" + item.id, name: item.name,
+          format: ext, index: i, total,
+          content_base64: b64.slice(i * FILE_CHUNK_B64, (i + 1) * FILE_CHUNK_B64) } });
+        parts.push(d.path);
+        item.upload.progress = Math.round((i + 1) / total * 100);
+        renderOrigThumbs();
+      }
+      item.upload = { state: "done", progress: 100, parts, url: "" };
+    }
+  } catch (e) {
+    item.upload = { state: "error", progress: 0, error: e.message || String(e) };
+  }
+  renderOrigThumbs();
+  bgPersist();
+  syncSubmitGate();
+}
+async function bgWaitAll() {
+  while (bgPending().length) {
+    const n = bgPending().length;
+    const lbl = document.getElementById("submitLabel");
+    if (lbl) lbl.textContent = "等待原圖上傳（剩 " + n + " 張）";
+    setStatus("原圖背景上傳中（原檔不壓縮，剩 " + n + " 張），上傳完成後自動送出…", "ok");
+    await new Promise(r => bgWaiters.push(r));
+  }
+  updateSteps();
+}
+window.__bgState = () => sessionOriginals.map(o => ({
+  name: o.name, size: o.size || null,
+  state: o.upload ? o.upload.state : null,
+  progress: o.upload ? o.upload.progress : null,
+  path: (o.upload && o.upload.path) || null,
+  parts: (o.upload && o.upload.parts) || null }));
 function isOriginalView() { return mode === "edit" && assetKey === "original"; }
 /* 編號依可見區塊重新編排，不跳號 */
 function updateSteps() {
@@ -2037,13 +2218,22 @@ function enterNew() {
   if (mode !== "new") setMode("new");
   if (annotating) setAnnotating(false);
   img = null; strokes = []; baseProject = ""; targetAction = ""; annoView = "";
-  editPaper = false; sessionOriginals = []; removedOriginals = 0; origIdx = 0; modelFile = null;
+  editPaper = false; sessionOriginals = bgRestore("new:__draft__");
+  removedOriginals = 0; origIdx = 0; modelFile = null;
   document.getElementById("project").value = "";
   document.getElementById("note").value = "";
   hideEmptyAsset(); syncStageUpload();
   document.getElementById("loadForEditLabel").textContent = "批註編輯";
   refreshStyleOptions(); renderTabs(); renderTypeNav(); renderOrigThumbs(); redrawAnno(); updateSummary(); updateSteps();
-  setStatus("新製作：按舞台中央「上傳圖片」（或拖圖進來），在頂欄選風格、填名稱後按「製作立繪」。", "ok");
+  if (sessionOriginals.length) {
+    const im = new Image();
+    im.onload = () => { img = im; syncStageUpload(); redrawAnno(); renderOrigThumbs(); };
+    im.src = sessionOriginals[0].dataUrl;
+    setStatus("新製作：已還原先前背景上傳的 " + sessionOriginals.length +
+      " 張原圖（不重傳），可繼續加圖、圈選，填名稱後按「製作立繪」；不要的縮圖可刪除。", "ok");
+  } else {
+    setStatus("新製作：按舞台中央「上傳圖片」（或拖圖進來），在頂欄選風格、填名稱後按「製作立繪」。", "ok");
+  }
 }
 function showProjectOriginal() {
   /* 已選專案脈絡下進原圖階段：顯示該專案既有原圖，不進上傳空狀態 */
@@ -2299,7 +2489,7 @@ sel.onchange = () => {
   modeState.edit = null; /* 不還原其他專案的編輯暫存 */
   if (mode !== "edit") setMode("edit");
   if (annotating) setAnnotating(false);
-  origIdx = 0; sessionOriginals = []; removedOriginals = 0; modelFile = null;
+  origIdx = 0; sessionOriginals = bgRestore(); removedOriginals = 0; modelFile = null;
   img = null; strokes = []; baseProject = ""; targetAction = ""; annoView = "";
   editPaper = false;
   document.getElementById("note").value = "";
@@ -2690,35 +2880,97 @@ function readFileDataURL(file) {
   });
 }
 async function loadFiles(files) {
-  const imgs = files.filter(f => !f.type || f.type.startsWith("image/"));
-  if (!imgs.length) return;
+  const rejected = [];
+  const imgs = [];
+  let totalBytes = sessionOriginals.reduce((n, o) => n + (o.size || 0), 0);
+  for (const f of files) {
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    if (!ORIG_OK_EXTS.includes(ext) || (f.type && !f.type.startsWith("image/"))) {
+      rejected.push("「" + f.name + "」格式不支援（" + (ext || f.type || "未知") +
+        "），只接受 PNG / JPG / WebP / GIF，請先轉檔再上傳");
+      continue;
+    }
+    if (f.size > ORIG_MAX_BYTES) {
+      rejected.push("「" + f.name + "」" + fmtMB(f.size) + " 超過單張上限 25 MB，" +
+        "請先壓縮或縮小圖片再上傳");
+      continue;
+    }
+    if (totalBytes + f.size > ORIG_TOTAL_MAX_BYTES) {
+      rejected.push("「" + f.name + "」" + fmtMB(f.size) + " 會使原圖總量超過上限 60 MB" +
+        "（目前已選 " + fmtMB(totalBytes) + "），請刪減張數或壓縮後再上傳");
+      continue;
+    }
+    totalBytes += f.size;
+    imgs.push(f);
+  }
+  if (rejected.length) {
+    submitBlockReason = rejected.join("；");
+    setStatus("有 " + rejected.length + " 張圖未加入：" + submitBlockReason, "err");
+  } else {
+    submitBlockReason = "";
+  }
+  if (!imgs.length) { syncSubmitGate(); return; }
   const items = [];
   for (const f of imgs) {
     const dataUrl = await readFileDataURL(f);
-    if (dataUrl) items.push({ name: f.name || "參考圖", dataUrl, source: "upload" });
+    if (dataUrl) items.push({ id: "bg" + (++bgSeq), name: f.name || "參考圖",
+      dataUrl, source: "upload", size: f.size || null, ext: dataUrlExt(dataUrl) });
   }
   if (!items.length) return;
   if (mode === "new") {
     const base = sessionOriginals.length;
     items.forEach((it, i) => { it.role = (base + i === 0) ? "main" : "reference"; });
     sessionOriginals = sessionOriginals.concat(items);
+    items.forEach(bgEnqueue);
     origIdx = base;
     const im = new Image();
     im.onload = () => { baseProject = ""; targetAction = "";
       setEditorImage(im, false, ""); renderOrigThumbs(); renderTypeNav();
-      setStatus("已上傳 " + sessionOriginals.length + " 張（第一張主圖、其餘參考圖），下方縮圖列可切換與刪除，圈選特徵後填名稱送出。", "ok"); };
+      setStatus("已選 " + sessionOriginals.length + " 張（第一張主圖、其餘參考圖），原檔背景逐張上傳中（縮圖看進度），圈選特徵後填名稱送出。" + (submitBlockReason ? "另有圖未加入：" + submitBlockReason : ""), submitBlockReason ? "err" : "ok"); };
     im.src = items[0].dataUrl;
   } else {
     items.forEach(it => { it.role = "reference"; });
     sessionOriginals = sessionOriginals.concat(items);
+    items.forEach(bgEnqueue);
     origIdx = currentOriginals().length - items.length;
     setProduct("__original");
     renderOrigThumbs(); renderTypeNav(); renderAssetAction();
     setStatus("已新增 " + items.length + " 張參考圖（共 " + currentOriginals().length +
-      " 張），按「製作立繪」時會一併附上。", "ok");
+      " 張），原檔背景逐張上傳中（縮圖看進度），按「製作立繪」時一併附上。" +
+      (submitBlockReason ? "另有圖未加入：" + submitBlockReason : ""),
+      submitBlockReason ? "err" : "ok");
   }
 }
 function loadFile(file) { loadFiles([file]); }
+/* 縮圖拖拉排序：第一張自動主圖、其餘參考；上傳佇列/已上傳路徑跟著圖片物件走，不重傳 */
+let dragSessionIdx = -1;
+function sessionIndexOf(overallIdx) {
+  return mode === "new" ? overallIdx : overallIdx - projectOriginals(proj).length;
+}
+function reorderSessionOriginals(from, to, skipRender) {
+  if (from === to || from < 0 || to < 0 ||
+      from >= sessionOriginals.length || to >= sessionOriginals.length) return;
+  const before = currentOriginals();
+  const selected = before[origIdx] || null;
+  const annoItem = annoOrigIdx >= 0 ? before[annoOrigIdx] : null;
+  const [moved] = sessionOriginals.splice(from, 1);
+  sessionOriginals.splice(to, 0, moved);
+  const noProjectMain = mode === "new" || !projectOriginals(proj).length;
+  sessionOriginals.forEach((o, j) =>
+    o.role = (noProjectMain && j === 0) ? "main" : "reference");
+  const after = currentOriginals();
+  if (selected) {
+    const ni = after.findIndex(o => o.item === selected.item && o.src === selected.src);
+    if (ni >= 0) origIdx = ni;
+  }
+  if (annoItem) {
+    const ni = after.findIndex(o => o.item === annoItem.item && o.src === annoItem.src);
+    if (ni >= 0) annoOrigIdx = ni;
+  }
+  bgPersist();
+  if (!skipRender) { renderOrigThumbs(); renderTypeNav(); }
+  setStatus("已調整原圖順序：第一張為主圖、其餘參考圖，送單將依此順序附上（已上傳原檔不重傳）。", "ok");
+}
 function renderOrigThumbs() {
   const box = document.getElementById("origThumbs");
   if (!box) return;
@@ -2734,8 +2986,106 @@ function renderOrigThumbs() {
     b.className = "origThumb" + (i === origIdx ? " on" : "");
     b.title = o.label + "（" + (o.role === "main" ? "主圖" : "參考圖") + "）";
     b.innerHTML = '<img alt=""><span class="role">' + (o.role === "main" ? "主圖" : "參考") + "</span>";
-    b.querySelector("img").src = o.src;
-    b.onclick = () => selectOriginal(i);
+    b.querySelector("img").src = (o.item && o.item.thumb) || o.src;
+    const up = o.item && o.item.upload;
+    if (up) {
+      const badge = document.createElement("span");
+      badge.className = "upBadge " + up.state;
+      badge.textContent = up.state === "done" ? "✓原檔"
+        : up.state === "error" ? "重試"
+        : up.state === "uploading"
+          ? (up.progress ? "上傳 " + up.progress + "%" : "上傳中")
+          : "等待上傳";
+      badge.title = up.state === "done" ? "原檔已背景上傳，送單只帶路徑"
+        : up.state === "error" ? "背景上傳失敗（" + (up.error || "") + "），點此重試；不重試送單時改壓縮附上"
+        : "原檔背景逐張上傳中（不壓縮）";
+      if (up.state === "error") badge.onclick = ev => {
+        ev.stopPropagation(); bgEnqueue(o.item);
+      };
+      b.appendChild(badge);
+    }
+    b.onclick = () => { if (!b.dataset.justDragged) selectOriginal(i); };
+    const sIdx = o.item ? sessionIndexOf(i) : -1;
+    if (o.item && sIdx >= 0) {
+      b.draggable = true;
+      b.title += "；可拖拉調整順序（第一張主圖）";
+      b.addEventListener("dragstart", e => {
+        dragSessionIdx = sIdx;
+        b.classList.add("dragging");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          try { e.dataTransfer.setData("text/plain", String(sIdx)); } catch (err) {}
+        }
+      });
+      b.addEventListener("dragend", () => {
+        dragSessionIdx = -1;
+        document.querySelectorAll(".origThumb").forEach(x =>
+          x.classList.remove("dragging", "dragOver"));
+      });
+      b.addEventListener("dragover", e => {
+        if (dragSessionIdx < 0 || dragSessionIdx === sIdx) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        b.classList.add("dragOver");
+      });
+      b.addEventListener("dragleave", () => b.classList.remove("dragOver"));
+      b.addEventListener("drop", e => {
+        e.preventDefault();
+        b.classList.remove("dragOver");
+        if (dragSessionIdx >= 0) reorderSessionOriginals(dragSessionIdx, sIdx);
+        dragSessionIdx = -1;
+      });
+      /* 觸控/滑鼠 pointer 拖拉：水平移動超過門檻即時換位 */
+      let pStart = null;
+      b.addEventListener("pointerdown", e => {
+        if (e.target.closest(".del,.upBadge")) return;
+        pStart = { x: e.clientX, y: e.clientY, idx: sIdx, active: false };
+      });
+      b.addEventListener("pointermove", e => {
+        if (!pStart) return;
+        if (!pStart.active && Math.abs(e.clientX - pStart.x) > 12 &&
+            Math.abs(e.clientX - pStart.x) > Math.abs(e.clientY - pStart.y)) {
+          pStart.active = true;
+          b.classList.add("dragging");
+          try { b.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (!pStart.active) return;
+        e.preventDefault();
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const over = el && el.closest ? el.closest(".origThumb") : null;
+        if (over && over !== b && over.dataset.sessionIdx !== undefined) {
+          const to = +over.dataset.sessionIdx;
+          const from = pStart.idx;
+          if (to !== from) {
+            reorderSessionOriginals(from, to, true);
+            pStart.idx = to;
+            const box2 = document.getElementById("origThumbs");
+            box2.insertBefore(b, to > from ? over.nextSibling : over);
+            /* 即時更新 session 序號與主圖/參考標籤，不重繪以免中斷拖拉 */
+            const sess = [...box2.querySelectorAll(".origThumb[data-session-idx]")];
+            sess.forEach((x, j) => {
+              x.dataset.sessionIdx = j;
+              const role = x.querySelector(".role");
+              if (role) role.textContent =
+                sessionOriginals[j] && sessionOriginals[j].role === "main" ? "主圖" : "參考";
+            });
+          }
+        }
+      });
+      const pEnd = () => {
+        if (pStart && pStart.active) {
+          b.dataset.justDragged = "1";
+          setTimeout(() => { delete b.dataset.justDragged; }, 250);
+          document.querySelectorAll(".origThumb").forEach(x =>
+            x.classList.remove("dragging", "dragOver"));
+          renderOrigThumbs();
+        }
+        pStart = null;
+      };
+      b.addEventListener("pointerup", pEnd);
+      b.addEventListener("pointercancel", pEnd);
+      b.dataset.sessionIdx = sIdx;
+    }
     const del = document.createElement("span");
     del.className = "del"; del.textContent = "×"; del.title = "刪除這張";
     del.onclick = ev => { ev.stopPropagation(); deleteOriginal(i); };
@@ -2748,6 +3098,7 @@ function renderOrigThumbs() {
   add.onclick = () => document.getElementById("file").click();
   box.appendChild(add);
   requestAnimationFrame(updateThumbArrows);
+  syncSubmitGate();
 }
 function updateThumbArrows() {
   const box = document.getElementById("origThumbs");
@@ -2789,8 +3140,10 @@ function deleteOriginal(i) {
   const target = origs[i];
   if (!target) return;
   if (target.source === "upload") {
+    if (target.item) target.item.deleted = true;
     const upIdx = mode === "new" ? i : i - projectOriginals(proj).length;
     if (upIdx >= 0) sessionOriginals.splice(upIdx, 1);
+    bgPersist();
     if (mode === "new") sessionOriginals.forEach((o, j) => o.role = j === 0 ? "main" : "reference");
   } else {
     /* 專案既有原圖：本機隱藏並在送單 metadata 註記移除 */
@@ -2806,7 +3159,8 @@ function deleteOriginal(i) {
   } else if (left.length) selectOriginal(origIdx);
   else { originalImg.src = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
     showEmptyAsset("原圖・尚未上傳", "右邊按「上傳參考圖」可多選上傳。"); }
-  renderOrigThumbs(); renderTypeNav(); renderAssetAction();
+  if (sessionOriginals.length) submitBlockReason = "";
+  renderOrigThumbs(); renderTypeNav(); renderAssetAction(); syncSubmitGate();
 }
 function syncLoadLabel() {
   document.getElementById("loadForEditLabel").textContent =
@@ -3105,6 +3459,7 @@ const SUBMIT_INFO_BASE = "確認圈選、批註說明與選項後，按「送出
 /* 送出區常駐只留極短狀態，完整說明收進右上角 i tooltip */
 function shortStatus(msg, cls) {
   if (cls === "err") {
+    if (msg.includes("未加入") || msg.includes("超過")) return msg;
     const t = msg.split("，")[0].split("。")[0];
     return t.length > 30 ? t.slice(0, 30) + "…" : t;
   }
@@ -3230,6 +3585,7 @@ function srcToDataURL(src) {
   });
 }
 document.getElementById("submit").onclick = async () => {
+  if (bgPending().length) await bgWaitAll();
   const metadata = buildSubmitMetadata();
   if (!metadata.project) return setStatus("請先填專案名稱。", "err");
   if (mode === "new" && !img) return setStatus("請先上傳圖片。", "err");
@@ -3266,6 +3622,13 @@ document.getElementById("submit").onclick = async () => {
     if (!dataUrl) dataUrl = await srcToDataURL(origs[Math.min(origIdx, origs.length - 1)].src);
     const extra = [];
     for (const o of origs) {
+      const up = o.item && o.item.upload;
+      if (up && up.state === "done" && (up.path || up.parts)) {
+        extra.push({ path: up.path || undefined, parts: up.parts || undefined,
+          url: up.url || "", name: o.label, role: o.role, kind: "original",
+          ext: o.item.ext || "png" });
+        continue;
+      }
       const du = await srcToDataURL(o.src);
       if (du) extra.push({ image_base64: du.split(",")[1] || "", name: o.label,
                            role: o.role, kind: "original" });
@@ -3418,10 +3781,22 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
   const rawImages = [{ image_base64: (dataUrl || "").split(",")[1] || "",
                        ext: dataUrlExt(dataUrl), name: "annotated.png",
                        role: "annotated", kind: "annotated" }];
-  if (extraImages) extraImages.forEach(im => rawImages.push(im));
-  else sessionOriginals.forEach(o => rawImages.push({
-    image_base64: (o.dataUrl || "").split(",")[1] || "",
-    ext: dataUrlExt(o.dataUrl), name: o.name, role: o.role, kind: "original" }));
+  const refImages = [];   /* 已背景上傳原檔：只帶路徑，不重傳、不壓縮 */
+  const pushRawOrRef = im => {
+    if (im && (im.path || (im.parts && im.parts.length))) refImages.push(im);
+    else if (im) rawImages.push(im);
+  };
+  if (extraImages) extraImages.forEach(pushRawOrRef);
+  else sessionOriginals.forEach(o => {
+    const up = o.upload;
+    if (up && up.state === "done" && (up.path || up.parts))
+      refImages.push({ path: up.path || undefined, parts: up.parts || undefined,
+        url: up.url || "", name: o.name, role: o.role, kind: "original",
+        ext: o.ext || "png" });
+    else rawImages.push({
+      image_base64: (o.dataUrl || "").split(",")[1] || "",
+      ext: dataUrlExt(o.dataUrl), name: o.name, role: o.role, kind: "original" });
+  });
   let largest = null;
   try {
     /* 模型檔先分段上傳（每段約 1 MB），最終送單只帶分段路徑 */
@@ -3453,18 +3828,19 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
       const strong = attempt > 0;   /* 413 後降級：更強壓縮＋批次上傳 */
       if (strong) setStatus("檔案太大被伺服器退回，已自動加強壓縮並改批次上傳重試中…");
       let images = await prepareSubmitImages(rawImages, 1600, 0.85);
-      let payload = { metadata, images, model_file: modelPayload };
+      let payload = { metadata, images: images.concat(refImages), model_file: modelPayload };
       let estChars = JSON.stringify(payload).length;
       if (estChars > SUBMIT_SAFE_CHARS) {
         /* 先加強壓縮試著合併成單一請求，省請求數；不行才批次上傳 */
         const smaller = await prepareSubmitImages(rawImages, 1200, 0.75);
         const est2 = JSON.stringify(
-          { metadata, images: smaller, model_file: modelPayload }).length;
+          { metadata, images: smaller.concat(refImages), model_file: modelPayload }).length;
         if (est2 < estChars) { images = smaller; estChars = est2; }
       }
       largest = images.slice().sort((a, b) => b.bytes - a.bytes)[0] || null;
       const chunked = strong || estChars > SUBMIT_SAFE_CHARS;
-      window.__lastSubmitStats = { attempt, images: images.length,
+      window.__lastSubmitStats = { attempt, images: images.length + refImages.length,
+        inlineImages: images.length, refImages: refImages.length,
         imageBytes: images.map(i => i.bytes), estChars, chunked,
         modelChunkB64: FILE_CHUNK_B64 };
       try {
@@ -3472,11 +3848,11 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
           const stamp = new Date().toISOString().replace(/[:.]/g, "-");
           setStatus("圖片較大，已自動壓縮並打包批次上傳中…");
           const refs = await uploadImagesBatched(metadata, images, stamp);
-          data = await postSubmit({ metadata, images: refs,
+          data = await postSubmit({ metadata, images: refs.concat(refImages),
                                     model_file: modelPayload });
         } else {
           data = await postSubmit(
-            { metadata, images, model_file: modelPayload });
+            { metadata, images: images.concat(refImages), model_file: modelPayload });
         }
       } catch (e) {
         lastErr = e;
@@ -3485,6 +3861,7 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
       }
     }
     if (!data) throw lastErr || new Error("送出失敗");
+    bgClearPersisted();   /* 已送單：清暫存避免下次還原重複附上 */
     statusEl.innerHTML = '已送出，<a href="' + data.issue_url +
       '" target="_blank" rel="noopener">查看製作單</a>';
     statusEl.title = "已送出，製作單：" + data.issue_url;
@@ -3517,6 +3894,7 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
     setStatus(plain, "err");
   } finally {
     if (btn) btn.disabled = false;
+    syncSubmitGate();
   }
 }
 /* ---------- 模式切換：新製作 / 編輯既有（各自保留圈選狀態） ---------- */
@@ -3847,6 +4225,7 @@ async function produceAsset(def, btn) {
 }
 renderProduct();
 setAssetType("portrait");
+sessionOriginals = bgRestore();
 renderOrigThumbs();
 
 /* ---------- 說明彈窗（i 圖示，hover / 點按） ---------- */
