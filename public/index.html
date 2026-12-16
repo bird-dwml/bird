@@ -1615,7 +1615,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
         <label class="field" id="mainStyleOriginal"><span>製作目標風格</span>
           <select class="styleStageSel" data-style-stage="original" aria-label="原圖階段製作目標風格" title="原圖階段獨立風格：按「製作立繪」以此風格製作"></select>
         </label>
-        <label class="field" id="mainStyleAnimation"><span>動畫風格 <button type="button" class="infoBtn" id="styleInfo" aria-label="風格說明" aria-expanded="false"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button></span>
+        <label class="field" id="mainStyleAnimation"><span>動畫風格</span>
           <select class="styleStageSel" data-style-stage="animation" aria-label="動畫階段風格" title="動畫階段獨立風格（● 已有、○ 尚未製作）"></select>
         </label>
       </div>
@@ -3122,14 +3122,6 @@ function currentStyle(stage) {
   return STYLES.find(st => st.id === stageStyleId(stage)) || STYLES[0];
 }
 function updateStyleDesc() {
-  const st = currentStyle("animation");
-  const b = document.getElementById("styleInfo");
-  if (b) {
-    b.dataset.title = st.label;
-    b.dataset.body = st.form + " × " + st.medium + "｜" + st.desc +
-      " 階段 1–4 各自獨立選擇風格、互不影響（● 已有、○ 尚未製作）；送單以該階段所選風格為準。";
-    if (window.__infoFor === b) showInfo(b);
-  }
   document.querySelectorAll("[data-current-style]").forEach(el => {
     el.textContent = currentStyle("portrait").label;
   });
