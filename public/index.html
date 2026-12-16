@@ -469,7 +469,8 @@ body.annotating #actionSel{display:none !important}
 .transport .bgGroup{margin-left:0}
 #loadForEdit{margin-left:auto;flex:none}
 #restyleStyleRow{margin-top:10px}
-#restyleStyleRow[hidden]{display:none !important}
+/* 立繪階段風格下拉常駐：不依需求類型顯示/隱藏 */
+body[data-mode="edit"][data-stage="portrait"] #restyleStyleRow{display:block !important}
 body[data-asset="qr"] #assetActionCard{display:flex}
 body[data-asset="qr"] #mainCard{display:none}
 body.productView #assetActionCard{display:none !important}
@@ -3085,7 +3086,7 @@ function refreshStyleOptions() {
     el.textContent = currentStyle("portrait").label;
   });
   const lbl = document.getElementById("portraitStyleLabel");
-  if (lbl) lbl.textContent = pendingStyleId && stageId === "portrait" ? "重製目標風格" : "立繪風格";
+  if (lbl) lbl.textContent = "立繪風格";
 }
 refreshStyleOptions();
 function currentStyle(stage) {
@@ -3127,7 +3128,7 @@ function syncRestyleType() {
     el.textContent = currentStyle("portrait").label;
   });
   const lbl = document.getElementById("portraitStyleLabel");
-  if (lbl) lbl.textContent = on ? "重製目標風格" : "立繪風格";
+  if (lbl) lbl.textContent = "立繪風格";
 }
 /* 載入專案時四階段先各自以專案現有變體風格為起點，之後獨立切換互不影響 */
 function applyProjectStyle() {
