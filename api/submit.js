@@ -62,30 +62,48 @@ export default async function handler(req, res) {
     metadata.style = { id: "natural-history", label: "手繪自然史（預設）" };
   }
   const imageBase64 = body.image_base64;
-  if (!metadata.project || !imageBase64) {
+  // 多圖：images[]（標註圖 + 原圖參考多張）；相容舊單圖 image_base64
+  const images = (Array.isArray(body.images) && body.images.length
+    ? body.images
+    : [{ image_base64: imageBase64, name: "annotated.png", role: "annotated", kind: "annotated" }])
+    .filter(im => im && im.image_base64);
+  if (!metadata.project || !images.length) {
     return res.status(400).json({ error: "缺少 metadata.project 或 image_base64" });
   }
 
   try {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const path = "inbox/" + stamp + "-" + slugify(metadata.project) + ".png";
 
-    // 1) 圖片 commit 到 inbox/
-    const put = await gh(
-      "/repos/" + owner + "/" + repo + "/contents/" + encodeURIComponent(path).replace(/%2F/g, "/"),
-      token,
-      {
-        method: "PUT",
-        body: JSON.stringify({
-          message: "inbox: " + (metadata.type || "製作") + " " + metadata.project,
-          content: imageBase64,
-          branch,
-        }),
-      }
-    );
-    const imageUrl =
-      (put.content && put.content.download_url) ||
-      "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branch + "/" + path;
+    // 1) 全部圖片 commit 到 inbox/（標註圖 + 原圖參考多張）
+    const committed = [];
+    for (let i = 0; i < images.length; i++) {
+      const im = images[i];
+      const suffix = images.length > 1 ? "-" + (i + 1) : "";
+      const path = "inbox/" + stamp + "-" + slugify(metadata.project) + suffix + ".png";
+      const put = await gh(
+        "/repos/" + owner + "/" + repo + "/contents/" + encodeURIComponent(path).replace(/%2F/g, "/"),
+        token,
+        {
+          method: "PUT",
+          body: JSON.stringify({
+            message: "inbox: " + (metadata.type || "製作") + " " + metadata.project +
+              (images.length > 1 ? " (" + (i + 1) + "/" + images.length + ")" : ""),
+            content: im.image_base64,
+            branch,
+          }),
+        }
+      );
+      committed.push({
+        path,
+        url: (put.content && put.content.download_url) ||
+          "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branch + "/" + path,
+        name: im.name || path.split("/").pop(),
+        role: im.role || (i === 0 ? "annotated" : "reference"),
+        kind: im.kind || (i === 0 ? "annotated" : "original"),
+      });
+    }
+    const path = committed[0].path;
+    const imageUrl = committed[0].url;
 
     // 2) 確保標籤存在（新 repo 沒有自訂標籤，帶不存在的標籤建 issue 會回 422）
     for (const [name, color] of [["workbench", "0e8a16"], ["待處理", "fbca04"]]) {
@@ -100,7 +118,8 @@ export default async function handler(req, res) {
     }
 
     // 3) 開 issue 當製作單
-    const fullMeta = { ...metadata, image_path: path, image_url: imageUrl };
+    const fullMeta = { ...metadata, image_path: path, image_url: imageUrl,
+      image_paths: committed.map(c => c.path), images: committed };
     const issueBody = [
       metadata.note || "（無批註說明）",
       "",
@@ -112,7 +131,16 @@ export default async function handler(req, res) {
         : []),
       "想要的動作：" + ((metadata.actions || []).join("、") || "未指定"),
       "",
-      "![" + metadata.project + "](" + imageUrl + ")",
+      ...(metadata.originals
+        ? ["原圖參考：" + metadata.originals.count + " 張（" +
+           (metadata.originals.items || []).map(o => o.name + "/" + o.role).join("、") + "）"]
+        : []),
+      "",
+      ...committed.flatMap(c => [
+        (c.kind === "original" ? "原圖參考（" + c.role + "）：" + c.name : "標註圖"),
+        "![" + metadata.project + " " + c.name + "](" + c.url + ")",
+        "",
+      ]),
       "",
       "```json",
       JSON.stringify(fullMeta, null, 2).replace(/```/g, "``\\`"),
@@ -143,6 +171,7 @@ export default async function handler(req, res) {
       issue_url: issue.html_url,
       issue_number: issue.number,
       image_path: path,
+      image_paths: committed.map(c => c.path),
     });
   } catch (err) {
     return res.status(502).json({ error: String(err.message || err) });

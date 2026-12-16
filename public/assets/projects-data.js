@@ -5,6 +5,7 @@
 window.PROJECTS=[
  {name:"藍腹鷴",style:"natural-history",
   portrait:window.PHEASANT_PORTRAIT,original:window.PHEASANT_ORIGINAL,
+  originals:[{src:window.PHEASANT_ORIGINAL,label:"主圖",role:"main"}],
   silhouette:window.PHEASANT_SILHOUETTE,sheet:"",
   actions:["待機","走路","游泳","理毛","拍翅","飛行"],
   variants:[{style:"natural-history",portrait:window.PHEASANT_PORTRAIT,
@@ -14,6 +15,7 @@ window.PROJECTS=[
   qr:{url:"",status:"規劃中"}},
  {name:"小水鴨",style:"natural-history",
   portrait:window.TEAL_PORTRAIT,original:window.TEAL_ORIGINAL,
+  originals:[{src:window.TEAL_ORIGINAL,label:"主圖",role:"main"}],
   silhouette:window.TEAL_SILHOUETTE,sheet:window.HANDDRAWN_SHEET,
   actions:["待機","走路","游泳","理毛","拍翅","飛行"],
   variants:[{style:"natural-history",portrait:window.TEAL_PORTRAIT,
