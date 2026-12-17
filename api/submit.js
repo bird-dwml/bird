@@ -108,6 +108,31 @@ export default async function handler(req, res) {
     }
   }
 
+  /* 製作端取檔/刪檔通道（密碼門保護）：secret 只在 Vercel env，製作端不持有。
+     下載校驗通過後必須呼叫 drive_delete_model，否則原始檔留在 Drive（2026-12-17 教訓：
+     製作端繞過 drive_fetch 直接下載、delete_file 從未執行）。只刪檔名+大小完全吻合者。 */
+  if (body.drive_list_models) {
+    try {
+      const d = await driveScript({ action: "list_models" });
+      return res.status(200).json({ ok: true,
+        files: (d.files || []).map(f => ({ name: f.name, size: f.size, updated: f.updated, id: f.id })) });
+    } catch (err) {
+      return res.status(502).json({ error: "列出 Drive 模型失敗：" + err.message });
+    }
+  }
+  if (body.drive_delete_model) {
+    const dm = body.drive_delete_model;
+    if (!dm.name || !Number(dm.size))
+      return res.status(400).json({ error: "drive_delete_model 需 name 與 size（完全吻合才刪）" });
+    try {
+      const d = await driveScript({ action: "delete_file",
+        name: String(dm.name), size: Number(dm.size) });
+      return res.status(200).json({ ok: true, deleted: d.deleted });
+    } catch (err) {
+      return res.status(502).json({ error: "刪除 Drive 原始檔失敗：" + err.message });
+    }
+  }
+
   const commitFile = async (path, message, contentB64) => {
     const put = await gh(
       "/repos/" + owner + "/" + repo + "/contents/" +
@@ -428,9 +453,10 @@ export default async function handler(req, res) {
         (modelInfo.size ? "，" + modelInfo.size + " bytes" : "") + "）",
         ...(modelInfo.drive_folder
           ? ["模型檔在使用者 Google Drive 資料夾（未開共用；本單不附 folder/file id 或連結）。",
-             "製作端取檔流程：經授權 Apps Script（token 保護）list_models 依檔名/大小比對本單模型檔，" +
-               "以 list 回傳的 file id 直下（資料夾須開知道連結者檢視；id 只經 token 給製作端、不在本單）、校驗大小與 Blender 可開啟後，立即以 delete_file 刪除 Drive 原始檔，" +
-               "再減面綁骨；原始大檔不要 commit 進 repo。"]
+             "製作端取檔流程：用 ~/workspace/drive-big-upload/drive_fetch.py <檔名> <大小bytes> <輸出路徑> 一次完成" +
+               "下載+大小校驗+刪除 Drive 原始檔（經正式站 API 密碼門通道，secret 不經製作端）；" +
+               "禁止繞過該工具直接下載，否則原始檔不會被刪。校驗 Blender 可開啟後再減面綁骨；原始大檔不要 commit 進 repo。" +
+               "刪檔失敗必須寫入看板錯誤欄並回報，不得默默略過。"]
           : modelInfo.drive
           ? ["模型檔在 Google Drive 直傳資料夾：upload_id=" + modelInfo.drive.upload_id +
              "，共 " + modelInfo.drive.chunks + " 段，SHA-256=" + modelInfo.drive.sha256 +
