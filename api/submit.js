@@ -483,8 +483,8 @@ export default async function handler(req, res) {
            (metadata.base_project ? "（原專案：" + metadata.base_project + "）" : "")]
         : []),
       ...(metadata.pose
-        ? ["三視圖姿勢 pose：" + metadata.pose + (metadata.pose === "spread"
-            ? "（展翅・綁骨版，資產欄位 viewsSpread；翅膀完全展開與身體分離、中性姿勢、整組一張生成裁三面、每面衍生剪影+深度）"
+        ? ["視圖姿勢 pose：" + metadata.pose + (metadata.pose === "spread"
+            ? "（展翅・綁骨版，資產欄位 viewsSpread；空中展翅飛行五方向正前方/正後方/正上方/正下方/側面，翅膀完全展開與身體分離、中性飛行姿勢、整組一張生成裁五面、每面衍生剪影+深度）"
             : "（合翅・列印版，資產欄位 views；翅膀收摺站立、整組一張生成裁三面、每面衍生剪影+深度）")]
         : []),
       ...((metadata.actions || []).length ? ["想要的動作：" + metadata.actions.join("、")] : []),
@@ -509,7 +509,7 @@ export default async function handler(req, res) {
         ? ["原圖參考：" + metadata.originals.count + " 張（" +
            (metadata.originals.items || []).map(o => o.name + "/" + o.role).join("、") + "）"]
         : []),
-      ...(isRigOrder ? ["參考圖：不附圖，製作端直接讀專案資產庫的立繪與三視圖對照形態。"] : []),
+      ...(isRigOrder ? ["參考圖：不附圖，製作端直接讀專案資產庫的立繪與視圖對照形態。"] : []),
       "",
       ...committed.flatMap(c => [
         (c.kind === "original" ? "原圖參考（" + c.role + "）：" + c.name : "標註圖"),

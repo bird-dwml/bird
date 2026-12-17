@@ -720,8 +720,11 @@ select:hover,input[type=text]:hover,textarea:hover{border-color:var(--input-hove
 #tabs button.on .tabDot{background:var(--pink-soft)}
 #tabs .tabSep{flex:none;width:1px;height:24px;background:var(--line);margin:0 3px}
 #tabs button.subTab{min-height:34px;padding:5px 9px;font-size:13px}
-body[data-stage="views"] #tabs button{padding-left:10px;padding-right:10px;gap:4px}
+body[data-stage="views"] #tabs button{padding-left:7px;padding-right:7px;gap:3px;font-size:12.5px}
+body[data-stage="views"] #tabs button .ico{display:none}
 body[data-stage="views"] #tabs button.subTab .ico{display:none}
+body[data-stage="views"] #tabs button.subTab .derived{display:none}
+body[data-stage="views"] #tabs{gap:5px}
 body[data-viewkind="depth"] .transport .bgGroup{display:none}
 #tabs button .derived{font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:999px;
   background:var(--lemon-soft);color:var(--lemon-deep)}
@@ -957,7 +960,7 @@ input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--acce
 .field>span,.headField>span{color:var(--ink-soft)}
 .currentStyle{background:linear-gradient(180deg,var(--lav-soft),var(--lav-grad-b));border-color:var(--lav-line)}
 .currentStyle strong{color:var(--lav-ink)}
-/* 五階段各一馬卡龍色：原圖蜜桃／立繪粉紅／三視圖粉藍／動畫薰衣草／輸出薄荷 */
+/* 五階段各一馬卡龍色：原圖蜜桃／立繪粉紅／視圖粉藍／動畫薰衣草／輸出薄荷 */
 .stageItem:nth-child(1){--st:var(--peach);--st-soft:var(--peach-soft);--st-deep:var(--peach-deep)}
 .stageItem:nth-child(2){--st:var(--pink);--st-soft:var(--pink-soft);--st-deep:var(--pink-deep)}
 .stageItem:nth-child(3){--st:var(--sky);--st-soft:var(--sky-soft);--st-deep:var(--sky-deep)}
@@ -1618,7 +1621,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
   <nav class="card typeNav" aria-label="製作工作流">
     <div class="cardHead flowHead">
       <h2 id="flowTitle">製作流程</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="製作流程" data-body="一條流水線：原圖 → 立繪（定稿同時自動衍生剪影 SVG 與深度灰階圖）→ 三視圖（每面再自動衍生剪影與深度圖）→ 動畫 → 商品輸出檢核。階段 1–4 各自獨立選擇風格、互不影響，每個風格各自一組資產；某階段所選風格還沒有立繪時，該階段預覽為未製作，先在立繪階段以該風格製作。商品輸出是檢核表，缺項點了跳回對應階段補。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="製作流程" data-body="一條流水線：原圖 → 立繪（定稿同時自動衍生剪影 SVG 與深度灰階圖）→ 視圖（合翅三面／展翅五方向，每面再自動衍生剪影與深度圖）→ 動畫 → 商品輸出檢核。階段 1–4 各自獨立選擇風格、互不影響，每個風格各自一組資產；某階段所選風格還沒有立繪時，該階段預覽為未製作，先在立繪階段以該風格製作。商品輸出是檢核表，缺項點了跳回對應階段補。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       <span class="sp"></span>
       <button type="button" id="deleteProjectBtn" aria-label="刪除目前專案（移至回收筒）" title="刪除目前專案（移至回收筒）"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
     </div>
@@ -1776,7 +1779,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
       <div class="cardHead">
         <span class="step" data-stepnum>2</span>
         <h2>商品輸出檢核</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、正／背／側三視圖（生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作的資產切到該頁籤後按右下「送出製作」送出產製單。動畫有影片抽幀與外部 3D 綁骨兩種製作方式，3D 綁骨完成後 QR 觀看頁播放 3D 動畫。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、視圖（合翅正／背／側、展翅五方向，生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作的資產切到該頁籤後按右下「送出製作」送出產製單。動畫有影片抽幀與外部 3D 綁骨兩種製作方式，3D 綁骨完成後 QR 觀看頁播放 3D 動畫。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       </div>
             <label class="field outputStyleField"><span>目前風格</span>
               <select class="styleStageSel" data-style-stage="output" aria-label="商品輸出檢核風格" title="商品輸出獨立風格（● 已有、○ 尚未製作）：依此風格計算備齊狀態"></select>
@@ -1788,11 +1791,11 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
     <section class="card" id="assetActionCard" aria-label="資產操作">
       <div class="cardHead"><span class="step" data-stepnum>2</span><h2 id="assetActionTitle">資產操作</h2><button id="assetAnnoEdit" class="tonal small" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span>批註編輯</span></button><button type="button" class="infoBtn" id="assetActionInfo" aria-label="說明" aria-expanded="false" data-title="資產操作" data-body=""><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button></div>
       <div id="assetActionDesc"></div>
-      <label class="field" id="assetStyleViews"><span>三視圖風格</span>
-        <select class="styleStageSel" data-style-stage="views" aria-label="三視圖階段風格" title="三視圖階段獨立風格（● 已有、○ 尚未製作）"></select>
+      <label class="field" id="assetStyleViews"><span>視圖風格</span>
+        <select class="styleStageSel" data-style-stage="views" aria-label="視圖階段風格" title="視圖階段獨立風格（● 已有、○ 尚未製作）"></select>
       </label>
-      <div class="field" id="viewPoseWrap"><span>三視圖姿勢</span>
-        <div class="segmented" id="viewPoseSeg" role="tablist" aria-label="三視圖姿勢">
+      <div class="field" id="viewPoseWrap"><span>視圖姿勢</span>
+        <div class="segmented" id="viewPoseSeg" role="tablist" aria-label="視圖姿勢">
           <button type="button" data-view-pose="folded" role="tab" aria-selected="true">合翅・列印版</button>
           <button type="button" data-view-pose="spread" role="tab" aria-selected="false">展翅・綁骨版</button>
         </div>
@@ -2156,13 +2159,24 @@ function updateSteps() {
   if (lbl) lbl.textContent = (mode === "new" || isOriginalView()) ? "製作立繪" : "送出製作";
 }
 let variantIdx = 0, viewSide = "front";
-let viewKind = "image"; /* 三視圖子切換：image 視圖／silhouette 剪影／depth 深度圖（後兩者自動衍生） */
-let viewPose = "folded"; /* 三視圖姿勢：folded 合翅列印版（views）／spread 展翅綁骨版（viewsSpread），資產分開保存 */
+let viewKind = "image"; /* 視圖子切換：image 視圖／silhouette 剪影／depth 深度圖（後兩者自動衍生） */
+let viewPose = "folded"; /* 視圖姿勢：folded 合翅列印版（views，正/背/側三面）／spread 展翅綁骨版（viewsSpread，空中展翅飛行五方向），資產分開保存 */
 const VIEW_POSES = { folded:{label:"合翅・列印版", field:"views"},
                      spread:{label:"展翅・綁骨版", field:"viewsSpread"} };
 function viewPoseLabel(pose) { return (VIEW_POSES[pose || viewPose] || VIEW_POSES.folded).label; }
 function viewsField(pose) { return (VIEW_POSES[pose || viewPose] || VIEW_POSES.folded).field; }
-const VIEW_SIDES = ["front","back","side"];
+const VIEW_FACES = {
+  folded:[{side:"front",label:"正面"},{side:"back",label:"背面"},{side:"side",label:"側面"}],
+  spread:[{side:"front",label:"正前方"},{side:"back",label:"正後方"},{side:"top",label:"正上方"},
+          {side:"bottom",label:"正下方"},{side:"side",label:"側面"}] };
+const VIEW_SIDES = ["front","back","side"]; /* 合翅三面（相容舊呼叫） */
+const VIEW_SIDES_ALL = ["front","back","top","bottom","side"];
+function viewFaces(pose) { return VIEW_FACES[pose || viewPose] || VIEW_FACES.folded; }
+function viewFaceLabel(side, pose) {
+  const f = viewFaces(pose).find(x => x.side === side);
+  return f ? f.label : side;
+}
+function isViewFaceKey(key) { return /^view(Front|Back|Top|Bottom|Side)$/.test(key || ""); }
 function viewEntry(side, variant, pose) {
   const views = ((variant || currentVariant() || {})[viewsField(pose)]) || {};
   const e = views[side];
@@ -2175,7 +2189,7 @@ function viewDerivedKey(side, kind) {
   return viewFaceKey(side) + (kind === "silhouette" ? "Silhouette" : kind === "depth" ? "Depth" : "");
 }
 function currentViewKey() { return viewDerivedKey(viewSide, viewKind); }
-function isViewDerivedKey(key) { return /^view(Front|Back|Side)(Silhouette|Depth)$/.test(key || ""); }
+function isViewDerivedKey(key) { return /^view(Front|Back|Top|Bottom|Side)(Silhouette|Depth)$/.test(key || ""); }
 function isSilhouetteKey(key) { return key === "silhouette" || /Silhouette$/.test(key || ""); }
 function isDepthKey(key) { return key === "depth" || /Depth$/.test(key || ""); }
 let pendingStyleId = null; /* 目前階段所選但尚未製作的風格（換風格重製／未製作預覽） */
@@ -2186,8 +2200,9 @@ function stageStyleId(stage) {
   const id = stage || (typeof stageId !== "undefined" ? stageId : "portrait");
   return stageStyle[id] || "natural-history";
 }
-const VARIANT_ASSET_KEYS = ["portrait","silhouette","depth","viewFront","viewBack","viewSide",
-  "viewFrontSilhouette","viewFrontDepth","viewBackSilhouette","viewBackDepth","viewSideSilhouette","viewSideDepth",
+const VARIANT_ASSET_KEYS = ["portrait","silhouette","depth","viewFront","viewBack","viewTop","viewBottom","viewSide",
+  "viewFrontSilhouette","viewFrontDepth","viewBackSilhouette","viewBackDepth",
+  "viewTopSilhouette","viewTopDepth","viewBottomSilhouette","viewBottomDepth","viewSideSilhouette","viewSideDepth",
   "sheet","rig","qr"];
 /* 動畫/綁骨/QR 依風格分存於 variant.sheet/rig/qr；舊專案頂層共用資產
    遷移歸屬主風格（proj.style），其它風格不繼承，避免刪一風格誤刪共用一份。 */
@@ -2228,7 +2243,7 @@ function curSilhouette() {
   if (!proj || pendingStyleId) return null;
   const vs = projectVariants(proj);
   const v = vs[Math.min(variantIdx, vs.length - 1)] || {};
-  const m = /^view(Front|Back|Side)Silhouette$/.exec(annoAssetKey || "");
+  const m = /^view(Front|Back|Top|Bottom|Side)Silhouette$/.exec(annoAssetKey || "");
   if (m) return viewEntry(m[1].toLowerCase(), v).silhouette;
   if (stageId === "views" && viewKind === "silhouette")
     return viewEntry(viewSide, v).silhouette;
@@ -2301,7 +2316,7 @@ document.getElementById("silDownload").onclick = () => {
   const a = document.createElement("a");
   a.href = url;
   a.download = proj.name + (stageId === "views"
-    ? "-三視圖-" + viewPoseLabel().replace("・", "-") + "-" + ({front:"正面",back:"背面",side:"側面"}[viewSide]) : "") +
+    ? "-視圖-" + viewPoseLabel().replace("・", "-") + "-" + viewFaceLabel(viewSide) : "") +
     (silMode === "fill" ? "-剪影.svg" : "-外框.svg");
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -2319,6 +2334,8 @@ const ICONS = {
   viewFront:_ic('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/>'),
   viewBack:_ic('<circle cx="12" cy="12" r="7"/><path d="M5 12h14"/>'),
   viewSide:_ic('<circle cx="12" cy="12" r="7"/><path d="M12 5v14"/>'),
+  viewTop:_ic('<circle cx="12" cy="12" r="7"/><path d="M12 15V8m0 0-3 3m3-3 3 3"/>'),
+  viewBottom:_ic('<circle cx="12" cy="12" r="7"/><path d="M12 9v7m0 0 3-3m-3 3-3-3"/>'),
   sheet:_ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 15h4M17 10h4M17 15h4"/>'),
   animation:_ic('<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5Z"/>'),
   rig:_ic('<circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V14M5 10.5 12 12l7-1.5M12 14l-3.5 6M12 14l3.5 6"/><circle cx="5" cy="10.5" r="1.3"/><circle cx="19" cy="10.5" r="1.3"/><circle cx="8.5" cy="20" r="1.3"/><circle cx="15.5" cy="20" r="1.3"/>'),
@@ -2345,7 +2362,7 @@ function infoBtnHTML(title, body) {
 const PRODUCT_TYPES = [
   { id: "uv-relief", label: "冰貼浮雕", needs: ["portrait", "silhouette", "depth"] },
   { id: "print-3d", label: "3D 列印公仔", needs: ["viewFront", "viewBack", "viewSide"] },
-  { id: "rig-3d", label: "3D 綁骨模型", needs: ["viewSpreadFront", "viewSpreadBack", "viewSpreadSide"] },
+  { id: "rig-3d", label: "3D 綁骨模型", needs: ["viewSpreadFront", "viewSpreadBack", "viewSpreadTop", "viewSpreadBottom", "viewSpreadSide"] },
   { id: "anim-qr", label: "動畫 QR", needs: ["sheet", "rig", "qr"] }
 ];
 const ASSET_DEFS = [
@@ -2353,40 +2370,54 @@ const ASSET_DEFS = [
   { key: "silhouette", label: "剪影 SVG", tabLabel: "剪影", use: "雷切／3D 列印底板", kind: "svg", ext: "svg" },
   { key: "depth", label: "深度灰階圖", tabLabel: "深度圖", use: "UV 印刷立體浮雕高度", kind: "image", ext: "png",
     produceType: "製作深度灰階圖" },
-  { key: "viewFront", label: "三視圖・正面", tabLabel: "正面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
-    produceType: "製作三視圖" },
-  { key: "viewBack", label: "三視圖・背面", tabLabel: "背面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
-    produceType: "製作三視圖" },
-  { key: "viewSide", label: "三視圖・側面", tabLabel: "側面", use: "外部工具生成 3D 模型", kind: "image", ext: "png",
-    produceType: "製作三視圖" },
-  { key: "viewFrontSilhouette", label: "三視圖・正面剪影", tabLabel: "剪影", use: "正面自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
-  { key: "viewFrontDepth", label: "三視圖・正面深度圖", tabLabel: "深度圖", use: "正面自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
-  { key: "viewBackSilhouette", label: "三視圖・背面剪影", tabLabel: "剪影", use: "背面自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
-  { key: "viewBackDepth", label: "三視圖・背面深度圖", tabLabel: "深度圖", use: "背面自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
-  { key: "viewSideSilhouette", label: "三視圖・側面剪影", tabLabel: "剪影", use: "側面自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
-  { key: "viewSideDepth", label: "三視圖・側面深度圖", tabLabel: "深度圖", use: "側面自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
-  { key: "viewSpreadFront", label: "展翅三視圖・正面", tabLabel: "正面", use: "展翅綁骨版・生成可綁骨 3D 模型", kind: "image", ext: "png",
-    produceType: "製作三視圖" },
-  { key: "viewSpreadBack", label: "展翅三視圖・背面", tabLabel: "背面", use: "展翅綁骨版・生成可綁骨 3D 模型", kind: "image", ext: "png",
-    produceType: "製作三視圖" },
-  { key: "viewSpreadSide", label: "展翅三視圖・側面", tabLabel: "側面", use: "展翅綁骨版・生成可綁骨 3D 模型", kind: "image", ext: "png",
-    produceType: "製作三視圖" },
+  { key: "viewFront", label: "視圖・合翅正面", tabLabel: "正面", use: "合翅列印版・外部工具生成 3D 模型", kind: "image", ext: "png",
+    produceType: "製作視圖" },
+  { key: "viewBack", label: "視圖・合翅背面", tabLabel: "背面", use: "合翅列印版・外部工具生成 3D 模型", kind: "image", ext: "png",
+    produceType: "製作視圖" },
+  { key: "viewSide", label: "視圖・合翅側面", tabLabel: "側面", use: "合翅列印版・外部工具生成 3D 模型", kind: "image", ext: "png",
+    produceType: "製作視圖" },
+  { key: "viewTop", label: "視圖・展翅正上方", tabLabel: "正上方", use: "展翅綁骨版・空中展翅飛行俯視全翼展", kind: "image", ext: "png",
+    produceType: "製作視圖" },
+  { key: "viewBottom", label: "視圖・展翅正下方", tabLabel: "正下方", use: "展翅綁骨版・空中展翅飛行仰視全翼展", kind: "image", ext: "png",
+    produceType: "製作視圖" },
+  { key: "viewFrontSilhouette", label: "視圖・正面剪影", tabLabel: "剪影", use: "正面自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
+  { key: "viewFrontDepth", label: "視圖・正面深度圖", tabLabel: "深度圖", use: "正面自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
+  { key: "viewBackSilhouette", label: "視圖・背面剪影", tabLabel: "剪影", use: "背面自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
+  { key: "viewBackDepth", label: "視圖・背面深度圖", tabLabel: "深度圖", use: "背面自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
+  { key: "viewTopSilhouette", label: "視圖・正上方剪影", tabLabel: "剪影", use: "正上方自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
+  { key: "viewTopDepth", label: "視圖・正上方深度圖", tabLabel: "深度圖", use: "正上方自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
+  { key: "viewBottomSilhouette", label: "視圖・正下方剪影", tabLabel: "剪影", use: "正下方自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
+  { key: "viewBottomDepth", label: "視圖・正下方深度圖", tabLabel: "深度圖", use: "正下方自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
+  { key: "viewSideSilhouette", label: "視圖・側面剪影", tabLabel: "剪影", use: "側面自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
+  { key: "viewSideDepth", label: "視圖・側面深度圖", tabLabel: "深度圖", use: "側面自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
+  { key: "viewSpreadFront", label: "展翅視圖・正前方", tabLabel: "正前方", use: "展翅綁骨版・空中展翅飛行正前方・生成可綁骨 3D 模型", kind: "image", ext: "png",
+    produceType: "製作視圖" },
+  { key: "viewSpreadBack", label: "展翅視圖・正後方", tabLabel: "正後方", use: "展翅綁骨版・空中展翅飛行正後方・生成可綁骨 3D 模型", kind: "image", ext: "png",
+    produceType: "製作視圖" },
+  { key: "viewSpreadTop", label: "展翅視圖・正上方", tabLabel: "正上方", use: "展翅綁骨版・空中展翅飛行俯視全翼展・生成可綁骨 3D 模型", kind: "image", ext: "png",
+    produceType: "製作視圖" },
+  { key: "viewSpreadBottom", label: "展翅視圖・正下方", tabLabel: "正下方", use: "展翅綁骨版・空中展翅飛行仰視全翼展・生成可綁骨 3D 模型", kind: "image", ext: "png",
+    produceType: "製作視圖" },
+  { key: "viewSpreadSide", label: "展翅視圖・側面", tabLabel: "側面", use: "展翅綁骨版・空中展翅飛行側面・生成可綁骨 3D 模型", kind: "image", ext: "png",
+    produceType: "製作視圖" },
   { key: "sheet", label: "動畫分格圖", tabLabel: "抽幀動畫", use: "影片抽幀動畫", kind: "image", ext: "webp",
     produceType: "確認定稿做動畫" },
   { key: "rig", label: "綁骨動畫", tabLabel: "綁骨 3D", use: "外部 3D 模型綁骨・GLB 動作播放", kind: "link" },
   { key: "qr", label: "QR 觀看頁", tabLabel: "QR 頁", use: "掃碼看動畫（抽幀／3D 綁骨）／解說", kind: "link" }
 ];
-/* 目前頁籤是尚未製作、且可由下方「送出製作」直接產製的資產（深度圖／三視圖／動畫）；
+/* 目前頁籤是尚未製作、且可由下方「送出製作」直接產製的資產（深度圖／視圖／動畫）；
    風格變體未製作（pendingStyleId）時先走換風格重製，不在此列 */
 function missingProduceDef() {
   if (mode !== "edit" || !proj || pendingStyleId || assetKey === "original") return null;
   if (assetKey === "sheet" && animMethod === "rig3d") return null; /* 外部 3D 綁骨另走模型上傳送單 */
-  if (["viewFront","viewBack","viewSide"].includes(assetKey)) {
-    /* 三視圖一次生成三面在一張圖：任一面未製作，任一頁籤送出都送整組 */
-    const allMade = ["viewFront","viewBack","viewSide"].every(k => assetValue(k));
-    return allMade ? null : { key: "views", label: "三視圖（" + viewPoseLabel() + "）",
-      use: "正／背／側三面同一張圖・" + (viewPose === "spread" ? "展翅綁骨 3D 模型" : "合翅列印 3D 模型"),
-      produceType: "製作三視圖" };
+  if (isViewFaceKey(assetKey)) {
+    /* 視圖整組一次生成在一張圖（合翅三面／展翅五面）：任一面未製作，任一頁籤送出都送整組 */
+    const faces = viewFaces();
+    const allMade = faces.every(f => viewEntry(f.side).image);
+    return allMade ? null : { key: "views", label: "視圖（" + viewPoseLabel() + "）",
+      use: faces.map(f => f.label).join("／") + faces.length + "面同一張圖・" +
+        (viewPose === "spread" ? "展翅綁骨 3D 模型" : "合翅列印 3D 模型"),
+      produceType: "製作視圖" };
   }
   const def = ASSET_DEFS.find(a => a.key === assetKey);
   return (def && def.produceType && !assetValue(assetKey)) ? def : null;
@@ -2407,14 +2438,14 @@ let stageId = "portrait"; /* 工作流階段：original/portrait/views/animation
 const STAGES = [
   { id:"original", label:"原圖", use:"上傳・批註說明", keys:["original"] },
   { id:"portrait", label:"立繪", use:"衍生剪影＋深度圖", keys:["portrait","silhouette","depth"] },
-  { id:"views", label:"三視圖", use:"正背側・每面衍生剪影深度", keys:["viewFront","viewBack","viewSide"] },
+  { id:"views", label:"視圖", use:"合翅正背側／展翅五方向・每面衍生剪影深度", keys:["viewFront","viewBack","viewSide"] },
   { id:"animation", label:"動畫", use:"抽幀／3D 綁骨・QR 頁", keys:["sheet","rig","qr"] },
   { id:"output", label:"商品輸出", use:"檢核・下載", keys:[] }
 ];
 function stageForAssetKey(key) {
   if (isViewDerivedKey(key)) return "views";
   return { original:"original", portrait:"portrait", silhouette:"portrait", depth:"portrait",
-    viewFront:"views", viewBack:"views", viewSide:"views", viewSpreadFront:"views", viewSpreadBack:"views", viewSpreadSide:"views", sheet:"animation", rig:"animation", qr:"animation" }[key] || "portrait";
+    viewFront:"views", viewBack:"views", viewTop:"views", viewBottom:"views", viewSide:"views", viewSpreadFront:"views", viewSpreadBack:"views", viewSpreadTop:"views", viewSpreadBottom:"views", viewSpreadSide:"views", sheet:"animation", rig:"animation", qr:"animation" }[key] || "portrait";
 }
 function hasCurrentPortrait() {
   return mode === "edit" && !!proj && !pendingStyleId && !!assetValue("portrait");
@@ -2422,7 +2453,7 @@ function hasCurrentPortrait() {
 function stageLocked(id) {
   if (id === "original") return false;
   if (mode === "new") return true;
-  return false; /* 三視圖/動畫可進入改選該階段風格；所選未製作時預覽顯示未製作 */
+  return false; /* 視圖/動畫可進入改選該階段風格；所選未製作時預覽顯示未製作 */
 }
 function assetValueForStyle(key, styleId, pose) {
   if (!proj) return "";
@@ -2436,8 +2467,12 @@ function assetValueForStyle(key, styleId, pose) {
     case "viewFront": return viewEntry("front", v, pose || "folded").image;
     case "viewBack": return viewEntry("back", v, pose || "folded").image;
     case "viewSide": return viewEntry("side", v, pose || "folded").image;
+    case "viewTop": return viewEntry("top", v, "spread").image;
+    case "viewBottom": return viewEntry("bottom", v, "spread").image;
     case "viewSpreadFront": return viewEntry("front", v, "spread").image;
     case "viewSpreadBack": return viewEntry("back", v, "spread").image;
+    case "viewSpreadTop": return viewEntry("top", v, "spread").image;
+    case "viewSpreadBottom": return viewEntry("bottom", v, "spread").image;
     case "viewSpreadSide": return viewEntry("side", v, "spread").image;
     case "sheet": return variantSheet(proj, v);
     case "rig": return ((variantRig(proj, v) || {}).glb) || "";
@@ -2446,7 +2481,10 @@ function assetValueForStyle(key, styleId, pose) {
   }
 }
 function viewsCountForStyle(sid, pose) {
-  return ["viewFront","viewBack","viewSide"].filter(k => assetValueForStyle(k, sid, pose)).length;
+  const idx = variantIndexForStyle(sid);
+  if (idx < 0) return 0;
+  const v = projectVariants(proj)[idx] || {};
+  return viewFaces(pose).filter(f => viewEntry(f.side, v, pose).image).length;
 }
 function stageState(id) {
   /* 流程徽章只剩數字/分數：張數寫數字、多項用分數、未製作寫 0 */
@@ -2467,8 +2505,11 @@ function stageState(id) {
     /* 徽章不依賴目前選的姿勢：合翅/展翅兩組都算，取較完整的一組，
        否則只有展翅版時初載入（預設合翅）會一直顯示 0，要點進去切姿勢才正確 */
     const sid = stageStyleId("views");
-    const n = Math.max(viewsCountForStyle(sid, "folded"), viewsCountForStyle(sid, "spread"));
-    return [n ? n + "/3" : "0", n === 3];
+    /* 合翅分母 3、展翅分母 5；取較完整的一組（比例高者，同比例取面數多者） */
+    const nf = viewsCountForStyle(sid, "folded"), ns = viewsCountForStyle(sid, "spread");
+    const spreadBetter = ns / 5 > nf / 3 || (ns / 5 === nf / 3 && ns > nf);
+    const n = spreadBetter ? ns : nf, total = spreadBetter ? 5 : 3;
+    return [n ? n + "/" + total : "0", n === total];
   }
   if (id === "animation") {
     /* 抽幀／綁骨／QR 三種類分開計，依動畫階段所選風格 */
@@ -2493,20 +2534,28 @@ const ASSET_TYPES = [
   { id:"portrait", label:"立繪", use:"各風格變體主圖", keys:["portrait"] },
   { id:"silhouette", label:"剪影", use:"SVG・雷切／列印底板", keys:["silhouette"] },
   { id:"depth", label:"深度圖", use:"黑白灰階・UV 浮雕高度", keys:["depth"] },
-  { id:"views", label:"三視圖", use:"正背側・3D 模型", keys:["viewFront","viewBack","viewSide"] },
+  { id:"views", label:"視圖", use:"合翅正背側／展翅五方向・3D 模型", keys:["viewFront","viewBack","viewSide"] },
   { id:"animation", label:"動畫", use:"影片抽幀播放", keys:["sheet"] },
 ];
 function productNeeds() {
+  if (stageId === "views") return viewFaces().map(f => viewFaceKey(f.side));
   const st = STAGES.find(x => x.id === stageId);
   return st ? st.keys.slice() : ["portrait"];
 }
 function assetKeyLabel(key) {
   if (key === "original") return "原圖";
+  if (isViewFaceKey(key) || isViewDerivedKey(key)) {
+    const side = key.replace(/^view/, "").replace(/(Silhouette|Depth)$/, "").toLowerCase();
+    const suffix = key.endsWith("Silhouette") ? "剪影" : key.endsWith("Depth") ? "深度圖" : "";
+    return "視圖・" + viewFaceLabel(side) + suffix;
+  }
   const d = ASSET_DEFS.find(a => a.key === key);
   return d ? d.label : key;
 }
 function assetTabLabel(key) {
   if (key === "original") return "原圖";
+  if (isViewFaceKey(key))
+    return viewFaceLabel(key.replace(/^view/, "").toLowerCase());
   const d = ASSET_DEFS.find(a => a.key === key);
   return d ? (d.tabLabel || d.label) : key;
 }
@@ -2603,8 +2652,9 @@ function setStage(id, keyOpt) {
     if (!viewsCountForStyle(sid, viewPose) && viewsCountForStyle(sid, other)) {
       viewPose = other; syncViewPoseSeg();
     }
+    if (!viewFaces().some(f => f.side === viewSide)) viewSide = "front";
   }
-  const keys = st ? st.keys : ["portrait"];
+  const keys = id === "views" ? productNeeds() : (st ? st.keys : ["portrait"]);
   const key = (keyOpt && keys.includes(keyOpt)) ? keyOpt
     : (keys.includes(assetKey) ? assetKey : keys[0]);
   setAssetKey(key, true);
@@ -2623,8 +2673,9 @@ function stageTabBtn(label, on, fn, has, derived) {
   const b = document.createElement("button");
   b.type = "button";
   b.innerHTML = '<span class="tabDot" aria-hidden="true"></span>' +
-    iconSpan({ "立繪":"portrait","剪影":"silhouette","深度圖":"depth","正面":"viewFront",
-      "背面":"viewBack","側面":"viewSide","抽幀動畫":"animation","綁骨 3D":"animation","QR 頁":"qr" }[label] || "portrait", true) + label +
+    iconSpan({ "立繪":"portrait","剪影":"silhouette","深度圖":"depth","正面":"viewFront","正前方":"viewFront",
+      "背面":"viewBack","正後方":"viewBack","正上方":"viewTop","正下方":"viewBottom",
+      "側面":"viewSide","抽幀動畫":"animation","綁骨 3D":"animation","QR 頁":"qr" }[label] || "portrait", true) + label +
     (derived ? '<span class="derived">自動衍生</span>' : "");
   b.classList.toggle("missing", !has);
   b.title = label + (has ? "（已有）" : "（尚未製作）");
@@ -2651,6 +2702,8 @@ function setViewPose(pose) {
   if (!VIEW_POSES[pose] || pose === viewPose) { syncViewPoseSeg(); return; }
   if (annotating) setAnnotating(false);
   viewPose = pose;
+  if (!viewFaces().some(f => f.side === viewSide)) { viewSide = "front"; assetKey = "viewFront"; }
+  else if (isViewFaceKey(assetKey)) assetKey = viewFaceKey(viewSide);
   syncViewPoseSeg();
   showAssetKey(); renderTabs(); renderTypeNav(); renderAssetAction(); redrawAnno(); updateSilhouette();
   const pd = missingProduceDef();
@@ -2693,7 +2746,7 @@ function renderTabs() {
   updateSilhouette();
 }
 /* 風格切換：階段 1–4 各自獨立記住，互不同步。
-   原圖=製作目標；立繪未製作=換風格重製；三視圖/動畫預覽跟隨該階段所選風格 */
+   原圖=製作目標；立繪未製作=換風格重製；視圖/動畫預覽跟隨該階段所選風格 */
 function activateStageStyle(id) {
   if (mode !== "edit" || !proj || id === "original") return;
   const sid = stageStyleId(id);
@@ -2768,7 +2821,7 @@ function showViewPreview() {
     if (!entry.silhouette) showEmptyAsset(curDef.label + "・尚未製作",
       entry.image
         ? "此面剪影為自動衍生資產，製作端會由視圖透明圖描繪補產；也可先看「視圖」批註修改視圖本身。"
-        : "三視圖完成裁切後，每面會自動延伸產生剪影 SVG。先按下方「送出製作」送出「製作三視圖」單。");
+        : "視圖完成裁切後，每面會自動延伸產生剪影 SVG。先按下方「送出製作」送出「製作視圖」單。");
     else hideEmptyAsset();
     return;
   }
@@ -2777,19 +2830,21 @@ function showViewPreview() {
     else { view = "立繪"; showEmptyAsset(curDef.label + "・尚未製作",
       entry.image
         ? "此面深度圖為自動衍生資產，製作端會由視圖產生黑白浮雕高度圖補產；也可先看「視圖」批註修改視圖本身。"
-        : "三視圖完成裁切後，每面會自動延伸產生深度灰階圖。先按下方「送出製作」送出「製作三視圖」單。"); }
+        : "視圖完成裁切後，每面會自動延伸產生深度灰階圖。先按下方「送出製作」送出「製作視圖」單。"); }
     return;
   }
   if (entry.image) { hideEmptyAsset(); previewAsset(def); return; }
-  showEmptyAsset(def.label + "・尚未製作",
+  showEmptyAsset(assetKeyLabel(key) + "・尚未製作",
     pendingStyleId
-      ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（需求類型已切換，寫批註後按右下「送出製作」），立繪完成後再產製三視圖。"
-      : "產製前會查 Wiki 比對形態特徵，同風格同個體、正／背／側比例一致。可按右欄「批註編輯」以立繪為底圖圈選，說明三視圖要注意的形態，再按右下「送出製作」送出「製作三視圖」單（正／背／側三面同一張圖，面間留裁切間隙，製作端裁成三張，並為每面自動延伸產生剪影與深度圖）。");
+      ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（需求類型已切換，寫批註後按右下「送出製作」），立繪完成後再產製視圖。"
+      : "產製前會查 Wiki 比對形態特徵，同風格同個體、各面比例一致。可按右欄「批註編輯」以立繪為底圖圈選，說明視圖要注意的形態，再按右下「送出製作」送出「製作視圖」單（" +
+        viewFaces().map(f => f.label).join("／") + viewFaces().length +
+        "面同一張圖，面間留裁切間隙，製作端裁開，並為每面自動延伸產生剪影與深度圖）。");
 }
 function keyToAssetType(key) {
   if (isViewDerivedKey(key)) return "views";
   return { original:"original", portrait:"portrait", silhouette:"silhouette",
-    depth:"depth", viewFront:"views", viewBack:"views", viewSide:"views",
+    depth:"depth", viewFront:"views", viewBack:"views", viewTop:"views", viewBottom:"views", viewSide:"views",
     sheet:"animation", rig:"rig", qr:"qr" }[key] || "portrait";
 }
 function enterNew() {
@@ -2874,16 +2929,16 @@ function assetStatusText() {
     ? "目前是「" + name + "・" + style + "」深度灰階圖：可按右欄「批註編輯」在深度圖上圈選修改，或下載深度圖。"
     : "深度灰階圖尚未製作：按下方「送出製作」將送出「製作深度灰階圖」單。";
   if (assetKey === "portrait") return "目前是「" + name + "・" + style + "」立繪：按「批註編輯」圈選修改，寫批註後按「送出製作」。";
-  if (["viewFront","viewBack","viewSide"].includes(assetKey)) {
+  if (isViewFaceKey(assetKey)) {
     const curKey = currentViewKey(), entry = viewEntry(viewSide);
     if (viewKind !== "image") return assetValue(curKey)
       ? "目前是「" + name + "・" + assetKeyLabel(curKey) + "」（自動衍生）：可按右欄「批註編輯」圈選修改，或下載" +
         (viewKind === "silhouette" ? " SVG。" : "深度圖。")
       : "「" + assetKeyLabel(curKey) + "」尚未製作：" +
-        (entry.image ? "製作端會由該面視圖自動衍生補產。" : "三視圖完成裁切後每面自動延伸產生。");
+        (entry.image ? "製作端會由該面視圖自動衍生補產。" : "視圖完成裁切後每面自動延伸產生。");
     return entry.image
       ? "目前是「" + name + "・" + assetKeyLabel(assetKey) + "」：可按右欄「批註編輯」直接在該視圖上圈選修改，或下載給外部工具生成 3D 模型；上方子頁籤可看此面自動衍生的剪影與深度圖。"
-      : "「" + assetKeyLabel(assetKey) + "」尚未製作：可按右欄「批註編輯」以立繪為底圖圈選，說明三視圖要注意的形態，寫批註後按「送出製作」。";
+      : "「" + assetKeyLabel(assetKey) + "」尚未製作：可按右欄「批註編輯」以立繪為底圖圈選，說明視圖要注意的形態，寫批註後按「送出製作」。";
   }
   if (assetKey === "sheet") {
     if (animMethod === "rig3d")
@@ -3070,9 +3125,10 @@ function showAssetKey() {
         ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，立繪完成後再產製深度圖。"
         : "以目前風格變體立繪產生黑白浮雕高度圖。可按右欄「批註編輯」以立繪為底圖圈選說明，再按右下「送出製作」送出「製作深度灰階圖」單。"); }
   }
-  else if (["viewFront","viewBack","viewSide"].includes(key)) {
+  else if (isViewFaceKey(key)) {
     view = "立繪";
-    viewSide = { viewFront:"front", viewBack:"back", viewSide:"side" }[key];
+    viewSide = key.replace(/^view/, "").toLowerCase();
+    if (!viewFaces().some(f => f.side === viewSide)) viewSide = "front";
     showViewPreview();
   }
   else if (key === "sheet") {
@@ -3133,7 +3189,7 @@ function renderAssetAction() {
   btns.innerHTML = "";
   const annoBtn = document.getElementById("assetAnnoEdit");
   const noteWrap = document.getElementById("assetNoteWrap");
-  /* 可批註資產：剪影（已有）／深度圖／三視圖（未製作以立繪為底圖，已製作直接圈該視圖） */
+  /* 可批註資產：剪影（已有）／深度圖／視圖（未製作以立繪為底圖，已製作直接圈該視圖） */
   const annoKind = (!pendingStyleId && hasCurrentPortrait() &&
     ((assetType === "silhouette" && !!assetValue("silhouette")) ||
      assetType === "depth" ||
@@ -3151,14 +3207,14 @@ function renderAssetAction() {
         : isDepthKey(annoKind) ? (missing
             ? "例：紅圈處翅膀浮雕請做高一點，頭部層次要分明"
             : "例：紅圈處翅膀浮雕太高，請降低；頭部對比請加強")
-        : missing ? "例：紅圈處白尾羽是左右對稱一對，三視圖背面請畫兩根；喙是灰色"
+        : missing ? "例：紅圈處白尾羽是左右對稱一對，視圖背面請畫兩根；喙是灰色"
                   : "例：紅圈處背面尾羽少了一根，請補成左右對稱一對";
       const lbl = document.getElementById("assetNoteLabel");
       if (lbl) lbl.textContent =
         isSilhouetteKey(annoKind) ? "批註說明（剪影圈選處要怎麼改）"
         : isDepthKey(annoKind) ? (missing ? "批註說明（以立繪為底圖，說明深度圖需求）"
                                           : "批註說明（深度圖圈選處要怎麼改）")
-        : missing ? "批註說明（以立繪為底圖，說明三視圖要注意的形態）"
+        : missing ? "批註說明（以立繪為底圖，說明視圖要注意的形態）"
                   : "批註說明（" + assetKeyLabel(annoKind) + "圈選處要怎麼改）";
     }
   }
@@ -3201,32 +3257,35 @@ function renderAssetAction() {
     const curKey = currentViewKey();
     const def = ASSET_DEFS.find(a => a.key === curKey);
     const entry = viewEntry(viewSide);
-    title.textContent = def.label + "（" + viewPoseLabel() + "）" + (viewKind !== "image" ? "（自動衍生）" : "");
+    title.textContent = assetKeyLabel(curKey) + "（" + viewPoseLabel() + "）" + (viewKind !== "image" ? "（自動衍生）" : "");
     if (viewKind === "silhouette") {
       desc.textContent = entry.silhouette
         ? "此面視圖定稿後自動描繪的剪影 SVG，雷切／3D 列印底板用。舞台下方可切填色／描邊與顏色；按標題旁「批註編輯」可在剪影上圈選，寫批註後按「送出製作」依批註修改（調整描繪平滑／節點，或回頭修該面視圖再衍生）。"
         : entry.image
           ? "尚未衍生：製作端會由該面視圖透明圖描繪剪影補產。"
-          : "三視圖完成裁切後，每面自動延伸產生剪影。先送出「製作三視圖」單。";
+          : "視圖完成裁切後，每面自動延伸產生剪影。先送出「製作視圖」單。";
       if (entry.silhouette) mk("下載 SVG", "filled", () => document.getElementById("silDownload").click());
     } else if (viewKind === "depth") {
       desc.textContent = entry.depth
         ? "此面視圖自動衍生的黑白浮雕高度圖，UV 印刷立體浮雕用。按標題旁「批註編輯」可在深度圖上圈選，寫批註後按「送出製作」依批註修改（調整對比／浮雕高度，或回頭修該面視圖再衍生）。"
         : entry.image
           ? "尚未衍生：製作端會由該面視圖產生深度灰階圖補產。"
-          : "三視圖完成裁切後，每面自動延伸產生深度圖。先送出「製作三視圖」單。";
+          : "視圖完成裁切後，每面自動延伸產生深度圖。先送出「製作視圖」單。";
       if (entry.depth) mk("下載深度圖", "filled", () => downloadAsset(def));
     } else {
       desc.textContent = entry.image
         ? (viewPose === "spread"
-          ? "展翅綁骨版：翅膀完全展開與身體分離，給外部工具生成可綁骨 3D 模型用；比例與特徵須與立繪一致。此面已自動延伸產生剪影與深度圖（上方子頁籤切換）。按標題旁「批註編輯」可直接在該視圖上圈選，寫批註後按「送出製作」依批註修改。"
+          ? "展翅綁骨版：鳥在空中展翅飛行，正前方／正後方／正上方／正下方／側面五方向，翅膀完全展開與身體分離，給外部工具生成可綁骨 3D 模型用；比例與特徵須與立繪一致。此面已自動延伸產生剪影與深度圖（上方子頁籤切換）。按標題旁「批註編輯」可直接在該視圖上圈選，寫批註後按「送出製作」依批註修改。"
           : "合翅列印版：翅膀收摺，給外部工具生成站立 3D 列印模型用，比例與特徵須與立繪一致。此面已自動延伸產生剪影與深度圖（上方子頁籤切換）。按標題旁「批註編輯」可直接在該視圖上圈選，寫批註後按「送出製作」依批註修改。")
         : pendingStyleId
-          ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（寫批註後按右下「送出製作」），立繪完成後再產製三視圖。"
-          : "尚未製作。按標題旁「批註編輯」以立繪為底圖圈選，說明三視圖要注意的形態，寫批註後按下方「送出製作」將送出「製作三視圖」單（正／背／側三面同一張圖、面間留裁切間隙，附圈選圖＋立繪圖），產製前會查 Wiki 比對形態特徵；裁切後每面自動延伸產生剪影與深度圖。";
-      /* 預覽已有單張下載，右欄改打包正／背／側三張一次下載 */
-      const madeFaces = VIEW_SIDES.filter(sd => viewEntry(sd).image).length;
-      if (madeFaces) mk("打包下載三視圖（" + viewPoseLabel() + "）" + (madeFaces < 3 ? "（" + madeFaces + "/3）" : ""),
+          ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（寫批註後按右下「送出製作」），立繪完成後再產製視圖。"
+          : "尚未製作。按標題旁「批註編輯」以立繪為底圖圈選，說明視圖要注意的形態，寫批註後按下方「送出製作」將送出「製作視圖」單（" +
+            viewFaces().map(f => f.label).join("／") + viewFaces().length +
+            "面同一張圖、面間留裁切間隙，附圈選圖＋立繪圖），產製前會查 Wiki 比對形態特徵；裁切後每面自動延伸產生剪影與深度圖。";
+      /* 預覽已有單張下載，右欄改打包整組（合翅三張／展翅五張）一次下載 */
+      const totalFaces = viewFaces().length;
+      const madeFaces = viewFaces().filter(f => viewEntry(f.side).image).length;
+      if (madeFaces) mk("打包下載視圖（" + viewPoseLabel() + "）" + (madeFaces < totalFaces ? "（" + madeFaces + "/" + totalFaces + "）" : ""),
         "filled", () => downloadViewsZip());
     }
   } else if (assetType === "qr") {
@@ -3371,7 +3430,7 @@ function draw(t) {
     if (!annotating) return;
     hideEmptyAsset();
   }
-  /* 資產覆層（深度圖/三視圖等 DOM img）顯示時，canvas 不再畫立繪，避免透明處疊出兩張圖 */
+  /* 資產覆層（深度圖/視圖等 DOM img）顯示時，canvas 不再畫立繪，避免透明處疊出兩張圖 */
   if (document.getElementById("assetPreview").classList.contains("show") && !annotating) return;
   if (mode === "edit" && view === "剪影" && !(img && isSilhouetteKey(annoAssetKey))) return; /* SVG 剪影由 #silWrap 呈現；批註時改畫點陣剪影＋筆跡 */
   if (img && (annotating || strokesVisible() || mode === "new" || (annoAssetKey && view === annoView))) {
@@ -3510,7 +3569,7 @@ function applyProjectStyle() {
   const base = (vs[Math.min(variantIdx, vs.length - 1)] || {}).style || proj.style || "natural-history";
   const score = {
     portrait: sid => ["portrait","silhouette","depth"].filter(k => assetValueForStyle(k, sid)).length,
-    views: sid => Math.max(viewsCountForStyle(sid, "folded"), viewsCountForStyle(sid, "spread")),
+    views: sid => Math.max(viewsCountForStyle(sid, "folded") / 3, viewsCountForStyle(sid, "spread") / 5),
     animation: sid => ["sheet","rig","qr"].filter(k => assetValueForStyle(k, sid)).length,
     output: sid => PRODUCT_TYPES.filter(t => t.needs.every(k => !!assetValueForStyle(k, sid))).length
   };
@@ -3523,10 +3582,11 @@ function applyProjectStyle() {
   };
   stageStyle = { original:base, portrait:pick("portrait"), views:pick("views"),
                  animation:pick("animation"), output:pick("output") };
-  /* 三視圖姿勢初值選有資產的那組（只有展翅版就直接展翅，不要停在空的合翅） */
+  /* 視圖姿勢初值選較完整的那組（合翅 /3、展翅 /5；只有展翅版就直接展翅） */
   const vf = viewsCountForStyle(stageStyle.views, "folded");
   const vsp = viewsCountForStyle(stageStyle.views, "spread");
-  viewPose = vsp > vf ? "spread" : "folded";
+  viewPose = (vsp / 5 > vf / 3 || (vsp / 5 === vf / 3 && vsp > vf)) ? "spread" : "folded";
+  if (!viewFaces().some(f => f.side === viewSide)) viewSide = "front";
   try { syncViewPoseSeg(); } catch (e) {}
   updateStyleDesc(); refreshStyleOptions();
 }
@@ -3977,8 +4037,8 @@ function silhouetteRasterURL() {
     '" stroke-width="3.5" stroke-linejoin="round"/></svg>';
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
-/* 資產批註編輯：剪影／深度圖／三視圖／動畫。
-   已製作資產直接在該資產上圈選；未製作資產（深度圖／三視圖／動畫）以目前風格立繪為底圖圈選說明需求。 */
+/* 資產批註編輯：剪影／深度圖／視圖／動畫。
+   已製作資產直接在該資產上圈選；未製作資產（深度圖／視圖／動畫）以目前風格立繪為底圖圈選說明需求。 */
 function annotateAsset(key) {
   if (!proj || pendingStyleId || !assetValue("portrait"))
     return setStatus("目前風格尚無立繪，無法批註；請先製作立繪。", "err");
@@ -3991,8 +4051,8 @@ function annotateAsset(key) {
   const baseHint = exists ? "" : "以立繪為底圖圈選，";
   const needHint = exists ? "圈出要改的地方"
     : key === "sheet" ? "說明動作需求"
-    : (key === "viewFront" || key === "viewBack" || key === "viewSide")
-      ? "說明三視圖要注意的形態"
+    : isViewFaceKey(key)
+      ? "說明視圖要注意的形態"
     : isDepthKey(key) ? "說明深度圖浮雕需求" : "圈出要改的地方";
   if (img && annoAssetKey === key && annoView === label && annoBaseExists === exists) {
     view = label; closeAssetPreview(); hideEmptyAsset(); updateSilhouette();
@@ -4288,16 +4348,15 @@ async function loadConfig() {
   } catch (e) { /* 本機 file:// 開啟時讀不到，走預設 */ }
   return { github_owner: "bird-dwml", github_repo: "bird" };
 }
-/* 動畫送單自動附同風格三視圖參考：已有面全附，生成/QC 對照鎖形態 */
-const VIEW_REF_LABELS = { front:"正面", back:"背面", side:"側面" };
+/* 動畫送單自動附同風格視圖參考：已有面全附（展翅五方向／合翅三面），生成/QC 對照鎖形態 */
 function viewsReferenceFaces() {
   if (mode !== "edit" || !proj) return [];
   const idx = variantIndexForStyle(stageStyleId("animation"));
   if (idx < 0) return [];
   const v = projectVariants(proj)[idx] || {};
-  const pose = VIEW_SIDES.some(side => viewEntry(side, v, "spread").image) ? "spread" : "folded";
-  return VIEW_SIDES
-    .map(side => ({ side, pose, label: VIEW_REF_LABELS[side], image: viewEntry(side, v, pose).image }))
+  const pose = viewFaces("spread").some(f => viewEntry(f.side, v, "spread").image) ? "spread" : "folded";
+  return viewFaces(pose)
+    .map(f => ({ side: f.side, pose, label: f.label, image: viewEntry(f.side, v, pose).image }))
     .filter(f => f.image);
 }
 function viewsReferenceMetadata() {
@@ -4307,9 +4366,9 @@ function viewsReferenceMetadata() {
 function viewsReferenceNote() {
   const faces = viewsReferenceFaces();
   if (!faces.length) return "";
-  return "\n附同風格三視圖參考（" + faces.map(f => f.label).join("／") +
-    "，kind=views-reference）：生成與 QC 時對照三視圖鎖形態——羽色分布、比例、" +
-    "正／背／側特徵須與三視圖及立繪一致，換角度時不可漂移或長出三視圖沒有的標記。";
+  return "\n附同風格視圖參考（" + faces.map(f => f.label).join("／") +
+    "，kind=views-reference）：生成與 QC 時對照視圖鎖形態——羽色分布、比例、" +
+    "各方向特徵須與視圖及立繪一致，換角度時不可漂移或長出視圖沒有的標記。";
 }
 function sessionOriginalExtras() {
   return sessionOriginals.map(o => {
@@ -4327,7 +4386,7 @@ async function viewsReferenceExtras() {
   for (const f of viewsReferenceFaces()) {
     const du = await srcToDataURL(f.image);
     if (du) extra.push({ image_base64: du.split(",")[1] || "",
-      name: "三視圖參考-" + f.label + ".png",
+      name: "視圖參考-" + f.label + ".png",
       role: "views-reference-" + f.side, kind: "views-reference" });
   }
   return extra;
@@ -4360,7 +4419,7 @@ function buildSubmitMetadata() {
       style: { id: st.id, label: st.label, form: st.form, medium: st.medium, prompt: st.prompt },
       species: (proj && proj.species) || undefined,
       note: "外部 3D 綁骨動畫：模型檔在 Google Drive 資料夾（送出時後端已檢查為新增模型），請先下載校驗後以 Blender 減面綁骨製作勾選動作，"
-        + "形態特徵查 Wiki 核對，並直接讀專案資產庫的立繪與三視圖對照（本單不附參考圖）；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。"
+        + "形態特徵查 Wiki 核對，並直接讀專案資產庫的立繪與視圖對照（本單不附參考圖）；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。"
         + (document.getElementById("note").value.trim()
           ? "\n使用者批註（要綁骨的動作需求）：" + document.getElementById("note").value.trim() : ""),
       actions: picked.length ? picked : ACTIONS.slice(),
@@ -4373,8 +4432,8 @@ function buildSubmitMetadata() {
   if (pd) return buildProduceMetadata(pd);
   const curAssetKey = assetType === "views" ? currentViewKey() : assetKey;
   const derivedKind = (mode === "edit" && !pendingStyleId &&
-    ["silhouette","depth","viewFront","viewBack","viewSide"].concat(
-      VIEW_SIDES.flatMap(sd => [viewDerivedKey(sd,"silhouette"), viewDerivedKey(sd,"depth")])
+    ["silhouette","depth"].concat(VIEW_SIDES_ALL.map(sd => viewFaceKey(sd)),
+      VIEW_SIDES_ALL.flatMap(sd => [viewDerivedKey(sd,"silhouette"), viewDerivedKey(sd,"depth")])
     ).includes(curAssetKey) && assetValue(curAssetKey)) ? curAssetKey : "";
   const variantStyle = derivedKind
     ? ((currentVariant() || {}).style || proj.style) : undefined;
@@ -4391,8 +4450,8 @@ function buildSubmitMetadata() {
       : isDepthKey(derivedKind)
       ? "深度圖為自動衍生（" + assetKeyLabel(derivedKind) + "）：依批註圈選調整深度對比／浮雕高度重新衍生；若問題源自來源圖本身，先修來源圖（立繪或該面視圖）再重新衍生深度圖與剪影。"
       : derivedKind
-      ? "三視圖已製作：依批註圈選直接修改此視圖（" + assetKeyLabel(derivedKind) +
-        "），保持同風格同個體、正／背／側比例與形態特徵一致，修改前查 Wiki 核對；修改後該面剪影與深度圖同步重新衍生。"
+      ? "視圖已製作：依批註圈選直接修改此視圖（" + assetKeyLabel(derivedKind) +
+        "），保持同風格同個體、各面比例與形態特徵一致，修改前查 Wiki 核對；修改後該面剪影與深度圖同步重新衍生。"
       : undefined,
     from_style: fromStyle,
     style: (() => { const st = currentStyle();
@@ -4401,7 +4460,7 @@ function buildSubmitMetadata() {
     views_reference: (stageId === "animation" && assetKey === "sheet")
       ? viewsReferenceMetadata() : undefined,
     note: document.getElementById("note").value.trim() +
-      (stageId === "views" ? "\n三視圖姿勢：" + viewPoseLabel() + "（pose=" + viewPose +
+      (stageId === "views" ? "\n視圖姿勢：" + viewPoseLabel() + "（pose=" + viewPose +
         "，資產欄位 " + viewsField() + "；修改後該面剪影與深度圖同步重新衍生）" : "") +
       ((stageId === "animation" && assetKey === "sheet") ? viewsReferenceNote() : ""),
     actions: (derivedKind || mode === "new" || stageId === "original" || (mode === "edit" && stageId === "portrait")) ? [] :
@@ -4447,7 +4506,7 @@ document.getElementById("submit").onclick = async () => {
     if (!metadata.actions.length)
       return setStatus("請至少勾選一個要綁骨的動作。", "err");
     setStatus("檢查 Drive 資料夾是否有新增模型，並送出「外部3D綁骨動畫」製作單中…");
-    /* 綁骨單不附參考圖（立繪/三視圖/原圖製作端讀資產庫）；僅使用者有圈選批註時附批註圖 */
+    /* 綁骨單不附參考圖（立繪/視圖/原圖製作端讀資產庫）；僅使用者有圈選批註時附批註圖 */
     const dataUrl = (img && annoAssetKey === "sheet" && strokes.length)
       ? compositeDataURL() : null;
     await submitOrder(metadata, dataUrl, document.getElementById("submit"), [], effModel);
@@ -4482,7 +4541,7 @@ document.getElementById("submit").onclick = async () => {
     return;
   }
   let dataUrl;
-  if (["silhouette","depth","viewFront","viewBack","viewSide"].includes(metadata.asset) ||
+  if (["silhouette","depth"].includes(metadata.asset) || isViewFaceKey(metadata.asset) ||
       isViewDerivedKey(metadata.asset)) {
     if (img && annoAssetKey === metadata.asset) dataUrl = compositeDataURL();
     else if (isSilhouetteKey(metadata.asset)) {
@@ -4877,7 +4936,7 @@ function projectVariants(p) {
   return [{ style: p.style || "natural-history", portrait: p.portrait,
             silhouette: p.silhouette, depth: p.depth || "",
             views: p.views || { front: "", back: "", side: "" },
-            viewsSpread: p.viewsSpread || { front: "", back: "", side: "" } }];
+            viewsSpread: p.viewsSpread || { front: "", back: "", top: "", bottom: "", side: "" } }];
 }
 function currentVariant() {
   const vs = projectVariants(proj);
@@ -4894,14 +4953,22 @@ function assetValue(key) {
     case "viewFront": return viewEntry("front", v, stageId === "output" ? "folded" : viewPose).image;
     case "viewBack": return viewEntry("back", v, stageId === "output" ? "folded" : viewPose).image;
     case "viewSide": return viewEntry("side", v, stageId === "output" ? "folded" : viewPose).image;
+    case "viewTop": return viewEntry("top", v, "spread").image;
+    case "viewBottom": return viewEntry("bottom", v, "spread").image;
     case "viewSpreadFront": return viewEntry("front", v, "spread").image;
     case "viewSpreadBack": return viewEntry("back", v, "spread").image;
+    case "viewSpreadTop": return viewEntry("top", v, "spread").image;
+    case "viewSpreadBottom": return viewEntry("bottom", v, "spread").image;
     case "viewSpreadSide": return viewEntry("side", v, "spread").image;
     case "viewFrontSilhouette": return viewEntry("front", v, viewPose).silhouette || "";
     case "viewBackSilhouette": return viewEntry("back", v, viewPose).silhouette || "";
+    case "viewTopSilhouette": return viewEntry("top", v, "spread").silhouette || "";
+    case "viewBottomSilhouette": return viewEntry("bottom", v, "spread").silhouette || "";
     case "viewSideSilhouette": return viewEntry("side", v, viewPose).silhouette || "";
     case "viewFrontDepth": return viewEntry("front", v, viewPose).depth;
     case "viewBackDepth": return viewEntry("back", v, viewPose).depth;
+    case "viewTopDepth": return viewEntry("top", v, "spread").depth;
+    case "viewBottomDepth": return viewEntry("bottom", v, "spread").depth;
     case "viewSideDepth": return viewEntry("side", v, viewPose).depth;
     case "sheet": return variantSheet(proj,v);
     case "rig": return ((variantRig(proj,v)||{}).glb) || "";
@@ -5015,7 +5082,7 @@ function renderProduct() {
                 setStatus("外部 3D 綁骨：開 Drive 資料夾上傳模型、勾選動作後送出製作。", "ok"); return; }
               const target = stageForAssetKey(key);
               if (key.startsWith("viewSpread")) viewPose = "spread";
-              else if (["viewFront","viewBack","viewSide"].includes(key)) viewPose = "folded";
+              else if (isViewFaceKey(key)) viewPose = "folded";
               syncViewPoseSeg();
               if (stageLocked(target)) {
                 setStage("portrait", "portrait");
@@ -5068,7 +5135,7 @@ function previewAsset(def) {
   document.getElementById("assetPreviewImg").src = assetValue(def.key);
   document.getElementById("assetPreview").classList.add("show");
   document.getElementById("assetBarLabel").textContent =
-    proj.name + "・" + def.label + "（" + styleLabel((currentVariant() || {}).style) + "）";
+    proj.name + "・" + assetKeyLabel(def.key) + "（" + styleLabel((currentVariant() || {}).style) + "）";
   document.getElementById("assetBar").classList.add("show");
 }
 function closeAssetPreview() {
@@ -5087,7 +5154,7 @@ function triggerDownload(href, name) {
 function downloadAsset(def) {
   const val = assetValue(def.key);
   if (!val) return;
-  const base = proj.name + "-" + def.label.replace(/[・／]/g, "-") +
+  const base = proj.name + "-" + assetKeyLabel(def.key).replace(/[・／]/g, "-") +
     (stageId === "views" && def.key.startsWith("view") ? "-" + viewPoseLabel().replace("・", "-") : "");
   if (def.kind === "svg") {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + val.viewBox +
@@ -5112,8 +5179,8 @@ function downloadAsset(def) {
   }
   triggerDownload(val, base + "." + def.ext);
 }
-/* 三視圖打包下載：前端產生 zip（STORE 不壓縮，PNG 本身已壓縮），
-   正／背／側各轉 PNG 入包，檔名含專案與風格；預覽單張下載仍走 downloadAsset */
+/* 視圖打包下載：前端產生 zip（STORE 不壓縮，PNG 本身已壓縮），
+   合翅三面／展翅五面各轉 PNG 入包，檔名含專案與風格；預覽單張下載仍走 downloadAsset */
 const _crcTable = (() => {
   const t = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
@@ -5196,14 +5263,13 @@ function imageToPngBytes(src) {
 }
 async function downloadViewsZip() {
   if (!proj) return;
-  const faceLabels = { front: "正面", back: "背面", side: "側面" };
-  const faces = VIEW_SIDES
-    .map(sd => ({ side: sd, label: faceLabels[sd], image: viewEntry(sd).image }))
+  const faces = viewFaces()
+    .map(f => ({ side: f.side, label: f.label, image: viewEntry(f.side).image }))
     .filter(f => f.image);
   if (!faces.length) return;
   const style = styleLabel((currentVariant() || {}).style || proj.style)
     .replace(/[（(]預設[）)]/g, "").trim();
-  const base = proj.name + "-" + style + "-三視圖-" + viewPoseLabel().replace("・", "-");
+  const base = proj.name + "-" + style + "-視圖-" + viewPoseLabel().replace("・", "-");
   try {
     const files = [];
     for (const f of faces)
@@ -5214,27 +5280,36 @@ async function downloadViewsZip() {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     setStatus("已打包下載「" + base + ".zip」（" + files.length + " 張）。", "ok");
   } catch (e) {
-    setStatus("三視圖打包失敗，請改用預覽單張下載。", "err");
+    setStatus("視圖打包失敗，請改用預覽單張下載。", "err");
   }
 }
-/* 產製送單（深度灰階圖／三視圖／動畫） */
+/* 產製送單（深度灰階圖／視圖／動畫） */
 function viewsProduceNote(pose) {
   const spread = (pose || viewPose) === "spread";
   const field = viewsField(pose);
-  return "三視圖一次生成三面在同一張圖：橫排正面／背面／側面（由左至右），" +
+  const faces = viewFaces(pose || viewPose);
+  const faceList = faces.map(f => f.label).join("／");
+  if (spread) return "展翅視圖一次生成五面在同一張圖：橫排正前方／正後方／正上方／正下方／側面（由左至右），" +
+  "每面之間留足裁切間隙、以純色背景分隔，五面互不重疊、不跨界；同風格、同個體、同比例。" +
+  "【展翅綁骨版 pose=spread・空中展翅飛行五方向】鳥在空中展翅飛行、翅膀完全展開左右對稱平伸，與身體明確分離（翼根與軀幹之間留可辨識間隔、飛羽逐根分開不黏連），尾羽展開、雙腳自然收起或下垂；" +
+  "中性飛行姿勢如 T-pose：正前方雙翼水平展開、頭正中朝前、身體左右對稱；正後方同姿勢看背部與翼面、頭背對鏡頭不露臉；" +
+  "正上方俯視看全翼展與背部羽色分布、頭朝畫面上方；正下方仰視看全翼展與腹面羽色、頭朝畫面上方；" +
+  "側面頭與身體同方向、喙朝身體前方、不轉頭不回望，一翼展開不遮身體；不要俯衝、不要拍翅動態模糊，目的是給 3D 工具生成翅膀與身體分離、可綁骨的模型。" +
+  "柔和立體塑形（不要平面立繪式塗色）：上方漫射光，明暗只表現形體轉折——胸腹圓弧、翅膀疊層、頭頸轉折；無投影、無強高光、羽色標記保持清晰，五面光影方向與強度一致，給 3D 工具深度線索又不把假陰影烘進貼圖。立繪維持平面手繪感，只有視圖加塑形。" +
+  "白或透明底。製作端生成後依間隙裁切成五張，分別回填 viewsSpread.front／viewsSpread.back／viewsSpread.top／viewsSpread.bottom／viewsSpread.side 的 image，不要逐面分開生成；" +
+  "裁切後每面自動延伸產生剪影與深度圖（tools/silhouette.py＋tools/depthmap.py），回填 viewsSpread 各面 silhouette／depth。";
+  return "合翅視圖一次生成三面在同一張圖：橫排正面／背面／側面（由左至右），" +
   "每面之間留足裁切間隙、以純色背景分隔，三面互不重疊、不跨界；同風格、同個體、同比例、同一基準線。" +
-  (spread
-    ? "【展翅綁骨版 pose=spread】翅膀完全展開、左右對稱平伸，與身體明確分離（翼根與軀幹之間留可辨識間隔、飛羽逐根分開不黏連），尾羽展開、雙腳自然下垂或站立；中性姿勢如 T-pose：正面雙翼水平展開、背面同姿勢看背部與翼面、側面一翼展開朝後平伸不遮身體；不要飛行俯衝、不要拍翅動態模糊，目的是給 3D 工具生成翅膀與身體分離、可綁骨的模型。"
-    : "【合翅列印版 pose=folded】翅膀收摺貼身、站立姿勢，目的是給 3D 工具生成站立列印公仔。") +
+  "【合翅列印版 pose=folded】翅膀收摺貼身、站立姿勢，目的是給 3D 工具生成站立列印公仔。" +
   "工程圖中性姿勢（給 3D 工具讀）：側面頭與身體同方向、喙朝身體前方、不轉頭不回望；正面頭正中朝前、身體左右對稱；背面頭背對鏡頭、不露臉。" +
-  "柔和立體塑形（不要平面立繪式塗色）：上方漫射光，明暗只表現形體轉折——胸腹圓弧、翅膀疊層、頭頸轉折；無投影、無強高光、羽色標記保持清晰，三面光影方向與強度一致，給 3D 工具深度線索又不把假陰影烘進貼圖。立繪維持平面手繪感，只有三視圖加塑形。" +
-  "白或透明底。製作端生成後依間隙裁切成三張，分別回填 " + field + ".front／" + field + ".back／" + field + ".side 的 image，不要逐面分開生成；" +
-  "裁切後每面自動延伸產生剪影與深度圖（tools/silhouette.py＋tools/depthmap.py），回填 " + field + " 各面 silhouette／depth。";
+  "柔和立體塑形（不要平面立繪式塗色）：上方漫射光，明暗只表現形體轉折——胸腹圓弧、翅膀疊層、頭頸轉折；無投影、無強高光、羽色標記保持清晰，三面光影方向與強度一致，給 3D 工具深度線索又不把假陰影烘進貼圖。立繪維持平面手繪感，只有視圖加塑形。" +
+  "白或透明底。製作端生成後依間隙裁切成三張，分別回填 views.front／views.back／views.side 的 image，不要逐面分開生成；" +
+  "裁切後每面自動延伸產生剪影與深度圖（tools/silhouette.py＋tools/depthmap.py），回填 views 各面 silhouette／depth。";
 }
 const VIEWS_PRODUCE_NOTE = viewsProduceNote("folded");
 function annoMatchesProduceDef(def) {
   return def.key === "views"
-    ? ["viewFront","viewBack","viewSide"].includes(annoAssetKey)
+    ? isViewFaceKey(annoAssetKey)
     : annoAssetKey === def.key;
 }
 function buildProduceMetadata(def) {
@@ -5252,13 +5327,14 @@ function buildProduceMetadata(def) {
     pose: def.key === "views" ? viewPose : undefined,
     views_layout: def.key === "views" ? {
       pose: viewPose, pose_label: viewPoseLabel(),
-      single_image: true, order: ["front","back","side"],
+      single_image: true, order: viewFaces().map(f => f.side),
+      faces: viewFaces().map(f => ({ side: f.side, label: f.label })),
       arrangement: "horizontal", crop_gap: "每面之間留足裁切間隙，純色背景分隔",
-      crop_to: [viewsField() + ".front.image", viewsField() + ".back.image", viewsField() + ".side.image"],
+      crop_to: viewFaces().map(f => viewsField() + "." + f.side + ".image"),
       neutral_pose: viewPose === "spread"
-        ? "展翅綁骨版中性姿勢：翅膀完全展開左右對稱平伸、與身體明確分離、飛羽分開不黏連、尾羽展開；正面雙翼水平、背面同姿勢、側面一翼平伸不遮身體；頭正中朝前不轉頭、身體對稱、三面同基準線；不要飛行俯衝或拍翅動態"
+        ? "展翅綁骨版中性飛行姿勢（空中展翅飛行五方向）：翅膀完全展開左右對稱平伸、與身體明確分離、飛羽分開不黏連、尾羽展開；正前方雙翼水平、頭正中朝前、身體對稱；正後方同姿勢看背部翼面、不露臉；正上方俯視全翼展與背部羽色、頭朝畫面上方；正下方仰視全翼展與腹面羽色、頭朝畫面上方；側面頭與身體同方向、喙朝前不回望、一翼展開不遮身體；不要俯衝或拍翅動態"
         : "合翅列印版中性姿勢：翅膀收摺貼身站立；側面頭與身體同方向、喙朝身體前方、不轉頭不回望；正面頭正中朝前、身體對稱；背面頭背對鏡頭、不露臉；三面同站姿同基準線",
-      volumetric: "柔和立體塑形：上方漫射光、明暗只表現形體轉折（胸腹圓弧/翅膀疊層/頭頸轉折）、無投影無強高光、羽色標記清晰、三面光影一致；立繪維持平面手繪感",
+      volumetric: "柔和立體塑形：上方漫射光、明暗只表現形體轉折（胸腹圓弧/翅膀疊層/頭頸轉折）、無投影無強高光、羽色標記清晰、各面光影一致；立繪維持平面手繪感",
       derived: "裁切後每面自動衍生剪影+深度圖，回填 " + viewsField() + ".<面>.silhouette/depth" } : undefined,
     note: "產製「" + def.label + "」（" + def.use + "）。" +
       (def.key === "views" ? viewsProduceNote() : "") +
@@ -5284,9 +5360,10 @@ window.__originalsMetadata = () => originalsMetadata();
 window.__loadFiles = files => loadFiles(files);
 window.__buildProduceMetadata = key => {
   if (key === "views") return buildProduceMetadata({ key: "views",
-    label: "三視圖（" + viewPoseLabel() + "）",
-    use: "正／背／側三面同一張圖・" + (viewPose === "spread" ? "展翅綁骨 3D 模型" : "合翅列印 3D 模型"),
-    produceType: "製作三視圖" });
+    label: "視圖（" + viewPoseLabel() + "）",
+    use: viewFaces().map(f => f.label).join("／") + viewFaces().length + "面同一張圖・" +
+      (viewPose === "spread" ? "展翅綁骨 3D 模型" : "合翅列印 3D 模型"),
+    produceType: "製作視圖" });
   const def = ASSET_DEFS.find(a => a.key === key);
   return def ? buildProduceMetadata(def) : null;
 };
@@ -6095,8 +6172,8 @@ function clearAssetLocal(p,item){
     if(savedQr){v.qr=savedQr; if(v.style===p.style)p.qr=savedQr;} };
   const casc=item.cascade!==false;
   const clearViews=(derivedToo,pose)=>{const field=pose==="spread"?"viewsSpread":"views";
-    if(!v[field])v[field]={front:"",back:"",side:""};
-    VIEW_SIDES.forEach(sd=>{
+    if(!v[field])v[field]={};
+    viewFaces(pose).forEach(f=>{const sd=f.side;
     const e=v[field]&&v[field][sd];
     if(typeof e==="string"){if(!derivedToo)v[field][sd]={image:"",silhouette:null,depth:""};else v[field][sd]="";}
     else if(e){e.image="";if(derivedToo){e.silhouette=null;e.depth="";}}});};
@@ -6120,10 +6197,10 @@ function clearAssetLocal(p,item){
       if(v.style===p.style)p.qr={url:"",status:"規劃中"};}
     else if(k==="sheet"){v.sheet="";if(v.style===p.style)p.sheet="";}
     else if(k==="rig"){v.rig=null;if(v.style===p.style)p.rig=null;}
-    else if(/^view(Front|Back|Side)(Silhouette|Depth)?$/.test(k)){
-      const side=k.includes("Front")?"front":k.includes("Back")?"back":"side";
+    else if(/^view(Front|Back|Top|Bottom|Side)(Silhouette|Depth)?$/.test(k)){
+      const side=k.includes("Front")?"front":k.includes("Back")?"back":k.includes("Top")?"top":k.includes("Bottom")?"bottom":"side";
       const field=item.pose==="spread"?"viewsSpread":"views";
-      if(!v[field])v[field]={front:"",back:"",side:""};
+      if(!v[field])v[field]={};
       let e=v[field]&&v[field][side];
       if(typeof e==="string")e=v[field][side]={image:e,silhouette:null,depth:""};
       if(e){if(k.endsWith("Silhouette"))e.silhouette=null;
@@ -6200,7 +6277,7 @@ function assetExistsForVariant(p,v,cfg){
   const pose=cfg.pose||"folded";
   if(cfg.kind==="project"||cfg.scope==="original")return true;
   if(cfg.scope==="variant")return !!v.portrait;
-  if(cfg.scope==="views")return VIEW_SIDES.some(sd=>viewEntry(sd,v,pose).image);
+  if(cfg.scope==="views")return viewFaces(pose).some(f=>viewEntry(f.side,v,pose).image);
   if(cfg.scope==="animation")return !!(variantSheet(p,v)||(variantRig(p,v)||{}).glb);
   const k=cfg.asset;
   if(k==="portrait")return !!v.portrait;
@@ -6209,7 +6286,7 @@ function assetExistsForVariant(p,v,cfg){
   if(k==="sheet")return !!variantSheet(p,v);
   if(k==="rig")return !!(variantRig(p,v)||{}).glb;
   if(k==="qr")return !!variantQr(p,v).url;
-  const m=/^view(Front|Back|Side)(Silhouette|Depth)?$/.exec(k||"");
+  const m=/^view(Front|Back|Top|Bottom|Side)(Silhouette|Depth)?$/.exec(k||"");
   if(m){const e=viewEntry(m[1].toLowerCase(),v,pose);
     return m[2]==="Silhouette"?!!e.silhouette:m[2]==="Depth"?!!e.depth:!!e.image;}
   return false;
@@ -6233,8 +6310,8 @@ function deleteKindDefs(cfg){
     K("portrait","立繪","variant","portrait"),
     K("silhouette","剪影","asset","silhouette"),
     K("depth","深度圖","asset","depth"),
-    K("viewsFolded","合翅三視圖","views","views",{pose:"folded",cascade:true}),
-    K("viewsSpread","展翅三視圖","views","views",{pose:"spread",cascade:true}),
+    K("viewsFolded","合翅視圖","views","views",{pose:"folded",cascade:true}),
+    K("viewsSpread","展翅視圖","views","views",{pose:"spread",cascade:true}),
     K("sheet","抽幀動畫","asset","sheet"),
     K("rig","綁骨 3D","asset","rig"),
     K("qr","QR 頁","asset","qr")];
@@ -6249,13 +6326,12 @@ function deleteKindDefs(cfg){
   if(cfg.stage==="views"){
     const defs=[];
     [["folded","合翅"],["spread","展翅"]].forEach(([pose,pl])=>{
-      VIEW_SIDES.forEach(sd=>{
-        const face=viewFaceKey(sd);
-        defs.push(K(pose+"-"+face,pl+"・"+({front:"正面",back:"背面",side:"側面"}[sd]),
-          "asset",face,{pose,cascade:true}));
-        defs.push(K(pose+"-"+face+"Silhouette",pl+"・"+({front:"正面",back:"背面",side:"側面"}[sd])+"剪影",
+      viewFaces(pose).forEach(f=>{
+        const sd=f.side, face=viewFaceKey(sd);
+        defs.push(K(pose+"-"+face,pl+"・"+f.label,"asset",face,{pose,cascade:true}));
+        defs.push(K(pose+"-"+face+"Silhouette",pl+"・"+f.label+"剪影",
           "asset",face+"Silhouette",{pose}));
-        defs.push(K(pose+"-"+face+"Depth",pl+"・"+({front:"正面",back:"背面",side:"側面"}[sd])+"深度",
+        defs.push(K(pose+"-"+face+"Depth",pl+"・"+f.label+"深度",
           "asset",face+"Depth",{pose}));
       });
     });
@@ -6281,7 +6357,7 @@ function deleteMatrixCells(cfg){
 }
 function defaultCheckedCells(cfg,matrix){
   const cur=cfg.variant_style||selectedStyleId(cfg.stage);
-  /* 整組入口（刪動畫/刪立繪變體/刪三視圖整組/刪專案）預設目前風格全部種類；
+  /* 整組入口（刪動畫/刪立繪變體/刪視圖整組/刪專案）預設目前風格全部種類；
      單項入口只預設該種類 */
   const whole=cfg.kind==="project"||cfg.scope==="animation"||cfg.scope==="variant"||cfg.scope==="views";
   return matrix.cells.filter(c=>{
@@ -6430,7 +6506,7 @@ $("deleteProjectBtn").onclick=()=>{
   const name=proj.name;
   openConfirm({kind:"project",project:name,scope:"project",stage:"project",
     label:"專案「"+name+"」",confirmWord:name,
-    warn:"將把專案 <b>"+name+"</b> 整個移至回收筒：原圖、所有風格立繪與衍生、三視圖、動畫與 QR 都會先隱藏，檔案不刪，可在回收筒還原。永久刪除才會真刪。",
+    warn:"將把專案 <b>"+name+"</b> 整個移至回收筒：原圖、所有風格立繪與衍生、視圖、動畫與 QR 都會先隱藏，檔案不刪，可在回收筒還原。永久刪除才會真刪。",
     apply:()=>{
       applyHiddenProjects();
       const next=sel.options[0];
@@ -6468,30 +6544,29 @@ function stageDeleteItems(stage){
     if(anyAsset({scope:"variant",asset:"portrait"}))add("刪除立繪變體",baseCfg("variant","portrait","portrait",
       "立繪變體（"+proj.name+"・"+style+"）",
       "將把「"+style+"」立繪變體移至回收筒，可還原。請選連帶範圍：",
-      [{cascade:true,label:"連帶全刪（預設）：此風格的剪影、深度圖、三視圖與其衍生、動畫與 QR 一併移至回收筒"},
+      [{cascade:true,label:"連帶全刪（預設）：此風格的剪影、深度圖、視圖與其衍生、動畫與 QR 一併移至回收筒"},
        {cascade:false,label:"只刪立繪本體：保留下游資產（標示孤兒，之後可還原立繪或再刪下游）"}]));
   }else if(stage==="views"){
-    const faceNames={front:"正面",back:"背面",side:"側面"};
-    VIEW_SIDES.forEach(sd=>{
-      const face=viewFaceKey(sd);
-      if(anyAsset({scope:"asset",asset:face}))add("刪除"+faceNames[sd],baseCfg("asset","views",face,
+    viewFaces().forEach(f=>{
+      const sd=f.side, face=viewFaceKey(sd);
+      if(anyAsset({scope:"asset",asset:face}))add("刪除"+f.label,baseCfg("asset","views",face,
         assetKeyLabel(face)+"（"+proj.name+"・"+style+"）",
-        "將把"+faceNames[sd]+"移至回收筒，可還原。請選連帶範圍：",
+        "將把"+f.label+"移至回收筒，可還原。請選連帶範圍：",
         [{cascade:true,label:"連帶刪除此面剪影與深度圖（預設）"},
          {cascade:false,label:"只刪視圖本體，保留衍生（標示孤兒）"}]));
       ["silhouette","depth"].forEach(kind=>{
         const k=viewDerivedKey(sd,kind);
-        if(anyAsset({scope:"asset",asset:k}))add("刪除"+faceNames[sd]+(kind==="silhouette"?"剪影":"深度圖"),
+        if(anyAsset({scope:"asset",asset:k}))add("刪除"+f.label+(kind==="silhouette"?"剪影":"深度圖"),
           baseCfg("asset","views",k,assetKeyLabel(k)+"（"+proj.name+"・"+style+"）",
-          "只把"+faceNames[sd]+"的"+(kind==="silhouette"?"剪影 SVG":"深度灰階圖")+"移至回收筒，視圖保留；可還原。"));
+          "只把"+f.label+"的"+(kind==="silhouette"?"剪影 SVG":"深度灰階圖")+"移至回收筒，視圖保留；可還原。"));
       });
     });
     if(anyAsset({scope:"views",asset:"views"}))
-      add("刪除三視圖整組",baseCfg("views","views","views",
-        "三視圖整組（"+proj.name+"・"+style+"）",
-        "將把正／背／側三視圖整組移至回收筒，可還原。請選連帶範圍：",
+      add("刪除視圖整組",baseCfg("views","views","views",
+        "視圖整組（"+proj.name+"・"+style+"）",
+        "將把"+viewFaces().map(f=>f.label).join("／")+"視圖整組移至回收筒，可還原。請選連帶範圍：",
         [{cascade:true,label:"連帶刪除每面剪影與深度圖（預設）"},
-         {cascade:false,label:"只刪三面視圖，保留衍生（標示孤兒）"}]));
+         {cascade:false,label:"只刪各面視圖，保留衍生（標示孤兒）"}]));
   }else if(stage==="animation"){
     if(anyAsset({scope:"animation",asset:"sheet"}))add("刪除動畫",baseCfg("animation","animation","sheet",
       "動畫（"+proj.name+"・"+style+"）","將把動畫移至回收筒，可還原。請選連帶範圍：",

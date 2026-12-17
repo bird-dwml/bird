@@ -1,5 +1,5 @@
-/* 專案資產模型：variants[] 為多風格變體（每變體含立繪/剪影/深度圖/三視圖；
-   views=合翅列印版、viewsSpread=展翅綁骨版，兩組分開保存；每面為 {image,silhouette,depth}，剪影/深度圖為該面自動衍生，相容舊字串格式），
+/* 專案資產模型：variants[] 為多風格變體（每變體含立繪/剪影/深度圖/視圖；
+   views=合翅列印版（front/back/side 三面）、viewsSpread=展翅綁骨版（front/back/top/bottom/side 五方向，空中展翅飛行視角），兩組分開保存；每面為 {image,silhouette,depth}，剪影/深度圖為該面自動衍生，相容舊字串格式），
    頂層 portrait/silhouette/style 為舊欄位相容（= 第一個變體）。
    species：形態核對狀態與來源（自動接單查 Wiki 後填入 features/wiki/verified）。
    qr：動畫觀看頁連結（未建置時 url 空字串、status 規劃中）。
@@ -34,6 +34,8 @@ window.PROJECTS=[
     viewsSpread:{
       front:{image:window.HARRIER_VIEWSPREAD_FRONT,silhouette:window.HARRIER_VIEWSPREAD_FRONT_SILHOUETTE,depth:window.HARRIER_VIEWSPREAD_FRONT_DEPTH},
       back:{image:window.HARRIER_VIEWSPREAD_BACK,silhouette:window.HARRIER_VIEWSPREAD_BACK_SILHOUETTE,depth:window.HARRIER_VIEWSPREAD_BACK_DEPTH},
+      top:{image:"",silhouette:null,depth:""},
+      bottom:{image:"",silhouette:null,depth:""},
       side:{image:window.HARRIER_VIEWSPREAD_SIDE,silhouette:window.HARRIER_VIEWSPREAD_SIDE_SILHOUETTE,depth:window.HARRIER_VIEWSPREAD_SIDE_DEPTH}},rig:{glb:"assets/harrier-rig-spread.glb",actions:["拍翅","飛行"],versions:[{id:"spread",label:"展翅版",glb:"assets/harrier-rig-spread.glb",actions:["拍翅","飛行"]}],actionSelection:{"拍翅":{version:"spread",enabled:true},"飛行":{version:"spread",enabled:true}},updated_at:"2026-12-17T11:41:31.000Z"},qr:{url:"https://bird-dwml.vercel.app/qr/harrier.html",playback:"3d",status:"已建置",updated_at:"2026-12-17T11:41:31.000Z"}}],
   species:{scientific:"Circus spilonotus",
     wiki:"https://zh.wikipedia.org/wiki/%E7%99%BD%E8%85%B9%E9%B9%9E",
