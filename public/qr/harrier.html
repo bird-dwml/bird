@@ -36,15 +36,25 @@
   let selection = {};
   ACTIONS.forEach(a => selection[a] = { version: "spread", enabled: true });
 
-  function play(name) {
-    const v = selection[name] || {};
-    const glb = VERSIONS[v.version] || VERSIONS.spread;
-    if (mv.getAttribute("src") !== glb) mv.setAttribute("src", glb);
+  function applyAction(name) {
     mv.setAttribute("animation-name", name);
     mv.animationName = name;
     mv.currentTime = 0;
     if (mv.play) mv.play();
+  }
+  let pendingLoad = null;
+  function play(name) {
+    const v = selection[name] || {};
+    const glb = VERSIONS[v.version] || VERSIONS.spread;
     bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.action === name));
+    if (mv.getAttribute("src") !== glb) {
+      if (pendingLoad) mv.removeEventListener("load", pendingLoad);
+      pendingLoad = () => { pendingLoad = null; applyAction(name); };
+      mv.addEventListener("load", pendingLoad, { once: true });
+      mv.setAttribute("src", glb);
+    } else {
+      applyAction(name);
+    }
   }
   function render() {
     bar.innerHTML = "";

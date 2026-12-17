@@ -1,1 +1,62 @@
-{"buildCommand":"node -e \"require('fs').writeFileSync('public/version.json',JSON.stringify({commit:process.env.VERCEL_GIT_COMMIT_SHA||'dev'}))\"","headers":[{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/"},{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/index.html"},{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/assets/(.*)-data.js"},{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/assets/rig-selections.json"},{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/assets/(.*).glb"},{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/qr/(.*)"},{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/config.json"},{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/version.json"},{"headers":[{"key":"Cache-Control","value":"no-store"}],"source":"/api/(.*)"}],"ignoreCommand":"bash tools/vercel-ignore.sh"}
+{
+  "buildCommand": "node -e \"require('fs').writeFileSync('public/version.json',JSON.stringify({commit:process.env.VERCEL_GIT_COMMIT_SHA||'dev'}))\"",
+  "ignoreCommand": "bash tools/vercel-ignore.sh",
+  "headers": [
+    {
+      "source": "/",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/index.html",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/css/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/js/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/assets/projects-data.js",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/assets/rig-selections.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/assets/model-viewer.min.js",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, immutable" }]
+    },
+    {
+      "source": "/assets/draco/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, immutable" }]
+    },
+    {
+      "source": "/assets/harrier/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
+    },
+    {
+      "source": "/assets/(.*).glb",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
+    },
+    {
+      "source": "/qr/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/config.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/version.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+    }
+  ]
+}
