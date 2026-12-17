@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { ApiError, unproc } from './errors.mjs';
+import { ApiError, unproc } from './errors.js';
 export const MODEL_MAX_BYTES = 20 * 1024 * 1024; /* repo 分段路徑上限 */
 export const DRIVE_MODEL_MAX_BYTES = 600 * 1024 * 1024; /* Drive 直傳上限 */
 export const IMAGE_MAX_BYTES = 25 * 1024 * 1024; /* 單張原圖上限（與前端一致） */

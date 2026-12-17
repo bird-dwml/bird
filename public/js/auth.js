@@ -37,7 +37,7 @@
         try{localStorage.setItem(KEY,JSON.stringify({token:data.token,exp:data.exp}));}catch(e2){}
         err.textContent="";unlock(data.token);
       }else{
-        err.textContent=data.error||"密碼錯誤，請再試一次";
+        err.textContent=data.error||(r.status>=500?"驗證伺服器異常（HTTP "+r.status+"），請稍後再試":"密碼錯誤，請再試一次");
         form.classList.remove("shake");void form.offsetWidth;form.classList.add("shake");
         input.select();
       }

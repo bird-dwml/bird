@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { ApiError } from './errors.mjs';
+import { ApiError } from './errors.js';
 export const sha256hex = s => createHash('sha256').update(String(s), 'utf8').digest('hex');
 export function safeEqual(a, b) {
   const ba = Buffer.from(String(a || "")), bb = Buffer.from(String(b || ""));

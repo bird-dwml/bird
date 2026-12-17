@@ -18,10 +18,10 @@
 // auth_login」兩步都完成；只設與舊密碼相同的 env 不增加安全性。
 export const config = { maxDuration: 60 };
 import { randomBytes } from 'node:crypto';
-import { ApiError, bad, unproc, upstreamError } from './_lib/errors.mjs';
-import { rateCheck, rateHit, clientIp, enforceRate, expectedAuth, issueToken, checkAuth, sha256hex, safeEqual } from './_lib/auth.mjs';
-import { gh } from './_lib/github.mjs';
-import { MODEL_MAX_BYTES, DRIVE_MODEL_MAX_BYTES, IMAGE_MAX_BYTES, CHUNK_B64_MAX, CHUNK_BYTES_MAX, INLINE_B64_MAX, IMAGE_EXTS, MODEL_EXTS, DELETE_TYPES, KNOWN_TYPES, BASELINE_PATH, isObj, rand, slugify, safeStamp, reqString, optString, checkBase64, b64Bytes, checkInboxPath, checkParts, checkDeep, validateMetadata, validateImages, validateModel } from './_lib/validate.mjs';
+import { ApiError, bad, unproc, upstreamError } from './_lib/errors.js';
+import { rateCheck, rateHit, clientIp, enforceRate, expectedAuth, issueToken, checkAuth, sha256hex, safeEqual } from './_lib/auth.js';
+import { gh } from './_lib/github.js';
+import { MODEL_MAX_BYTES, DRIVE_MODEL_MAX_BYTES, IMAGE_MAX_BYTES, CHUNK_B64_MAX, CHUNK_BYTES_MAX, INLINE_B64_MAX, IMAGE_EXTS, MODEL_EXTS, DELETE_TYPES, KNOWN_TYPES, BASELINE_PATH, isObj, rand, slugify, safeStamp, reqString, optString, checkBase64, b64Bytes, checkInboxPath, checkParts, checkDeep, validateMetadata, validateImages, validateModel } from './_lib/validate.js';
 
 export default async function handler(req, res) {
   const send = (status, obj) => res.status(status).json(obj);
