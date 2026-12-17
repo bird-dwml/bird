@@ -1,0 +1,300 @@
+{
+  "metadata": {
+    "project": "東方澤鵟",
+    "type": "製作手繪立繪",
+    "style": {
+      "id": "natural-history",
+      "label": "手繪自然史（預設）",
+      "form": "寫實",
+      "medium": "水彩＋色鉛筆",
+      "prompt": "手繪自然史插畫風：水彩與色鉛筆質感、細緻柔和的深褐色輪廓（不用粗黑邊）、低飽和自然色、細密排線與層疊暈染、暖象牙紙面感、物種辨識特徵精確寫實比例"
+    },
+    "note": "",
+    "actions": [
+      "拍翅",
+      "飛行"
+    ],
+    "stroke_count": 0,
+    "originals": {
+      "count": 14,
+      "items": [
+        {
+          "name": "澤鵟DVW_8992-大圖-編輯.webp",
+          "role": "main",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-51-14-518Z-bg16-project-orig-y3pb54.webp",
+          "size": 189780
+        },
+        {
+          "name": "澤鵟DVW_7503-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-51-43-571Z-bg17-project-orig-5n938w.webp",
+          "size": 62157
+        },
+        {
+          "name": "澤鵟DVW_8374-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-52-11-292Z-bg18-project-orig-ctxdz2.webp",
+          "size": 32010
+        },
+        {
+          "name": "澤鵟DVW_8376-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-52-35-950Z-bg19-project-orig-pfkvwk.webp",
+          "size": 43200
+        },
+        {
+          "name": "澤鵟DVW_8449-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-53-00-744Z-bg20-project-orig-2lqbk2.webp",
+          "size": 46407
+        },
+        {
+          "name": "澤鵟DVW_8456-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-53-24-839Z-bg21-project-orig-hjzdn3.webp",
+          "size": 43575
+        },
+        {
+          "name": "澤鵟DVW_8477-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-53-58-243Z-bg22-project-orig-y4loam.webp",
+          "size": 53508
+        },
+        {
+          "name": "澤鵟DVW_8490-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-54-32-045Z-bg23-project-orig-dc7n74.webp",
+          "size": 65262
+        },
+        {
+          "name": "澤鵟DVW_8512-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-55-00-273Z-bg24-project-orig-dtlo48.webp",
+          "size": 64035
+        },
+        {
+          "name": "澤鵟DVW_8518-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-55-30-022Z-bg25-project-orig-eq9anu.webp",
+          "size": 47121
+        },
+        {
+          "name": "澤鵟DVW_8546-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-56-01-393Z-bg26-project-orig-7x9eyo.webp",
+          "size": 64380
+        },
+        {
+          "name": "澤鵟DVW_8547-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-56-31-528Z-bg27-project-orig-8baeue.webp",
+          "size": 86754
+        },
+        {
+          "name": "澤鵟DVW_8550-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-57-00-561Z-bg28-project-orig-hovse7.webp",
+          "size": 75546
+        },
+        {
+          "name": "澤鵟DVW_8640-編輯.webp",
+          "role": "reference",
+          "source": "edited",
+          "edited": true,
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T06-57-25-915Z-bg29-project-orig-nt4lb0.webp",
+          "size": 79878
+        }
+      ],
+      "removed": 0
+    },
+    "submitted_at": "2026-12-17T06:57:34.633Z",
+    "subject_mask": {
+      "present": false,
+      "coverage": 0,
+      "items": []
+    },
+    "image_path": "inbox/2026-12-17T06-57-35-598Z-project-1.webp",
+    "image_url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-57-35-598Z-project-1.webp",
+    "image_paths": [
+      "inbox/2026-12-17T06-57-35-598Z-project-1.webp",
+      "inbox/2026-12-17T06-51-14-518Z-bg16-project-orig-y3pb54.webp",
+      "inbox/2026-12-17T06-51-43-571Z-bg17-project-orig-5n938w.webp",
+      "inbox/2026-12-17T06-52-11-292Z-bg18-project-orig-ctxdz2.webp",
+      "inbox/2026-12-17T06-52-35-950Z-bg19-project-orig-pfkvwk.webp",
+      "inbox/2026-12-17T06-53-00-744Z-bg20-project-orig-2lqbk2.webp",
+      "inbox/2026-12-17T06-53-24-839Z-bg21-project-orig-hjzdn3.webp",
+      "inbox/2026-12-17T06-53-58-243Z-bg22-project-orig-y4loam.webp",
+      "inbox/2026-12-17T06-54-32-045Z-bg23-project-orig-dc7n74.webp",
+      "inbox/2026-12-17T06-55-00-273Z-bg24-project-orig-dtlo48.webp",
+      "inbox/2026-12-17T06-55-30-022Z-bg25-project-orig-eq9anu.webp",
+      "inbox/2026-12-17T06-56-01-393Z-bg26-project-orig-7x9eyo.webp",
+      "inbox/2026-12-17T06-56-31-528Z-bg27-project-orig-8baeue.webp",
+      "inbox/2026-12-17T06-57-00-561Z-bg28-project-orig-hovse7.webp",
+      "inbox/2026-12-17T06-57-25-915Z-bg29-project-orig-nt4lb0.webp"
+    ],
+    "images": [
+      {
+        "name": "annotated.webp",
+        "role": "annotated",
+        "kind": "annotated",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-57-35-598Z-project-1.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-57-35-598Z-project-1.webp"
+      },
+      {
+        "name": "澤鵟DVW_8992-大圖-編輯.webp",
+        "role": "main",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-51-14-518Z-bg16-project-orig-y3pb54.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-51-14-518Z-bg16-project-orig-y3pb54.webp"
+      },
+      {
+        "name": "澤鵟DVW_7503-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-51-43-571Z-bg17-project-orig-5n938w.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-51-43-571Z-bg17-project-orig-5n938w.webp"
+      },
+      {
+        "name": "澤鵟DVW_8374-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-52-11-292Z-bg18-project-orig-ctxdz2.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-52-11-292Z-bg18-project-orig-ctxdz2.webp"
+      },
+      {
+        "name": "澤鵟DVW_8376-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-52-35-950Z-bg19-project-orig-pfkvwk.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-52-35-950Z-bg19-project-orig-pfkvwk.webp"
+      },
+      {
+        "name": "澤鵟DVW_8449-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-53-00-744Z-bg20-project-orig-2lqbk2.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-53-00-744Z-bg20-project-orig-2lqbk2.webp"
+      },
+      {
+        "name": "澤鵟DVW_8456-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-53-24-839Z-bg21-project-orig-hjzdn3.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-53-24-839Z-bg21-project-orig-hjzdn3.webp"
+      },
+      {
+        "name": "澤鵟DVW_8477-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-53-58-243Z-bg22-project-orig-y4loam.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-53-58-243Z-bg22-project-orig-y4loam.webp"
+      },
+      {
+        "name": "澤鵟DVW_8490-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-54-32-045Z-bg23-project-orig-dc7n74.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-54-32-045Z-bg23-project-orig-dc7n74.webp"
+      },
+      {
+        "name": "澤鵟DVW_8512-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-55-00-273Z-bg24-project-orig-dtlo48.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-55-00-273Z-bg24-project-orig-dtlo48.webp"
+      },
+      {
+        "name": "澤鵟DVW_8518-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-55-30-022Z-bg25-project-orig-eq9anu.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-55-30-022Z-bg25-project-orig-eq9anu.webp"
+      },
+      {
+        "name": "澤鵟DVW_8546-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-56-01-393Z-bg26-project-orig-7x9eyo.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-56-01-393Z-bg26-project-orig-7x9eyo.webp"
+      },
+      {
+        "name": "澤鵟DVW_8547-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-56-31-528Z-bg27-project-orig-8baeue.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-56-31-528Z-bg27-project-orig-8baeue.webp"
+      },
+      {
+        "name": "澤鵟DVW_8550-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-57-00-561Z-bg28-project-orig-hovse7.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-57-00-561Z-bg28-project-orig-hovse7.webp"
+      },
+      {
+        "name": "澤鵟DVW_8640-編輯.webp",
+        "role": "reference",
+        "kind": "original",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T06-57-25-915Z-bg29-project-orig-nt4lb0.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T06-57-25-915Z-bg29-project-orig-nt4lb0.webp"
+      }
+    ]
+  },
+  "issue_number": 27,
+  "issue_url": "https://github.com/bird-dwml/bird/issues/27"
+}
