@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "project": "東方澤鵟",
+    "base_project": "東方澤鵟",
+    "type": "外部3D綁骨動畫",
+    "asset": "sheet",
+    "animation_method": "external-3d-rig",
+    "model_file": {
+      "name": "20261217094128_5e014d41.fbx",
+      "size": 234824124,
+      "updated": 1797472851995,
+      "format": "fbx",
+      "source": "google-drive-folder",
+      "drive_folder": true
+    },
+    "variant_style": "realistic-watercolor",
+    "style": {
+      "id": "realistic-watercolor",
+      "label": "手繪寫實水彩",
+      "form": "寫實",
+      "medium": "水彩",
+      "prompt": "手繪寫實水彩風：透明水彩層疊暈染、濕畫法邊緣與水痕、適度留白、寫實比例與羽毛結構、柔和光影、紙紋質感"
+    },
+    "species": {
+      "scientific": "Circus spilonotus",
+      "wiki": "https://zh.wikipedia.org/wiki/%E7%99%BD%E8%85%B9%E9%B9%9E",
+      "features": [
+        "雌鳥型斑駁褐色（非雄鳥黑白灰）",
+        "頭頸淡皮黃色密布褐色縱紋、顏盤輪廓",
+        "飛羽灰褐色具深色橫帶、翼尖深色",
+        "尾褐色具深色橫帶",
+        "喙灰色、蠟膜與腳黃色",
+        "雙翼淺V形飛行姿態"
+      ],
+      "verified": true
+    },
+    "note": "外部 3D 綁骨動畫：模型檔在 Google Drive 資料夾（送出時後端已檢查為新增模型），請先下載校驗後以 Blender 減面綁骨製作勾選動作，形態特徵查 Wiki 核對，並直接讀專案資產庫的立繪與三視圖對照（本單不附參考圖）；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。",
+    "actions": [
+      "待機",
+      "走路",
+      "游泳",
+      "理毛",
+      "拍翅",
+      "飛行"
+    ],
+    "stroke_count": 0,
+    "submitted_at": "2026-12-17T02:10:15.505Z",
+    "image_path": "inbox/2026-12-17T02-10-17-991Z-project-order.json",
+    "image_url": "",
+    "image_paths": [],
+    "images": []
+  },
+  "issue_number": 21,
+  "issue_url": "https://github.com/bird-dwml/bird/issues/21"
+}
