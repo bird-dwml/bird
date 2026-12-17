@@ -1330,7 +1330,7 @@ button.mark{padding:0;min-height:42px}
 #rigActions .rigAct>button:first-child{border-radius:999px 0 0 999px;padding-right:10px}
 #rigActions .rigCaret{border-radius:0 999px 999px 0!important;padding:6px 9px 6px 2px!important;margin-left:-1px;font-size:10px}
 #rigActions .rigAct.off{opacity:.45}
-.rigMenu{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:60;background:var(--white);border:1.5px solid var(--check-line);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:8px;min-width:128px;text-align:left}
+.rigMenu{position:fixed;z-index:260;background:var(--white);border:1.5px solid var(--check-line);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:8px;min-width:128px;text-align:left}
 .rigMenu b{display:block;font-family:var(--font-title);padding:2px 8px 6px;font-size:13px}
 .rigMenu button{display:flex!important;width:100%;align-items:center;gap:6px;border:0!important;background:none!important;color:var(--ink)!important;padding:7px 8px!important;border-radius:9px!important;font-size:13.5px;cursor:pointer;white-space:nowrap}
 .rigMenu button:hover{background:var(--container-low)}
@@ -1915,7 +1915,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 <script src="assets/stork-original-data.js"></script>
 <script src="assets/stork-silhouette-data.js"></script>
 <script src="assets/stork-depth-data.js"></script>
-<script src="assets/projects-data.js?v=20261217-rigmenu"></script>
+<script src="assets/projects-data.js?v=20261217-rigmenu2"></script>
 <script>
 "use strict";
 /* ---------- 已完成專案與預覽 ---------- */
@@ -2941,12 +2941,14 @@ function playRigAction(name){
   document.querySelectorAll("#rigActions button[data-action]").forEach(b=>
     b.classList.toggle("on",b.dataset.action===name));
 }
-function closeRigMenus(){document.querySelectorAll(".rigMenu").forEach(m=>m.remove());}
-document.addEventListener("click",e=>{if(!e.target.closest(".rigAct"))closeRigMenus();});
+function closeRigMenus(){document.querySelectorAll(".rigMenu").forEach(m=>m.remove());
+  document.querySelectorAll(".rigCaret").forEach(c=>c.setAttribute("aria-expanded","false"));}
+document.addEventListener("click",e=>{if(!e.target.closest(".rigAct")&&!e.target.closest(".rigMenu"))closeRigMenus();});
 function toggleRigMenu(wrap,name,rig,acts,vers){
-  const old=wrap.querySelector(".rigMenu");closeRigMenus();if(old)return;
+  const old=document.querySelector(".rigMenu");
+  const wasOpen=old&&old.dataset.action===name;closeRigMenus();if(wasOpen)return;
   const sel=rigActionSelection(rig);
-  const menu=document.createElement("div");menu.className="rigMenu";menu.setAttribute("role","menu");
+  const menu=document.createElement("div");menu.className="rigMenu";menu.dataset.action=name;menu.setAttribute("role","menu");
   const title=document.createElement("b");title.textContent=name;menu.appendChild(title);
   vers.filter(v=>(v.actions||acts).includes(name)).forEach(v=>{
     const b=document.createElement("button");b.type="button";
@@ -2962,10 +2964,16 @@ function toggleRigMenu(wrap,name,rig,acts,vers){
   t.innerHTML='<span class="tick">'+(sel[name].enabled?"✓":"")+"</span>使用此動作";
   t.onclick=()=>{const cur=rigActionSelection(rig);cur[name].enabled=!cur[name].enabled;
     saveRigSelection(cur);showRigPreview();try{renderProduct();updateSteps();}catch(e){}};
-  menu.appendChild(t);wrap.appendChild(menu);
+  menu.appendChild(t);document.body.appendChild(menu);
+  const r=wrap.getBoundingClientRect(),mw=menu.offsetWidth;
+  menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left+r.width/2-mw/2))+"px";
+  menu.style.bottom=(innerHeight-r.top+8)+"px";
+  const caret=wrap.querySelector(".rigCaret");
+  if(caret)caret.setAttribute("aria-expanded","true");
 }
 let rigViewerLoaded = false;
 function showRigPreview() {
+  closeRigMenus();
   const wrap = document.getElementById("rigWrap");
   const rig = currentRig(), vers = rigVersions(rig);
   if (!vers.length) {
@@ -3006,7 +3014,7 @@ function showRigPreview() {
     btn.onclick=()=>{closeRigMenus();if(sel[name].enabled)playRigAction(name);};
     const caret=document.createElement("button");
     caret.type="button";caret.className="rigCaret";caret.textContent="▾";
-    caret.setAttribute("aria-label",name+"版本與開關");caret.setAttribute("aria-haspopup","menu");
+    caret.setAttribute("aria-label",name+"版本與開關");caret.setAttribute("aria-haspopup","menu");caret.setAttribute("aria-expanded","false");
     caret.onclick=e=>{e.stopPropagation();toggleRigMenu(wrap,name,rig,acts,vers);};
     wrap.appendChild(btn);wrap.appendChild(caret);bar.appendChild(wrap);
   });
