@@ -57,6 +57,7 @@ window.PROJECTS=[
     verified:true},
   animation_method:"external-3d-rig",
   rig:{glb:"assets/harrier-rig-folded.glb",actions:["待機","走路","游泳","理毛","拍翅","飛行"],updated_at:"2026-12-17T04:10:02Z",
+      trashed:true,trash_id:"mxr8j23hv85q0",deleted_at:"2026-12-17T07:25:40.061Z",orphan_downstream:true,
       versions:[{id:"folded",label:"收翅版",glb:"assets/harrier-rig-folded.glb",actions:["待機","走路","游泳","理毛","拍翅","飛行"]},
                 {id:"spread",label:"展翅版",glb:"assets/harrier-rig-spread.glb",actions:["待機","走路","游泳","理毛","拍翅","飛行"]}],
       actionSelection:{"待機":{version:"folded",enabled:true},"走路":{version:"folded",enabled:true},
@@ -65,7 +66,9 @@ window.PROJECTS=[
   qr:{url:"qr/harrier.html",status:"已建置",playback:"3d",updated_at:"2026-12-17T02:31:00Z"},
   trashed_assets:[
     {asset:"sheet",stage:"animation",variant_style:"realistic-watercolor",trashed:true,
-     trash_id:"mxqvws3zg3rxe",deleted_at:"2026-12-17T01:32:25.295Z",cascade:false,orphan_downstream:true}]} ,
+     trash_id:"mxqvws3zg3rxe",deleted_at:"2026-12-17T01:32:25.295Z",cascade:false,orphan_downstream:true},
+    {asset:"rig",stage:"animation",variant_style:"natural-history",trashed:true,
+     trash_id:"mxr8j23hv85q0",deleted_at:"2026-12-17T07:25:40.061Z",cascade:false,orphan_downstream:true}]} ,
  {name:"東方白鸛",style:"chibi-figure-watercolor",
   portrait:window.STORK_PORTRAIT,original:window.STORK_ORIGINAL,
   originals:[{src:window.STORK_ORIGINAL,label:"IMG_1976.JPG",role:"main"},
