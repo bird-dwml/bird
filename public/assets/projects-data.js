@@ -6,7 +6,7 @@
    trashed_assets：回收筒軟刪除標記（只標記不刪檔；還原單到達時移除對應條目與
    rig/qr 物件內的 trashed/trash_id/deleted_at/orphan_downstream 欄位）。 */
 window.PROJECTS=[
- {name:"藍腹鷴",style:"natural-history",
+ {name:"藍腹鷴",trashed:true,trash_id:"mxr8l1addp8d7",deleted_at:"2026-12-17T07:27:12.325Z",style:"natural-history",
   portrait:window.PHEASANT_PORTRAIT,original:window.PHEASANT_ORIGINAL,
   originals:[{src:window.PHEASANT_ORIGINAL,label:"主圖",role:"main"}],
   silhouette:window.PHEASANT_SILHOUETTE,sheet:"",
@@ -16,7 +16,7 @@ window.PROJECTS=[
     views:{front:"",back:"",side:""},viewsSpread:{front:"",back:"",side:""}}],
   species:{scientific:"Lophura swinhoii",wiki:"",features:[],verified:false},
   qr:{url:"",status:"規劃中"}},
- {name:"小水鴨",style:"natural-history",
+ {name:"小水鴨",trashed:true,trash_id:"mxr8l7zp5gke6",deleted_at:"2026-12-17T07:27:21.013Z",style:"natural-history",
   portrait:window.TEAL_PORTRAIT,original:window.TEAL_ORIGINAL,
   originals:[{src:window.TEAL_ORIGINAL,label:"主圖",role:"main"}],
   silhouette:window.TEAL_SILHOUETTE,sheet:window.HANDDRAWN_SHEET,
@@ -26,7 +26,7 @@ window.PROJECTS=[
     views:{front:"",back:"",side:""},viewsSpread:{front:"",back:"",side:""}}],
   species:{scientific:"Anas crecca",wiki:"",features:[],verified:false},
   qr:{url:"",status:"規劃中"}},
- {name:"東方澤鵟",style:"natural-history",
+ {name:"東方澤鵟",trashed:true,trash_id:"mxr8lclh2aoty",deleted_at:"2026-12-17T07:27:26.981Z",style:"natural-history",
   portrait:window.HARRIER_NATURAL_PORTRAIT,original:window.HARRIER_NATURAL_ORIGINAL,
   originals:[{src:window.HARRIER_NATURAL_ORIGINAL,label:"澤鵟DVW_8992-大圖-編輯.webp",role:"main"}],
   silhouette:window.HARRIER_NATURAL_SILHOUETTE,sheet:"",
@@ -69,7 +69,7 @@ window.PROJECTS=[
      trash_id:"mxqvws3zg3rxe",deleted_at:"2026-12-17T01:32:25.295Z",cascade:false,orphan_downstream:true},
     {asset:"rig",stage:"animation",variant_style:"natural-history",trashed:true,
      trash_id:"mxr8j23hv85q0",deleted_at:"2026-12-17T07:25:40.061Z",cascade:false,orphan_downstream:true}]} ,
- {name:"東方白鸛",style:"chibi-figure-watercolor",
+ {name:"東方白鸛",trashed:true,trash_id:"mxr8lgo7hij0y",deleted_at:"2026-12-17T07:27:32.263Z",style:"chibi-figure-watercolor",
   portrait:window.STORK_PORTRAIT,original:window.STORK_ORIGINAL,
   originals:[{src:window.STORK_ORIGINAL,label:"IMG_1976.JPG",role:"main"},
              {src:window.STORK_ORIGINAL2,label:"IMG_1888.JPG",role:"reference"},
