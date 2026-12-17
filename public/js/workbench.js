@@ -1057,7 +1057,7 @@ function enterNew() {
   sel.value = ""; /* 下拉回 placeholder，選同一專案也能觸發 change 回既有 */
   pendingStyleId = null;
   stageId = "original"; document.body.dataset.stage = "original";
-  productId = "__original"; assetKey = "original"; assetType = "original";
+  productId = "__original"; assetKey = "original"; assetType = "original"; document.body.dataset.asset = "original";
   modeState.new = null;
   if (mode !== "new") setMode("new");
   if (annotating) setAnnotating(false);
@@ -1066,6 +1066,7 @@ function enterNew() {
   removedOriginals = 0; origIdx = 0; modelFile = null;
   document.getElementById("project").value = "";
   document.getElementById("note").value = "";
+  closeAssetPreview(); document.getElementById("rigWrap").classList.remove("show");
   hideEmptyAsset(); syncStageUpload();
   document.getElementById("loadForEditLabel").textContent = "批註編輯";
   refreshStyleOptions(); renderTabs(); renderTypeNav(); renderOrigThumbs(); redrawAnno(); updateSummary(); updateSteps();
@@ -1488,7 +1489,7 @@ function renderAssetAction() {
     const curKey = currentViewKey();
     const def = ASSET_DEFS.find(a => a.key === curKey);
     const entry = currentViewEntry(viewSide);
-    title.textContent = assetKeyLabel(curKey) + "（" + viewPoseLabel() + "）" + (viewKind !== "image" ? "（自動衍生）" : "");
+    title.textContent = assetKeyLabel(curKey) + (viewKind !== "image" ? "・衍生" : "");
     if (viewKind === "silhouette") {
       desc.textContent = entry.silhouette
         ? "此面視圖定稿後自動描繪的剪影 SVG，雷切／3D 列印底板用。舞台下方可切填色／描邊與顏色；按標題旁「批註編輯」可在剪影上圈選，寫批註後按「送出製作」依批註修改（調整描繪平滑／節點，或回頭修該面視圖再衍生）。"

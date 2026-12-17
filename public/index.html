@@ -321,6 +321,27 @@
 </div>
 
 <div id="infoPop" role="dialog" aria-modal="false" aria-label="功能說明"><button type="button" id="infoPopClose" aria-label="關閉說明">×</button><h3></h3><p></p></div>
+<div class="delModal" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+  <div class="delBox">
+    <button type="button" class="delCloseX" id="deleteCloseX" aria-label="關閉">×</button>
+    <h2 id="deleteTitle">移至回收筒</h2>
+    <div class="warn" id="deleteWarn"></div>
+    <div class="delStyles" id="deleteStyles"></div>
+    <div class="row"><button type="button" class="outlined" id="deleteCancel">取消</button>
+    <button type="button" class="dangerSolid" id="deleteConfirm">永久刪除</button></div>
+  </div>
+</div>
+<div id="trashToast" role="status"><span id="trashToastText"></span><button type="button" id="trashToastRestore">還原</button></div>
+<div class="delModal" id="trashModal" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
+  <div class="delBox">
+    <button type="button" class="delCloseX" id="trashCloseX" aria-label="關閉回收筒">×</button>
+    <h2 id="trashTitle" style="color:var(--title)">回收筒</h2>
+    <div class="warn" style="background:var(--container-low);border-color:var(--line)">檔案未刪，可還原。永久刪除才真刪、無法復原。</div>
+    <div class="trashBulk" id="trashBulk"></div>
+    <div id="trashList"></div>
+    <div class="row"><button type="button" class="outlined" id="trashClose">關閉</button></div>
+  </div>
+</div>
 <script defer src="assets/projects-data.js?v=20261217-tailwing"></script>
 <script defer src="js/workbench.js"></script>
 <script defer src="js/orig-editor.js"></script>
