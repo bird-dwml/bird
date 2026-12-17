@@ -3428,13 +3428,24 @@ function syncDriveLinkHint() {
 async function openDriveFolder() {
   const hint = document.getElementById("driveLinkHint");
   hint.className = ""; hint.hidden = false; hint.textContent = "取得資料夾連結中…";
+  /* 先在點擊手勢內同步開新視窗，await 後才 window.open 會被瀏覽器擋下；
+     noopener 會讓回傳值為 null 無法導向，改開窗後立刻切斷 opener（等同 rel=noopener noreferrer） */
+  const win = window.open("about:blank", "_blank");
+  if (win) { try { win.opener = null; } catch (_) {} }
   try {
     const r = await postSubmit({ drive_folder_url: true });
     if (!r || !r.url) throw new Error("後端未回傳資料夾連結");
-    window.open(r.url, "_blank", "noopener");
+    if (win && !win.closed) {
+      win.location.href = r.url;
+    } else {
+      const a = document.createElement("a");
+      a.href = r.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      document.body.appendChild(a); a.click(); a.remove();
+    }
     hint.className = "ok";
-    hint.textContent = "已開啟資料夾：把模型上傳進去，上傳完回來按「送出製作」，送出時會檢查是否有新增模型。";
+    hint.textContent = "已在新視窗開啟資料夾：把模型上傳進去，上傳完回來按「送出製作」，送出時會檢查是否有新增模型。";
   } catch (e) {
+    if (win && !win.closed) win.close();
     hint.className = "err";
     hint.textContent = "開啟資料夾失敗：" + e.message + "（Apps Script 可能尚未更新部署版本）";
   }
