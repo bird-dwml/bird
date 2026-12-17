@@ -1,0 +1,286 @@
+{
+  "metadata": {
+    "project": "東方澤鵟",
+    "type": "製作手繪立繪",
+    "style": {
+      "id": "natural-history",
+      "label": "手繪自然史（預設）",
+      "form": "寫實",
+      "medium": "水彩＋色鉛筆",
+      "prompt": "手繪自然史插畫風：水彩與色鉛筆質感、細緻柔和的深褐色輪廓（不用粗黑邊）、低飽和自然色、細密排線與層疊暈染、暖象牙紙面感、物種辨識特徵精確寫實比例"
+    },
+    "note": "",
+    "actions": [
+      "拍翅",
+      "飛行"
+    ],
+    "stroke_count": 0,
+    "originals": {
+      "count": 14,
+      "items": [
+        {
+          "name": "澤鵟DVW_7503.JPG",
+          "role": "main",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-30-197Z-bg1-project-orig-upyem2.jpg",
+          "size": 217956
+        },
+        {
+          "name": "澤鵟DVW_8374.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-32-583Z-bg2-project-orig-cyapx0.jpg",
+          "size": 174998
+        },
+        {
+          "name": "澤鵟DVW_8376.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-34-935Z-bg3-project-orig-f33wg3.jpg",
+          "size": 182684
+        },
+        {
+          "name": "澤鵟DVW_8449.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-38-094Z-bg4-project-orig-p46zfs.jpg",
+          "size": 162647
+        },
+        {
+          "name": "澤鵟DVW_8456.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-40-354Z-bg5-project-orig-ijgvwl.jpg",
+          "size": 179207
+        },
+        {
+          "name": "澤鵟DVW_8477.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-42-680Z-bg6-project-orig-0a8vtb.jpg",
+          "size": 172359
+        },
+        {
+          "name": "澤鵟DVW_8490.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-45-160Z-bg7-project-orig-6ceu0f.jpg",
+          "size": 183391
+        },
+        {
+          "name": "澤鵟DVW_8512.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-47-411Z-bg8-project-orig-e8r7yi.jpg",
+          "size": 174054
+        },
+        {
+          "name": "澤鵟DVW_8518.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-49-767Z-bg9-project-orig-arcu85.jpg",
+          "size": 166309
+        },
+        {
+          "name": "澤鵟DVW_8546.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-52-023Z-bg10-project-orig-wcyi1p.jpg",
+          "size": 281403
+        },
+        {
+          "name": "澤鵟DVW_8547.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-54-478Z-bg11-project-orig-n2f21w.jpg",
+          "size": 274071
+        },
+        {
+          "name": "澤鵟DVW_8550.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-57-131Z-bg12-project-orig-b3xfhy.jpg",
+          "size": 224431
+        },
+        {
+          "name": "澤鵟DVW_8640.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T07-59-59-587Z-bg13-project-orig-sask9x.jpg",
+          "size": 197067
+        },
+        {
+          "name": "澤鵟DVW_8992-大圖.JPG",
+          "role": "reference",
+          "source": "upload",
+          "upload_state": "done",
+          "path": "inbox/2026-12-17T08-00-02-206Z-bg14-project-orig-iint2c.jpg",
+          "size": 1258606
+        }
+      ],
+      "removed": 0
+    },
+    "submitted_at": "2026-12-17T08:01:35.294Z",
+    "subject_mask": {
+      "present": false,
+      "coverage": 0,
+      "items": []
+    },
+    "image_path": "inbox/2026-12-17T08-01-36-719Z-project-1.webp",
+    "image_url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T08-01-36-719Z-project-1.webp",
+    "image_paths": [
+      "inbox/2026-12-17T08-01-36-719Z-project-1.webp",
+      "inbox/2026-12-17T07-59-30-197Z-bg1-project-orig-upyem2.jpg",
+      "inbox/2026-12-17T07-59-32-583Z-bg2-project-orig-cyapx0.jpg",
+      "inbox/2026-12-17T07-59-34-935Z-bg3-project-orig-f33wg3.jpg",
+      "inbox/2026-12-17T07-59-38-094Z-bg4-project-orig-p46zfs.jpg",
+      "inbox/2026-12-17T07-59-40-354Z-bg5-project-orig-ijgvwl.jpg",
+      "inbox/2026-12-17T07-59-42-680Z-bg6-project-orig-0a8vtb.jpg",
+      "inbox/2026-12-17T07-59-45-160Z-bg7-project-orig-6ceu0f.jpg",
+      "inbox/2026-12-17T07-59-47-411Z-bg8-project-orig-e8r7yi.jpg",
+      "inbox/2026-12-17T07-59-49-767Z-bg9-project-orig-arcu85.jpg",
+      "inbox/2026-12-17T07-59-52-023Z-bg10-project-orig-wcyi1p.jpg",
+      "inbox/2026-12-17T07-59-54-478Z-bg11-project-orig-n2f21w.jpg",
+      "inbox/2026-12-17T07-59-57-131Z-bg12-project-orig-b3xfhy.jpg",
+      "inbox/2026-12-17T07-59-59-587Z-bg13-project-orig-sask9x.jpg",
+      "inbox/2026-12-17T08-00-02-206Z-bg14-project-orig-iint2c.jpg"
+    ],
+    "images": [
+      {
+        "name": "annotated.webp",
+        "role": "annotated",
+        "kind": "annotated",
+        "ext": "webp",
+        "path": "inbox/2026-12-17T08-01-36-719Z-project-1.webp",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T08-01-36-719Z-project-1.webp"
+      },
+      {
+        "name": "澤鵟DVW_7503.JPG",
+        "role": "main",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-30-197Z-bg1-project-orig-upyem2.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-30-197Z-bg1-project-orig-upyem2.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8374.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-32-583Z-bg2-project-orig-cyapx0.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-32-583Z-bg2-project-orig-cyapx0.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8376.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-34-935Z-bg3-project-orig-f33wg3.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-34-935Z-bg3-project-orig-f33wg3.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8449.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-38-094Z-bg4-project-orig-p46zfs.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-38-094Z-bg4-project-orig-p46zfs.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8456.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-40-354Z-bg5-project-orig-ijgvwl.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-40-354Z-bg5-project-orig-ijgvwl.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8477.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-42-680Z-bg6-project-orig-0a8vtb.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-42-680Z-bg6-project-orig-0a8vtb.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8490.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-45-160Z-bg7-project-orig-6ceu0f.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-45-160Z-bg7-project-orig-6ceu0f.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8512.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-47-411Z-bg8-project-orig-e8r7yi.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-47-411Z-bg8-project-orig-e8r7yi.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8518.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-49-767Z-bg9-project-orig-arcu85.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-49-767Z-bg9-project-orig-arcu85.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8546.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-52-023Z-bg10-project-orig-wcyi1p.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-52-023Z-bg10-project-orig-wcyi1p.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8547.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-54-478Z-bg11-project-orig-n2f21w.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-54-478Z-bg11-project-orig-n2f21w.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8550.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-57-131Z-bg12-project-orig-b3xfhy.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-57-131Z-bg12-project-orig-b3xfhy.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8640.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T07-59-59-587Z-bg13-project-orig-sask9x.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T07-59-59-587Z-bg13-project-orig-sask9x.jpg"
+      },
+      {
+        "name": "澤鵟DVW_8992-大圖.JPG",
+        "role": "reference",
+        "kind": "original",
+        "ext": "jpg",
+        "path": "inbox/2026-12-17T08-00-02-206Z-bg14-project-orig-iint2c.jpg",
+        "url": "https://raw.githubusercontent.com/bird-dwml/bird/main/inbox/2026-12-17T08-00-02-206Z-bg14-project-orig-iint2c.jpg"
+      }
+    ]
+  },
+  "issue_number": 46,
+  "issue_url": "https://github.com/bird-dwml/bird/issues/46"
+}
