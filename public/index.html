@@ -1901,7 +1901,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 <script src="assets/stork-original-data.js"></script>
 <script src="assets/stork-silhouette-data.js"></script>
 <script src="assets/stork-depth-data.js"></script>
-<script src="assets/projects-data.js"></script>
+<script src="assets/projects-data.js?v=20261217-rigfix"></script>
 <script>
 "use strict";
 /* ---------- 已完成專案與預覽 ---------- */
@@ -2431,9 +2431,7 @@ function assetValueForStyle(key, styleId, pose) {
     case "viewSpreadBack": return viewEntry("back", v, "spread").image;
     case "viewSpreadSide": return viewEntry("side", v, "spread").image;
     case "sheet": return variantSheet(proj, v);
-    case "rig": return ((variantRig(proj, v) || {}).glb) ||
-      ((variantQr(proj, v).playback === "3d" || proj.animation_method === "external-3d-rig")
-        ? (variantQr(proj, v).url || "rig") : "");
+    case "rig": return ((variantRig(proj, v) || {}).glb) || "";
     case "qr": return variantQr(proj, v).url || "";
     default: return "";
   }
@@ -4765,9 +4763,7 @@ function assetValue(key) {
     case "viewBackDepth": return viewEntry("back", v, viewPose).depth;
     case "viewSideDepth": return viewEntry("side", v, viewPose).depth;
     case "sheet": return variantSheet(proj,v);
-    case "rig": return ((variantRig(proj,v)||{}).glb) ||
-      ((variantQr(proj,v).playback === "3d" || proj.animation_method === "external-3d-rig")
-        ? (variantQr(proj,v).url || "rig") : "");
+    case "rig": return ((variantRig(proj,v)||{}).glb) || "";
     case "qr": return variantQr(proj,v).url || "";
     default: return "";
   }
@@ -5876,8 +5872,20 @@ function applyHiddenProjects(){
   [...sel.options].forEach(o=>{const p=PROJECTS[+o.value];if(p&&hid.has(p.name))o.remove();});
 }
 function variantOf(p,style){return projectVariants(p).find(v=>v.style===style)||null;}
+function assetNewerThanTrash(p,v,kind,item){
+  const obj=kind==="rig"?variantRig(p,v):kind==="qr"?variantQr(p,v):null;
+  const upd=obj&&obj.updated_at, del=item&&item.deletedAt;
+  return !!(upd&&del&&Date.parse(upd)>Date.parse(del));
+}
 function clearAssetLocal(p,item){
   const v=variantOf(p,item.variant_style); if(!v&&item.scope!=="animation"&&item.scope!=="original")return;
+  /* 舊回收筒紀錄不得隱藏之後重新製作回填的資產（updated_at 較新者保留） */
+  const keepRig=v&&assetNewerThanTrash(p,v,"rig",item);
+  const keepQr=v&&assetNewerThanTrash(p,v,"qr",item);
+  const savedRig=keepRig?variantRig(p,v):null, savedQr=keepQr?variantQr(p,v):null;
+  const restoreNewer=()=>{ if(!v)return;
+    if(savedRig){v.rig=savedRig; if(v.style===p.style)p.rig=savedRig;}
+    if(savedQr){v.qr=savedQr; if(v.style===p.style)p.qr=savedQr;} };
   const casc=item.cascade!==false;
   const clearViews=(derivedToo,pose)=>{const field=pose==="spread"?"viewsSpread":"views";
     if(!v[field])v[field]={front:"",back:"",side:""};
@@ -5915,8 +5923,14 @@ function clearAssetLocal(p,item){
         else if(k.endsWith("Depth"))e.depth="";
         else{e.image="";if(casc){e.silhouette=null;e.depth="";}}}}
   }
+  restoreNewer();
 }
 function applyHiddenAssets(){
+  /* 資料端 trashed_assets 為製作端已處理的軟刪標記，前台必須 honoring，
+     否則新瀏覽器會顯示已刪資產、舊瀏覽器只靠 localStorage 兩邊不一致 */
+  PROJECTS.forEach(p=>{(p.trashed_assets||[]).forEach(t=>{
+    if(t&&t.trashed)clearAssetLocal(p,{scope:"asset",asset:t.asset,
+      variant_style:t.variant_style,cascade:false,deletedAt:t.deleted_at});});});
   trash.concat(perm).filter(t=>t.kind==="asset").forEach(t=>{
     const p=PROJECTS.find(x=>x.name===t.project);if(p)clearAssetLocal(p,t);});
 }
@@ -6380,6 +6394,7 @@ $("trashClose").onclick=()=>$("trashModal").classList.remove("open");
 $("trashModal").addEventListener("click",e=>{if(e.target.id==="trashModal")$("trashClose").click();});
 /* 初始化：套用已軟刪/永刪隱藏，監看階段變化更新刪除卡 */
 applyHiddenAssets();applyHiddenProjects();persist();
+try{renderTabs();renderTypeNav();updateSteps();}catch(e){}
 if(proj&&hiddenProjects().has(proj.name)){
   const next=sel.options[0];
   if(next){sel.value=next.value;proj=PROJECTS[+next.value];}
