@@ -1919,22 +1919,22 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 <script src="assets/harrier-view-side-data.js?v=20261217-issue49"></script>
 <script src="assets/harrier-view-side-silhouette-data.js?v=20261217-issue49"></script>
 <script src="assets/harrier-view-side-depth-data.js?v=20261217-issue49"></script>
-<script src="assets/harrier-viewspread-front-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-front-silhouette-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-front-depth-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-back-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-back-silhouette-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-back-depth-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-side-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-side-silhouette-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-side-depth-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-top-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-top-silhouette-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-top-depth-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-bottom-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-bottom-silhouette-data.js?v=20261217-views5fix"></script>
-<script src="assets/harrier-viewspread-bottom-depth-data.js?v=20261217-views5fix"></script>
-<script src="assets/projects-data.js?v=20261217-views5fix"></script>
+<script src="assets/harrier-viewspread-front-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-front-silhouette-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-front-depth-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-back-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-back-silhouette-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-back-depth-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-side-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-side-silhouette-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-side-depth-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-top-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-top-silhouette-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-top-depth-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-bottom-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-bottom-silhouette-data.js?v=20261217-tailwing"></script>
+<script src="assets/harrier-viewspread-bottom-depth-data.js?v=20261217-tailwing"></script>
+<script src="assets/projects-data.js?v=20261217-tailwing"></script>
 <script>
 "use strict";
 /* ---------- 已完成專案與預覽 ---------- */
@@ -5314,8 +5314,9 @@ function viewsProduceNote(pose) {
   if (spread) return "展翅視圖一次生成五面在同一張圖：橫排正前方／正後方／正上方／正下方／側面（由左至右），" +
   "每面之間留足裁切間隙、以純色背景分隔，五面互不重疊、不跨界；同風格、同個體、同比例。" +
   "【展翅綁骨版 pose=spread・空中展翅飛行五方向】鳥在空中展翅飛行、翅膀完全展開左右對稱平伸，與身體明確分離（翼根與軀幹之間留可辨識間隔、飛羽逐根分開不黏連），尾羽展開、雙腳自然收起或下垂；" +
-  "五視角定義（相機位置決定畫面，嚴禁把正前/正後畫成俯視或仰視的長身體）：正前方＝相機在鳥正前方、鳥朝相機飛來，臉朝鏡頭雙眼喙可見、雙翼水平展開，身體強烈透視縮短而緊湊，尾扇以短寬扇形出現在身體下方中央，絕不可畫成長條垂直身體或長尾直垂；" +
-  "正後方＝相機在鳥正後方、鳥背對相機飛離，雙翼水平展開、身體同樣透視縮短緊湊、不露臉、頭小且多被身體遮住，展開的尾扇突出在身體下方中央前景，絕不可畫成長條垂直背部；正前與正後的區別只在看臉與看尾扇前景，兩者都不是俯仰視。" +
+  "尾翅一致性鎖定（五面同一隻個體，任一不符整組重製）：翼展約體長2.35倍、翼窄長、每側翼尖恰五根分離指狀初級飛羽、翼尖深褐黑、飛羽橫帶一致；尾長約翼展五分之一、閉合時窄長方形尾端圓方、恰六道深色橫帶、白腰只在背面/正上/正後可見，嚴禁短寬扇尾、棋盤格尾或各面尾長橫帶數不同，正前/正後透視縮短時仍須同尾寬長比與六道橫帶。QC須做五面尾與翼尖放大並排對照。" +
+  "五視角定義（相機位置決定畫面，嚴禁把正前/正後畫成俯視或仰視的長身體）：正前方＝相機在鳥正前方、鳥朝相機飛來，臉朝鏡頭雙眼喙可見、雙翼水平展開，身體強烈透視縮短而緊湊，同一長尾在身體下方中央；" +
+  "正後方＝相機在鳥正後方、鳥背對相機飛離，雙翼水平展開、身體同樣透視縮短緊湊、不露臉、頭小且多被身體遮住，同一長尾突出在身體下方中央前景（六道橫帶、白腰可見），絕不可畫成長條垂直背部；正前與正後的區別只在看臉與看尾扇前景，兩者都不是俯仰視。" +
   "正上方＝相機正上方俯視，完整背部與全翼展，頭朝畫面上方、白腰與完整長尾朝下，頭到尾整隻齊全不可缺下半；正下方＝相機正下方仰視，完整腹面與全翼展、頭朝上、完整尾朝下；" +
   "側面頭與身體同方向、喙朝身體前方、不轉頭不回望，一翼展開不遮身體；不要俯衝、不要拍翅動態模糊，目的是給 3D 工具生成翅膀與身體分離、可綁骨的模型。" +
   "柔和立體塑形（不要平面立繪式塗色）：上方漫射光，明暗只表現形體轉折——胸腹圓弧、翅膀疊層、頭頸轉折；無投影、無強高光、羽色標記保持清晰，五面光影方向與強度一致，給 3D 工具深度線索又不把假陰影烘進貼圖。立繪維持平面手繪感，只有視圖加塑形。" +
