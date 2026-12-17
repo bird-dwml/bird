@@ -739,6 +739,8 @@ body[data-mode="edit"]:not([data-stage="portrait"]) #editModeCard{display:none !
 body[data-mode="edit"][data-stage="portrait"] .actionsRow{display:none !important}
 /* 原圖/新製作第一步只製作立繪：不勾動作，動作到動畫階段才選 */
 body[data-mode="new"] .actionsRow,body[data-stage="original"] .actionsRow{display:none !important}
+/* 剪影/深度是自動衍生頁籤：需求類型（依批註修改/換風格重製）屬立繪頁籤，不在此出現 */
+body[data-asset="silhouette"] #editModeCard,body[data-asset="depth"] #editModeCard{display:none !important}
 body[data-stage="output"] #productCard{display:flex !important}
 body[data-stage="output"] #editModeCard,body[data-stage="output"] #mainCard,
 body[data-stage="output"] #assetActionCard,body[data-stage="output"] .submitBar{display:none !important}
@@ -1712,7 +1714,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
       <div class="cardHead">
         <span class="step" data-stepnum>1</span>
         <h2 data-mode-show="edit">編輯模式</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="選已完成專案與需求類型；按下方「批註與動作」標題旁的「批註編輯」，把立繪或目前動作幀載入左側舞台圈選。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="選已完成專案與需求類型；按下方批註卡標題旁的「批註編輯」，把立繪載入左側舞台圈選。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       </div>
       <label class="field reqRow" data-mode-show="edit"><span>需求類型</span>
         <select id="reqType">
@@ -1729,7 +1731,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
       <div class="cardHead">
         <span class="step" id="stepMain" data-stepnum>2</span>
         <h2 data-mode-show="new">名稱與風格</h2>
-        <h2 data-mode-show="edit">批註與動作</h2>
+        <h2 data-mode-show="edit" id="mainCardTitleEdit">批註說明</h2>
         <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="名稱與風格／批註與動作" data-body="新製作：填動物名、選立繪風格，可在批註說明補充特徵重點；第一步只製作立繪，動作到動畫階段才選。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改；選「換風格重製」時在這裡挑新風格（立繪階段右欄風格下拉），寫批註後按「送出製作」。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
         <button id="loadForEdit" class="tonal small" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
@@ -4094,6 +4096,8 @@ function setActionChecks(list) {
 }
 function updateActionsLabel() {
   if (typeof updateSummary === "function") updateSummary();
+  const mt = document.getElementById("mainCardTitleEdit");
+  if (mt) mt.textContent = stageId === "animation" ? "批註與動作" : "批註說明";
   const type = currentReqType();
   document.getElementById("actionsLabel").textContent =
     isRigAnim() ? "動作"
