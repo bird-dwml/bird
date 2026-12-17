@@ -1,0 +1,3 @@
+{
+  "ignoreCommand": "git diff --name-only HEAD^ HEAD > /tmp/changed.txt 2>/dev/null || exit 1; if [ -s /tmp/changed.txt ] && ! grep -qv '^inbox/' /tmp/changed.txt; then echo 'only inbox/ changes (uploads/orders), skip deployment to save daily build quota'; exit 0; fi; exit 1"
+}
