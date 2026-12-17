@@ -5980,11 +5980,36 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){re
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let trash=load(TRASH_KEY,[]), perm=load(PERM_KEY,[]), restored=load(RESTORED_KEY,[]);
 let pending=null; /* {kind,scope,stage,asset,label,cascadeOptions,apply,confirmWord,permanent,item} */
-function persist(){save(TRASH_KEY,trash);save(PERM_KEY,perm);renderTrashCount();}
+function persist(){save(TRASH_KEY,trash.filter(t=>!t.server));save(PERM_KEY,perm);renderTrashCount();}
+/* 資料端專案層級 trashed 標記（製作端已處理的軟刪）：前台必須 honoring，
+   否則換新瀏覽器（無本機回收紀錄）仍會看到已回收專案。
+   舊標記不得隱藏之後重建/更新的專案：任一資產 updated_at 晚於 deleted_at 即視為已重建。 */
+function projectNewerThanTrash(p){
+  const del=Date.parse(p&&p.deleted_at||""); if(!del)return false;
+  let newer=false; const seen=new Set();
+  (function walk(o){ if(newer||!o||typeof o!=="object"||seen.has(o))return; seen.add(o);
+    if(o.updated_at&&Date.parse(o.updated_at)>del){newer=true;return;}
+    Object.values(o).forEach(walk); })(p);
+  return newer;
+}
+function serverTrashedProjects(){
+  return PROJECTS.filter(p=>p&&p.trashed&&p.trash_id&&!restored.includes(p.trash_id)
+    &&!perm.some(t=>t.id===p.trash_id)&&!projectNewerThanTrash(p));
+}
+function mergeServerTrash(){
+  serverTrashedProjects().forEach(p=>{
+    if(trash.some(t=>t.id===p.trash_id||(t.kind==="project"&&t.project===p.name)))return;
+    trash.push({id:p.trash_id,kind:"project",project:p.name,scope:"project",stage:"project",
+      asset:"",pose:"",variant_style:"",label:"專案「"+p.name+"」",cascade:true,
+      deletedAt:p.deleted_at||"",server:true});
+  });
+  trash.sort((a,b)=>Date.parse(b.deletedAt||0)-Date.parse(a.deletedAt||0));
+}
 function renderTrashCount(){const c=$("trashCount");if(!c)return;
   c.textContent=trash.length;c.style.display=trash.length?"block":"none";}
 function hiddenProjects(){return new Set(trash.filter(t=>t.kind==="project").map(t=>t.project)
-  .concat(perm.filter(t=>t.kind==="project").map(t=>t.project)));}
+  .concat(perm.filter(t=>t.kind==="project").map(t=>t.project))
+  .concat(serverTrashedProjects().map(p=>p.name)));}
 function applyHiddenProjects(){
   const hid=hiddenProjects();
   [...sel.options].forEach(o=>{const p=PROJECTS[+o.value];if(p&&hid.has(p.name))o.remove();});
@@ -6511,11 +6536,12 @@ $("trashBtn").onclick=()=>{renderTrashList();$("trashModal").classList.add("open
 $("trashClose").onclick=()=>$("trashModal").classList.remove("open");
 $("trashModal").addEventListener("click",e=>{if(e.target.id==="trashModal")$("trashClose").click();});
 /* 初始化：套用已軟刪/永刪隱藏，監看階段變化更新刪除卡 */
-applyHiddenAssets();applyHiddenProjects();persist();
+mergeServerTrash();applyHiddenAssets();applyHiddenProjects();persist();
 try{renderTabs();renderTypeNav();updateSteps();}catch(e){}
 if(proj&&hiddenProjects().has(proj.name)){
   const next=sel.options[0];
-  if(next){sel.value=next.value;proj=PROJECTS[+next.value];}
+  if(next){sel.value=next.value;sel.onchange&&sel.onchange();}
+  else{proj=null;enterNew();}
 }
 
 window.__trashState=()=>({trash,perm});
