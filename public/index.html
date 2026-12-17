@@ -24,18 +24,7 @@
 </div>
 <header class="appbar">
   <div class="brand">
-    <span class="markWrap">
-      <button type="button" class="mark" id="themeBtn" aria-label="主題風格選擇器" aria-haspopup="true" aria-expanded="false" title="主題風格">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8c-5.5-.6-11 2.2-13.7 7.1C4.4 14.7 3.6 19 3.4 20.6c1.6-.2 5.9-1 9.7-3.1 4.9-2.7 7.7-8.2 7.1-13.7Z"/><path d="M3.4 20.6C6 15.5 10.5 10.5 16 6.5"/></svg>
-        <span class="themeDots" aria-hidden="true"><i></i><i></i><i></i></span><span class="themeBtnLabel">主題</span>
-      </button>
-      <div id="themeMenu" role="menu" aria-label="主題風格"></div>
-    </span>
-    <div style="display:flex;align-items:center;gap:8px">
-      <h1>手繪動物動畫工作台</h1>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="使用流程" data-body="原圖 → 立繪 → 視圖 → 動畫 → 商品輸出，五階段各自獨立選風格。新動物先上傳原圖送「製作立繪」；立繪完成後依序產製視圖與動畫，最後在商品輸出檢核下載。左上葉子按鈕可換主題，頂欄回收筒可還原刪除。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
-      <span id="verTag" title="部署版本（commit）"></span>
-    </div>
+    <h1>手繪動物動畫工作台</h1>
   </div>
   <span class="sp"></span>
   <div class="headControls">
@@ -59,7 +48,19 @@
       <button type="button" id="deleteProjectBtn" aria-label="刪除目前專案（移至回收筒）" title="刪除目前專案（移至回收筒）"><span class="delProjLabel">刪除專案</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="工作流階段"></div>
-      </nav>
+    <div class="flowFoot">
+      <span class="markWrap">
+        <button type="button" class="mark" id="themeBtn" aria-label="主題風格選擇器" aria-haspopup="true" aria-expanded="false" title="主題風格">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8c-5.5-.6-11 2.2-13.7 7.1C4.4 14.7 3.6 19 3.4 20.6c1.6-.2 5.9-1 9.7-3.1 4.9-2.7 7.7-8.2 7.1-13.7Z"/><path d="M3.4 20.6C6 15.5 10.5 10.5 16 6.5"/></svg>
+          <span class="themeBtnLabel">主題</span>
+          <span class="themeDots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <div id="themeMenu" role="menu" aria-label="主題風格"></div>
+      </span>
+      <span id="verTag" title="部署版本（commit）"></span>
+      <button type="button" class="infoBtn" aria-label="使用流程說明" aria-expanded="false" data-title="使用流程" data-body="原圖 → 立繪 → 視圖 → 動畫 → 商品輸出，五階段各自獨立選風格。新動物先上傳原圖送「製作立繪」；立繪完成後依序產製視圖與動畫，最後在商品輸出檢核下載。點「主題」可換配色，頂欄回收筒可還原刪除。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+    </div>
+  </nav>
 
   <!-- 第二欄（5）：舞台預覽 -->
   <section class="card" aria-label="預覽舞台">

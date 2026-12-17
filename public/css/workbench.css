@@ -2183,3 +2183,82 @@ button.outlined:hover, #trashBtn:hover, #refreshBtn:hover, #lockBtn:hover, .bran
 .delPoseNote {
   font-size: 12.5px; color: var(--ink-soft); margin: 2px 0 8px;
 }
+
+/* ===== 流程區塊底部列（主題切換・版本・說明，靠下緊湊單行）＋ 階段列雙區同色 ===== */
+.typeNav .typeList { flex: 1 1 auto; min-height: 0; }
+.flowFoot {
+  flex: none; margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  display: flex; align-items: center; gap: 6px;
+  flex-wrap: nowrap; white-space: nowrap; min-width: 0;
+}
+.flowFoot .markWrap { position: relative; flex: none; }
+.flowFoot button.mark {
+  width: auto !important; min-width: 0;
+  height: 28px !important; min-height: 28px !important;
+  padding: 0 9px !important; gap: 5px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important; align-items: center;
+  background: linear-gradient(180deg, #ffffff, var(--card-lo)) !important;
+  border: 1px solid color-mix(in srgb, var(--outline2) 62%, transparent) !important;
+  color: var(--title) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(var(--sh-rgb), .08) !important;
+}
+.flowFoot button.mark:hover {
+  background: var(--card-hi) !important;
+  border-color: color-mix(in srgb, var(--pink-deep) 45%, transparent) !important;
+  transform: translateY(-1px);
+}
+.flowFoot button.mark svg { width: 13px !important; height: 13px !important; color: var(--pink-deep); flex: none; }
+.flowFoot button.mark .themeBtnLabel {
+  display: inline !important; font-size: 11.5px !important; letter-spacing: .02em;
+  color: var(--title); order: 1; line-height: 1;
+}
+.flowFoot button.mark .themeDots {
+  position: static; transform: none; border: 0; background: transparent;
+  padding: 0; box-shadow: none; gap: 2.5px; order: 2;
+  display: inline-flex; align-items: center;
+}
+.flowFoot button.mark .themeDots i { width: 5px !important; height: 5px !important; }
+.flowFoot #verTag {
+  display: inline-flex !important; align-items: center;
+  height: 26px; padding: 0 8px; border-radius: 999px;
+  font-size: 11px !important; font-weight: 600; line-height: 1;
+  background: var(--container-low); border: 1px solid var(--line);
+  color: var(--ink-soft); flex: 0 1 auto; min-width: 0; max-width: none !important;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.flowFoot .infoBtn {
+  margin-left: auto; flex: none;
+  width: 26px !important; height: 26px !important; min-height: 26px !important;
+  border-radius: 8px !important;
+}
+.flowFoot .infoBtn svg { width: 12px !important; height: 12px !important; }
+/* 主題選單於底部向上展開，避免超出視窗下緣 */
+.flowFoot #themeMenu {
+  top: auto !important; bottom: calc(100% + 8px) !important; left: 0 !important;
+  transform: translateY(6px) scale(.98); z-index: 250;
+}
+.flowFoot #themeMenu.open { transform: none; }
+@media (max-width: 900px) {
+  .brand h1 {
+    display: block !important; font-size: 15.5px !important;
+    max-width: 44vw; overflow: hidden; text-overflow: ellipsis;
+  }
+  .flowFoot { padding-top: 8px; }
+}
+
+/* 階段列選中時左文字區與右三點區統一使用該階段專屬 --st-soft 配色 */
+.stageRow .stageItem.on {
+  background: linear-gradient(145deg, var(--st-soft), color-mix(in srgb, var(--st) 34%, var(--white))) !important;
+  border-color: var(--st) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--st-deep) 55%, transparent) !important;
+}
+.stageRow:has(.stageItem.on) .stageDots {
+  background: linear-gradient(145deg, var(--st-soft), color-mix(in srgb, var(--st) 34%, var(--white))) !important;
+  border-color: var(--st) !important;
+  border-left-color: color-mix(in srgb, var(--st) 55%, var(--line)) !important;
+  color: var(--st-deep) !important;
+}
