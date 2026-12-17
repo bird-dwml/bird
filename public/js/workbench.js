@@ -800,12 +800,12 @@ function renderTypeNav() {
     row.className = "stageRow";
     const dots = document.createElement("button");
     dots.type = "button"; dots.className = "stageDots";
-    dots.textContent = "⋮";
+    dots.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
     dots.setAttribute("aria-label", st.label + "更多選項（刪除產出）");
     dots.setAttribute("aria-haspopup", "menu");
     dots.setAttribute("aria-expanded", "false");
     dots.title = st.label + "更多選項";
-    dots.onclick = ev => { ev.stopPropagation();
+    dots.onclick = ev => { ev.preventDefault(); ev.stopPropagation();
       if (window.__openStageMenu) window.__openStageMenu(st.id, st.label, dots); };
     row.appendChild(b); row.appendChild(dots);
     box.appendChild(row);

@@ -403,9 +403,7 @@ function openStyleDelete(cfg,matrix){
       head.appendChild(rowBtn);
     }
     group.appendChild(head);
-    const chips=document.createElement("div");chips.className="delChips";
-    matrix.kinds.forEach(k=>{
-      if(!matrix.cells.some(c=>c.style===v.style&&c.kind.id===k.id))return;
+    const mkChip=(k,shortLabel)=>{
       const lab=document.createElement("label");lab.className="delChip";
       const cb=document.createElement("input");cb.type="checkbox";
       cb.className="deleteCellCb";cb.value=v.style+"|"+k.id;
@@ -413,11 +411,59 @@ function openStyleDelete(cfg,matrix){
       cb.setAttribute("aria-label",styleLabelSafe(v.style)+" "+k.label);
       cb.checked=shared||defaults.has(cb.value);
       cb.disabled=shared;cb.onchange=sync;
-      lab.appendChild(cb);
-      lab.appendChild(document.createTextNode(k.label));
-      chips.appendChild(lab);
-    });
-    group.appendChild(chips);box.appendChild(group);
+      const txt=document.createElement("span");
+      txt.textContent=shortLabel||k.label;
+      lab.appendChild(cb);lab.appendChild(txt);
+      return lab;
+    };
+    const styleKinds=matrix.kinds.filter(k=>matrix.cells.some(c=>c.style===v.style&&c.kind.id===k.id));
+    const isViewsGrid=styleKinds.some(k=>/^(folded|spread)-/.test(k.id));
+    if(isViewsGrid){
+      const poses=[["folded","合翅・列印版"],["spread","展翅・綁骨版"]];
+      poses.forEach(([poseId,poseTitle])=>{
+        const pk=styleKinds.filter(k=>k.id.startsWith(poseId+"-"));
+        if(!pk.length)return;
+        const pCard=document.createElement("div");pCard.className="delPoseCard";
+        const pHead=document.createElement("div");pHead.className="delPoseHead";
+        const pTitle=document.createElement("span");pTitle.textContent=poseTitle;
+        pHead.appendChild(pTitle);
+        const pToggle=document.createElement("button");pToggle.type="button";
+        pToggle.textContent="全選／取消";
+        pToggle.onclick=()=>{
+          const mine=cbs().filter(c=>c.dataset.style===v.style&&c.dataset.kind.startsWith(poseId+"-"));
+          const target=!mine.every(c=>c.checked);
+          mine.forEach(c=>c.checked=target);sync();
+        };
+        pHead.appendChild(pToggle);pCard.appendChild(pHead);
+        const faces=[];
+        pk.forEach(k=>{
+          const base=k.id.replace(/(Silhouette|Depth)$/,"");
+          if(!faces.includes(base))faces.push(base);
+        });
+        faces.forEach(base=>{
+          const kImg=pk.find(k=>k.id===base);
+          const kSil=pk.find(k=>k.id===base+"Silhouette");
+          const kDep=pk.find(k=>k.id===base+"Depth");
+          const rawLabel=(kImg||kSil||kDep).label;
+          const faceName=rawLabel.replace(/^(合翅|展翅)・/,"").replace(/(剪影|深度)$/,"");
+          const row=document.createElement("div");row.className="delFaceRow";
+          const fn=document.createElement("span");fn.className="delFaceName";fn.textContent=faceName;
+          row.appendChild(fn);
+          const cols=document.createElement("div");cols.className="delFaceCols";
+          [[kImg,"視圖"],[kSil,"剪影"],[kDep,"深度"]].forEach(([kk,short])=>{
+            if(kk)cols.appendChild(mkChip(kk,short));
+            else{const sp=document.createElement("span");sp.className="delChipEmpty";sp.textContent="—";cols.appendChild(sp);}
+          });
+          row.appendChild(cols);pCard.appendChild(row);
+        });
+        group.appendChild(pCard);
+      });
+    }else{
+      const chips=document.createElement("div");chips.className="delChips";
+      styleKinds.forEach(k=>chips.appendChild(mkChip(k)));
+      group.appendChild(chips);
+    }
+    box.appendChild(group);
   });
   sync();
   $("deleteModal").classList.add("open");
@@ -606,11 +652,11 @@ window.__openStageMenu=(stage,label,anchor)=>{
 };
 document.addEventListener("click",e=>{
   if(stageMenu.classList.contains("open")&&
-     !stageMenu.contains(e.target)&&e.target!==menuAnchor)closeStageMenu();
+     !stageMenu.contains(e.target)&&!(menuAnchor&&menuAnchor.contains(e.target)))closeStageMenu();
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeStageMenu();});
 addEventListener("resize",closeStageMenu);
-addEventListener("scroll",closeStageMenu,true);
+addEventListener("scroll",e=>{if(stageMenu.classList.contains("open")&&!stageMenu.contains(e.target))closeStageMenu();},true);
 /* 原圖縮圖 × 補確認（攔截原 onclick） */
 document.addEventListener("click",e=>{
   const del=e.target.closest&&e.target.closest(".origThumb .del");

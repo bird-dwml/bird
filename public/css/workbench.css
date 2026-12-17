@@ -1885,3 +1885,251 @@ button:disabled{cursor:not-allowed}
 .themeOpt .tDesc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #tabs button.on .ico { background: rgba(255, 255, 255, .2); color: #fff; }
 #tabs button.missing.on .tabDot { border-color: rgba(255, 255, 255, .85); }
+
+/* ===== 頂欄主題鈕／左欄標題與三點鈕／刪除彈窗矩陣精修 ===== */
+/* 1. 頂欄「主題」按鈕：純淨白紙膠囊 + 內嵌色點，移除懸浮底點與糊漸層 */
+.brand button.mark {
+  width: auto !important; min-width: 0;
+  display: inline-flex !important; align-items: center;
+  height: 40px; min-height: 40px; padding: 0 14px 0 12px;
+  border-radius: 999px; gap: 8px;
+  background: var(--card-hi); color: var(--title);
+  border: 1px solid var(--line); box-shadow: var(--shadow-1);
+}
+.brand button.mark:hover {
+  background: var(--pink-soft); border-color: var(--pink-line);
+  transform: translateY(-1px);
+}
+.brand button.mark svg { width: 18px; height: 18px; color: var(--pink-deep); flex: none; }
+.brand button.mark .themeDots {
+  position: static; transform: none; border: 0; background: transparent;
+  padding: 0; box-shadow: none; gap: 3px; order: 2;
+}
+.brand button.mark .themeBtnLabel { order: 1; font-size: 13.5px; letter-spacing: .04em; color: var(--title); }
+
+/* 2. 左欄標題永不切字 + 「刪除專案」保持精巧圖示鈕（tooltip 完整說明） */
+.flowHead .delProjLabel { display: none !important; }
+.flowHead #deleteProjectBtn {
+  width: 34px !important; min-width: 34px; height: 34px !important; min-height: 34px;
+  padding: 0 !important; justify-content: center; border-radius: 999px;
+}
+.flowHead h2 { font-size: 15.5px; }
+
+/* 3. 左欄階段列「⋯」三點選單：獨立右側大按鈕，零重疊、一按就開 */
+.stageRow { display: flex; align-items: stretch; gap: 6px; }
+.stageRow .stageItem { flex: 1 1 auto; min-width: 0; padding-right: 12px !important; }
+.stageDots {
+  position: static !important; transform: none !important; flex: none;
+  width: 38px !important; min-width: 38px; height: auto !important; min-height: 52px;
+  padding: 0 !important; border-radius: 14px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--card-hi) !important; color: var(--ink-soft) !important;
+  display: grid; place-items: center; cursor: pointer;
+}
+.stageDots:hover, .stageDots[aria-expanded="true"] {
+  background: var(--st-soft, var(--pink-soft)) !important;
+  border-color: var(--st, var(--pink-line)) !important;
+  color: var(--title) !important;
+}
+@media (max-width: 900px) {
+  .stageRow { display: block; position: relative; }
+  .stageRow .stageItem { padding-right: 12px !important; }
+  .stageDots {
+    position: absolute !important; right: 2px; top: 2px;
+    width: 28px !important; min-width: 28px; height: 28px !important; min-height: 28px;
+    border: 0 !important; background: transparent !important; border-radius: 999px !important;
+  }
+}
+
+/* 4. 刪除彈窗：固定標題/按鈕 + 視圖姿態×面別對齊矩陣 + 寬鬆勾選間距 */
+.delBox {
+  display: flex; flex-direction: column; overflow: hidden !important;
+  max-width: 600px; max-height: 86vh; padding: 20px 24px 18px !important;
+}
+.delBox > h2, .delBox > .warn, .delBox > .trashBulk { flex: none; }
+.delBox > .delStyles, .delBox > #trashList {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px;
+}
+.delBox > .row {
+  flex: none; margin-top: 14px !important; padding-top: 12px;
+  border-top: 1px solid var(--line); background: var(--card-hi);
+}
+.delPoseCard {
+  border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+  background: var(--card-hi); margin-top: 10px;
+}
+.delPoseHead {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+.delPoseHead span { font-family: var(--font-title); font-weight: 900; font-size: 14px; color: var(--title); }
+.delPoseHead button {
+  min-height: 28px; padding: 3px 11px; font-size: 12px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--container-low); color: var(--ink-soft);
+}
+.delPoseHead button:hover { border-color: var(--pink-deep); color: var(--title); }
+.delFaceRow {
+  display: grid; grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center; gap: 10px; padding: 6px 0;
+}
+.delFaceRow + .delFaceRow { border-top: 1px dashed color-mix(in srgb, var(--line) 70%, transparent); }
+.delFaceName { font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.delFaceCols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.delChipEmpty { text-align: center; color: var(--ink-soft); opacity: .45; font-size: 13px; }
+.delChip {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  gap: 8px !important; padding: 7px 12px !important; min-height: 36px !important;
+  border-radius: 10px !important; font-size: 13.5px !important;
+}
+.delChip input { margin: 0 !important; flex: none; width: 16px; height: 16px; }
+@media (max-width: 600px) {
+  .delFaceRow { grid-template-columns: 1fr; gap: 6px; padding: 8px 0; }
+}
+
+/* ===== Stitch 按鈕工藝與字體精修層（微立體高光、去鋸齒襯線、軌道式頁籤） ===== */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+/* 控制項一律改用 crisp 無襯線 (500/600)，告別小字 900 襯線的粗重鋸齒感 */
+button, select, input, #tabs button, .segmented button, .checks label,
+.stageItem .tName, .stageItem .tState, .delChip, .delPoseHead span,
+.headControls select, #projectSel, .styleStageSel, #actionSel, #reqType,
+#portraitStyleSel, .variantRow select, .reqRow select {
+  font-family: var(--font-body) !important;
+  letter-spacing: .015em;
+}
+button, #tabs button, .segmented button, .checks label { font-weight: 500 !important; }
+button.filled, button.tonal, button.outlined, #tabs button.on,
+.segmented button.on, .checks label:has(input:checked),
+.stageItem .tName, select { font-weight: 600 !important; }
+
+/* 主按鈕 (Filled)：微漸層光澤 + 頂部 1px 內高光 + 多層柔陰影 + 按壓手感 */
+button.filled, #submit, #newBtn, #pickBtn, #origEditApply, button.dangerSolid {
+  border-radius: 12px !important;
+  border: 1px solid color-mix(in srgb, var(--pink-deep) 88%, #000) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pink-deep) 88%, #fff), var(--pink-deep)) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24),
+              0 1px 2px rgba(var(--shd-rgb), .24),
+              0 6px 14px -5px rgba(var(--shd-rgb), .36) !important;
+}
+button.dangerSolid {
+  border-color: #961d16 !important;
+  background: linear-gradient(180deg, #c7342b, #b3261e) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22),
+              0 1px 2px rgba(150, 29, 22, .24),
+              0 6px 14px -5px rgba(150, 29, 22, .35) !important;
+}
+button.filled:hover, #submit:hover, #newBtn:hover, #pickBtn:hover, button.dangerSolid:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28),
+              0 3px 6px rgba(var(--shd-rgb), .22),
+              0 10px 20px -6px rgba(var(--shd-rgb), .42) !important;
+}
+button.filled:active, #submit:active, #newBtn:active, #pickBtn:active,
+button.tonal:active, button.outlined:active, #tabs button:active, .segmented button:active {
+  transform: translateY(0.5px) scale(.99) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .14) !important;
+}
+
+/* 次按鈕 (Tonal) */
+button.tonal {
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mint-soft) 70%, #fff), var(--mint-soft)) !important;
+  border: 1px solid color-mix(in srgb, var(--mint-deep) 24%, transparent) !important;
+  color: var(--mint-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 1px 2px rgba(var(--sh-rgb), .08) !important;
+}
+button.tonal:hover {
+  background: var(--mint-hover) !important;
+  border-color: color-mix(in srgb, var(--mint-deep) 38%, transparent) !important;
+  transform: translateY(-1px);
+}
+
+/* 外框按鈕 (Outlined) & 頂欄工具按鈕 */
+button.outlined, #trashBtn, #refreshBtn, #lockBtn, #deleteProjectBtn, .brand button.mark {
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #ffffff, var(--card-lo)) !important;
+  border: 1px solid color-mix(in srgb, var(--outline2) 62%, transparent) !important;
+  color: var(--ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(var(--sh-rgb), .08) !important;
+}
+button.outlined:hover, #trashBtn:hover, #refreshBtn:hover, #lockBtn:hover, .brand button.mark:hover {
+  background: var(--card-hi) !important;
+  border-color: color-mix(in srgb, var(--pink-deep) 45%, transparent) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 8px -2px rgba(var(--sh-rgb), .16) !important;
+  transform: translateY(-1px);
+}
+#deleteProjectBtn { color: #b3261e !important; border-radius: 10px !important; }
+#deleteProjectBtn:hover {
+  background: #fdf0ee !important; border-color: #e5a49e !important; color: #9c1f16 !important;
+}
+.infoBtn {
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 1px 2px rgba(var(--sh-rgb), .08) !important;
+}
+#newBtn, #trashBtn, .brand button.mark { border-radius: 999px !important; }
+
+/* 舞台分頁列 (#tabs)：軌道式膠囊容器 + 清晰圓點 + 消除生硬 outline */
+#tabs {
+  background: var(--container-low);
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  border-radius: 14px; padding: 4px; gap: 4px;
+  box-shadow: inset 0 1px 2px rgba(var(--sh-rgb), .05);
+}
+#tabs button {
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--ink-soft) !important;
+  min-height: 32px !important; padding: 5px 12px !important;
+  font-size: 13.5px !important; box-shadow: none !important;
+}
+#tabs button:hover {
+  background: color-mix(in srgb, var(--card-hi) 80%, transparent) !important;
+  color: var(--ink) !important; transform: none !important;
+}
+#tabs button.on {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pink-deep) 90%, #fff), var(--pink-deep)) !important;
+  color: #fff !important; border-color: color-mix(in srgb, var(--pink-deep) 85%, #000) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 6px -1px rgba(var(--shd-rgb), .35) !important;
+}
+#tabs button .tabDot { width: 7px; height: 7px; flex: none; }
+#tabs button.on .tabDot {
+  background: #b7f0d2 !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .2);
+}
+#tabs button.missing.on .tabDot {
+  background: transparent !important; border: 1.5px solid rgba(255, 255, 255, .85) !important;
+  box-shadow: none;
+}
+#tabs button.subTab.on {
+  background: linear-gradient(180deg, #ffffff, var(--mint-soft)) !important;
+  color: var(--title) !important;
+  outline: none !important;
+  border: 1px solid color-mix(in srgb, var(--pink-deep) 40%, transparent) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 4px rgba(var(--sh-rgb), .14) !important;
+}
+#tabs button.subTab.on .tabDot { background: var(--pink-deep) !important; box-shadow: none; }
+#tabs .tabSep { width: 1px; height: 18px; background: var(--outline2); opacity: .38; margin: 0 3px; }
+
+/* Segmented 軌道切換器統一工藝 */
+.segmented {
+  border-radius: 12px !important; padding: 3px !important; gap: 3px !important;
+  background: var(--container-low) !important;
+  border: 1px solid color-mix(in srgb, var(--line) 88%, transparent) !important;
+  box-shadow: inset 0 1px 2px rgba(var(--sh-rgb), .05);
+}
+.segmented button {
+  border-radius: 9px !important; min-height: 32px !important; padding: 5px 13px !important;
+  border: 1px solid transparent !important; color: var(--ink-soft) !important;
+}
+.segmented button:hover { color: var(--ink) !important; background: rgba(255, 255, 255, .55) !important; }
+.segmented button.on {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pink-deep) 90%, #fff), var(--pink-deep)) !important;
+  color: #fff !important; border-color: color-mix(in srgb, var(--pink-deep) 85%, #000) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 6px -1px rgba(var(--shd-rgb), .32) !important;
+}
