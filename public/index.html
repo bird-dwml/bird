@@ -1432,6 +1432,12 @@ body[data-stage="output"] #origEditCard{display:none !important}
 #trashBtn:hover,#deleteProjectBtn:hover{color:#b3261e;border-color:#e5a49e;background:#fdf0ee}
 #trashCount{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#b3261e;color:#fff;font-size:11px;line-height:18px;text-align:center;display:none}
 #trashBtn{background:var(--mint-soft,#e7f3ea);color:var(--mint-deep,#2e6b4f)}
+#refreshBtn{flex:none;width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:var(--card-hi);color:var(--ink-soft)}
+#refreshBtn:hover{color:var(--mint-deep,#2e6b4f);border-color:var(--mint,#9fd3ae)}
+#refreshBtn.spin svg{animation:refreshSpin .8s linear infinite}
+@keyframes refreshSpin{to{transform:rotate(360deg)}}
+#verTag{font-size:10.5px;color:var(--ink-soft);opacity:.75;letter-spacing:.02em;white-space:nowrap;font-family:ui-monospace,monospace}
+@media(max-width:900px){#refreshBtn{width:34px;height:34px;min-height:34px}#verTag{display:none}}
 #trashBtn:hover{color:var(--mint-deep,#2e6b4f);border-color:var(--mint,#9fd3ae);background:var(--mint-hover,#d9edde)}
 #deleteProjectBtn{color:#b3261e}
 .flowHead #deleteProjectBtn{width:34px;height:34px;min-height:34px}
@@ -1588,11 +1594,13 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
     <div style="display:flex;align-items:center;gap:8px">
       <h1>手繪動物動畫工作台</h1>
       <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="使用流程" data-body="上傳照片 → 手繪立繪 → 圈選批註 → 動畫製作。新動物先上傳照片送「製作手繪立繪」；立繪確認後圈選批註修改；定稿後到流程 4 動畫階段送動畫單。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+      <span id="verTag" title="部署版本（commit）"></span>
     </div>
   </div>
   <span class="sp"></span>
   <div class="headControls">
     <label class="headField"><span>專案</span>
+      <button type="button" id="refreshBtn" aria-label="強制刷新（清快取重新載入最新版）" title="強制刷新：清快取重新載入最新版（不清除批註草稿與登入）"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
       <select id="projectSel" aria-label="已完成專案"></select></label>
 
     <button type="button" id="trashBtn" aria-label="回收筒（已刪除項目，可還原）" title="回收筒（已刪除項目，可還原）"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 5.2 4h13.6L21 9.5"/><path d="M3 9.5h18V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 4.6-1.6M14.5 17.5a2.8 2.8 0 0 1-4.6 1.6"/><path d="M14.3 9.6v2.6h-2.6M9.7 21.4v-2.6h2.6"/></svg><span id="trashCount"></span></button>
@@ -2179,6 +2187,7 @@ function styleLabelSafe(styleId) {
 }
 let view = "立繪", action = 0, playing = true, fps = FPS[0], frameF = 0, lastT = performance.now();
 let img = null, strokes = [], current = null, baseProject = "", targetAction = "";
+window.__wbStrokes=()=>strokes.length;
 let annotating = false, wasPlaying = true, editPaper = false;
 let annoAssetKey = ""; /* 筆跡所屬資產，送單 metadata 據此標 asset */
 let annoBaseExists = null; /* 筆跡底圖是否為資產本身（false=未製作以立繪為底圖） */
@@ -5973,10 +5982,22 @@ function mergeServerTrash(){
    回收/永刪/還原紀錄、背景上傳暫存、rig 暫存都成孤兒，載入時自動清掉，
    避免徽章數字殘留、還原送出不存在的專案。projects-data 載入失敗（非陣列）時不清，
    以免網路問題誤刪紀錄；空陣列代表真的全刪完，照清。 */
+function projectUpdatedAfter(p,iso){
+  const del=Date.parse(iso||""); if(!p||!del)return false;
+  let newer=false; const seen=new Set();
+  (function walk(o){ if(newer||!o||typeof o!=="object"||seen.has(o))return; seen.add(o);
+    if(o.updated_at&&Date.parse(o.updated_at)>del){newer=true;return;}
+    Object.values(o).forEach(walk); })(p);
+  return newer;
+}
 function pruneStaleLocal(){
   if(!Array.isArray(window.PROJECTS))return;
   const names=new Set(PROJECTS.map(p=>p.name));
-  const alive=t=>!!(t&&names.has(t.project));
+  /* 同名專案刪除後重建：本機舊回收/永刪紀錄（deletedAt 早於專案 updated_at）
+     不得再隱藏新專案，否則下拉會空。資產紀錄同理，資產重製會更新 updated_at。 */
+  const alive=t=>{ if(!t||!names.has(t.project))return false;
+    const p=PROJECTS.find(x=>x.name===t.project);
+    return !projectUpdatedAfter(p,t.deletedAt); };
   trash=trash.filter(alive); perm=perm.filter(alive);
   const ids=new Set();
   PROJECTS.forEach(p=>{ if(p.trash_id)ids.add(p.trash_id);
@@ -6531,6 +6552,29 @@ if(proj&&hiddenProjects().has(proj.name)){
 }
 
 window.__trashState=()=>({trash,perm});
+})();
+</script>
+<script>
+/* ===== 版本顯示 + 強制刷新 =====
+   版本：Vercel build 時把 commit 寫入 version.json（vercel.json buildCommand），
+   前台 no-cache 讀取顯示短碼；本機/無 build 時顯示 dev。
+   刷新：清 Cache Storage + 以時間戳重新載入（繞過 HTTP 快取拿最新 index/projects-data），
+   不清 localStorage（批註草稿、登入、回收紀錄保留）。有未送出圈選時先確認。 */
+(function(){
+  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null)
+    .then(v=>{const el=document.getElementById("verTag");
+      if(el)el.textContent=v&&v.commit?String(v.commit).slice(0,7):"dev";})
+    .catch(()=>{const el=document.getElementById("verTag");if(el)el.textContent="dev";});
+  const btn=document.getElementById("refreshBtn");
+  if(btn)btn.addEventListener("click",async()=>{
+    if(window.__wbStrokes&&window.__wbStrokes()>0&&
+       !confirm("有未送出的圈選批註，強制刷新會遺失圈選。確定刷新？"))return;
+    btn.classList.add("spin");btn.disabled=true;
+    try{ if(window.caches){const ks=await caches.keys();
+      await Promise.all(ks.map(k=>caches.delete(k)));} }catch(e){}
+    const u=new URL(location.href);u.searchParams.set("v",Date.now());
+    location.replace(u.toString());
+  });
 })();
 </script>
 <script>
