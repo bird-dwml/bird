@@ -1326,13 +1326,16 @@ button.mark{padding:0;min-height:42px}
 #rigActions button{min-height:34px;padding:6px 16px;border-radius:999px;font-family:var(--font-title);font-weight:900;background:var(--white);color:var(--ink-soft);border:1.5px solid var(--check-line);cursor:pointer}
 #rigActions button.on{background:var(--pink-deep);color:var(--on-dark);border-color:var(--pink-deep)}
 #rigHint{text-align:center;font-size:12px;color:var(--ink-soft);padding:0 12px 4px}
-#rigVersionPanel{display:none;flex-wrap:wrap;gap:6px;justify-content:center;padding:4px 10px 2px}
-#rigVersionPanel.show{display:flex}
-.rigVerRow{display:flex;align-items:center;gap:5px;white-space:nowrap;background:var(--white);border:1.5px solid var(--check-line);border-radius:999px;padding:3px 8px 3px 12px;font-size:13px}
-.rigVerRow.off{opacity:.45}
-.rigVerRow b{font-family:var(--font-title)}
-.rigVerRow select{font:inherit;font-size:13px;border:1px solid var(--check-line);border-radius:999px;padding:2px 6px;background:var(--white);color:var(--ink)}
-.rigVerRow label{display:flex;align-items:center;gap:3px;cursor:pointer;color:var(--ink-soft)}
+#rigActions .rigAct{position:relative;display:inline-flex}
+#rigActions .rigAct>button:first-child{border-radius:999px 0 0 999px;padding-right:10px}
+#rigActions .rigCaret{border-radius:0 999px 999px 0!important;padding:6px 9px 6px 2px!important;margin-left:-1px;font-size:10px}
+#rigActions .rigAct.off{opacity:.45}
+.rigMenu{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:60;background:var(--white);border:1.5px solid var(--check-line);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:8px;min-width:128px;text-align:left}
+.rigMenu b{display:block;font-family:var(--font-title);padding:2px 8px 6px;font-size:13px}
+.rigMenu button{display:flex!important;width:100%;align-items:center;gap:6px;border:0!important;background:none!important;color:var(--ink)!important;padding:7px 8px!important;border-radius:9px!important;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.rigMenu button:hover{background:var(--container-low)}
+.rigMenu button .tick{width:14px;color:var(--pink-deep);font-weight:900}
+.rigMenu hr{border:0;border-top:1px solid var(--line);margin:5px 2px}
 body[data-asset="rig"] .transport .playGroup,body[data-asset="rig"] .transport .fpsGroup,body[data-asset="rig"] #actionSel{display:none !important}
 #driveLinkHint.ok{color:#186e42}
 /* 舞台已上傳模型資訊卡（不假裝 3D 預覽） */
@@ -1638,7 +1641,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
       <div id="modelStageCard" aria-live="polite"><div class="mCard"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="mName" id="modelStageName"></span><span class="mMeta" id="modelStageMeta"></span><span class="mNote">外部 3D 模型已備妥，送出後製作端綁骨製作動畫；完成後 QR 觀看頁播放 3D 動畫。</span></div></div>
-      <div id="rigWrap" aria-label="綁骨 3D 預覽"><model-viewer id="rigViewer" draco-decoder-location="assets/draco/" alt="綁骨 3D 模型" camera-controls auto-rotate auto-rotate-delay="4000" rotation-per-second="18deg" shadow-intensity="0.7" exposure="1.05" autoplay></model-viewer><div id="rigHint">拖曳旋轉・滾輪／雙指縮放・點下方按鈕切換動作；每動作可挑來源版本，不需要的關閉「使用」</div><div id="rigVersionPanel" aria-label="動作版本挑選"></div><div id="rigActions" role="group" aria-label="綁骨動作"></div></div>
+      <div id="rigWrap" aria-label="綁骨 3D 預覽"><model-viewer id="rigViewer" draco-decoder-location="assets/draco/" alt="綁骨 3D 模型" camera-controls auto-rotate auto-rotate-delay="4000" rotation-per-second="18deg" shadow-intensity="0.7" exposure="1.05" autoplay></model-viewer><div id="rigHint">拖曳旋轉・滾輪／雙指縮放・點下方按鈕切換動作；動作旁小三角可挑來源版本／開關</div><div id="rigActions" role="group" aria-label="綁骨動作"></div></div>
       <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
         <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div></div></div>
     <div class="transport">
@@ -1912,7 +1915,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 <script src="assets/stork-original-data.js"></script>
 <script src="assets/stork-silhouette-data.js"></script>
 <script src="assets/stork-depth-data.js"></script>
-<script src="assets/projects-data.js?v=20261217-harrier-natural"></script>
+<script src="assets/projects-data.js?v=20261217-rigmenu"></script>
 <script>
 "use strict";
 /* ---------- 已完成專案與預覽 ---------- */
@@ -2935,8 +2938,31 @@ function playRigAction(name){
   if(ver&&mv.getAttribute("src")!==ver.glb)mv.setAttribute("src",ver.glb);
   mv.setAttribute("animation-name",name); mv.animationName=name; mv.currentTime=0;
   if(mv.play)mv.play();
-  document.querySelectorAll("#rigActions button").forEach(b=>
+  document.querySelectorAll("#rigActions button[data-action]").forEach(b=>
     b.classList.toggle("on",b.dataset.action===name));
+}
+function closeRigMenus(){document.querySelectorAll(".rigMenu").forEach(m=>m.remove());}
+document.addEventListener("click",e=>{if(!e.target.closest(".rigAct"))closeRigMenus();});
+function toggleRigMenu(wrap,name,rig,acts,vers){
+  const old=wrap.querySelector(".rigMenu");closeRigMenus();if(old)return;
+  const sel=rigActionSelection(rig);
+  const menu=document.createElement("div");menu.className="rigMenu";menu.setAttribute("role","menu");
+  const title=document.createElement("b");title.textContent=name;menu.appendChild(title);
+  vers.filter(v=>(v.actions||acts).includes(name)).forEach(v=>{
+    const b=document.createElement("button");b.type="button";
+    b.innerHTML='<span class="tick">'+(sel[name].version===v.id?"✓":"")+"</span>";
+    b.appendChild(document.createTextNode(v.label||v.id));
+    b.onclick=()=>{const cur=rigActionSelection(rig);cur[name].version=v.id;cur[name].enabled=true;
+      saveRigSelection(cur);showRigPreview();playRigAction(name);
+      try{renderProduct();updateSteps();}catch(e){}};
+    menu.appendChild(b);
+  });
+  menu.appendChild(document.createElement("hr"));
+  const t=document.createElement("button");t.type="button";
+  t.innerHTML='<span class="tick">'+(sel[name].enabled?"✓":"")+"</span>使用此動作";
+  t.onclick=()=>{const cur=rigActionSelection(rig);cur[name].enabled=!cur[name].enabled;
+    saveRigSelection(cur);showRigPreview();try{renderProduct();updateSteps();}catch(e){}};
+  menu.appendChild(t);wrap.appendChild(menu);
 }
 let rigViewerLoaded = false;
 function showRigPreview() {
@@ -2969,58 +2995,27 @@ function showRigPreview() {
     };
     document.head.appendChild(sc);
   } else if (mv.getAttribute("src") !== firstVer.glb) mv.setAttribute("src", firstVer.glb);
-  /* 版本挑選列：每動作來源版本下拉＋使用開關 */
-  const panel = document.getElementById("rigVersionPanel");
-  panel.innerHTML = "";
-  panel.classList.toggle("show", vers.length > 1 || acts.length > 0);
-  acts.forEach(name => {
-    const row = document.createElement("div");
-    row.className = "rigVerRow" + (sel[name].enabled ? "" : " off");
-    const b = document.createElement("b"); b.textContent = name; row.appendChild(b);
-    const select = document.createElement("select");
-    select.setAttribute("aria-label", name + "來源版本");
-    vers.filter(v => (v.actions || acts).includes(name)).forEach(v => {
-      const o = document.createElement("option");
-      o.value = v.id; o.textContent = v.label || v.id;
-      if (v.id === sel[name].version) o.selected = true;
-      select.appendChild(o);
-    });
-    select.onchange = () => {
-      const cur = rigActionSelection(rig);
-      cur[name].version = select.value; cur[name].enabled = true;
-      saveRigSelection(cur); showRigPreview(); playRigAction(name);
-      try{renderProduct();updateSteps();}catch(e){}
-    };
-    row.appendChild(select);
-    const lab = document.createElement("label");
-    const chk = document.createElement("input");
-    chk.type = "checkbox"; chk.checked = sel[name].enabled;
-    chk.setAttribute("aria-label", "使用" + name);
-    chk.onchange = () => {
-      const cur = rigActionSelection(rig);
-      cur[name].enabled = chk.checked;
-      saveRigSelection(cur); showRigPreview();
-      try{renderProduct();updateSteps();}catch(e){}
-    };
-    lab.appendChild(chk); lab.appendChild(document.createTextNode("使用"));
-    row.appendChild(lab);
-    panel.appendChild(row);
-  });
   const bar = document.getElementById("rigActions");
   bar.innerHTML = "";
-  if (!enabled.length) {
-    const span = document.createElement("span");
-    span.textContent = "所有動作已停用，請在上方勾選「使用」";
-    span.style.cssText = "color:var(--ink-soft);font-size:14px;padding:6px";
+  acts.forEach(name => {
+    const wrap=document.createElement("span");
+    wrap.className="rigAct"+(sel[name].enabled?"":" off");
+    const btn=document.createElement("button");
+    btn.type="button";btn.textContent=name;btn.dataset.action=name;
+    if(name===first&&sel[name].enabled)btn.classList.add("on");
+    btn.onclick=()=>{closeRigMenus();if(sel[name].enabled)playRigAction(name);};
+    const caret=document.createElement("button");
+    caret.type="button";caret.className="rigCaret";caret.textContent="▾";
+    caret.setAttribute("aria-label",name+"版本與開關");caret.setAttribute("aria-haspopup","menu");
+    caret.onclick=e=>{e.stopPropagation();toggleRigMenu(wrap,name,rig,acts,vers);};
+    wrap.appendChild(btn);wrap.appendChild(caret);bar.appendChild(wrap);
+  });
+  if(!enabled.length){
+    const span=document.createElement("span");
+    span.textContent="所有動作已停用，點動作旁小三角重新啟用";
+    span.style.cssText="color:var(--ink-soft);font-size:14px;padding:6px;width:100%;text-align:center";
     bar.appendChild(span);
   }
-  enabled.forEach((name, i) => {
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.textContent = name; btn.dataset.action = name;
-    if (i === 0) btn.classList.add("on");
-    btn.onclick = () => playRigAction(name);
-    bar.appendChild(btn);
-  });
   mv.setAttribute("animation-name", first);
   wrap.classList.add("show");
 }
@@ -5971,11 +5966,11 @@ syncUI();
    製作端只標記 trashed 不刪檔；還原送 type=還原；永久刪除才送刪除單真刪。 */
 (function(){
 "use strict";
-const TRASH_KEY="handdrawn-trash-v1", PERM_KEY="handdrawn-perm-deleted-v1";
+const TRASH_KEY="handdrawn-trash-v1", PERM_KEY="handdrawn-perm-deleted-v1", RESTORED_KEY="handdrawn-restored-v1";
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let trash=load(TRASH_KEY,[]), perm=load(PERM_KEY,[]);
+let trash=load(TRASH_KEY,[]), perm=load(PERM_KEY,[]), restored=load(RESTORED_KEY,[]);
 let pending=null; /* {kind,scope,stage,asset,label,cascadeOptions,apply,confirmWord,permanent,item} */
 function persist(){save(TRASH_KEY,trash);save(PERM_KEY,perm);renderTrashCount();}
 function renderTrashCount(){const c=$("trashCount");if(!c)return;
@@ -6044,7 +6039,7 @@ function applyHiddenAssets(){
   /* 資料端 trashed_assets 為製作端已處理的軟刪標記，前台必須 honoring，
      否則新瀏覽器會顯示已刪資產、舊瀏覽器只靠 localStorage 兩邊不一致 */
   PROJECTS.forEach(p=>{(p.trashed_assets||[]).forEach(t=>{
-    if(t&&t.trashed)clearAssetLocal(p,{scope:"asset",asset:t.asset,
+    if(t&&t.trashed&&!restored.includes(t.trash_id))clearAssetLocal(p,{scope:"asset",asset:t.asset,
       variant_style:t.variant_style,cascade:false,deletedAt:t.deleted_at});});});
   trash.concat(perm).filter(t=>t.kind==="asset").forEach(t=>{
     const p=PROJECTS.find(x=>x.name===t.project);if(p)clearAssetLocal(p,t);});
@@ -6488,7 +6483,7 @@ function renderTrashList(){
       restore.disabled=true;
       try{
         await sendOrder("還原",item,{note:"自回收筒還原："+item.label+"。製作端取消 trashed 標記，不刪檔。"});
-        trash=trash.filter(t=>t.id!==item.id);persist();renderTrashList();
+        restored.push(item.id);save(RESTORED_KEY,restored);trash=trash.filter(t=>t.id!==item.id);persist();renderTrashList();
         setStatus("已還原「"+item.label+"」，重新整理載入資產中…","ok");
         setTimeout(()=>location.reload(),600);
       }catch(err){restore.disabled=false;
