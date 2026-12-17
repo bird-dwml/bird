@@ -2,7 +2,9 @@
    views=合翅列印版、viewsSpread=展翅綁骨版，兩組分開保存；每面為 {image,silhouette,depth}，剪影/深度圖為該面自動衍生，相容舊字串格式），
    頂層 portrait/silhouette/style 為舊欄位相容（= 第一個變體）。
    species：形態核對狀態與來源（自動接單查 Wiki 後填入 features/wiki/verified）。
-   qr：動畫觀看頁連結（未建置時 url 空字串、status 規劃中）。 */
+   qr：動畫觀看頁連結（未建置時 url 空字串、status 規劃中）。
+   trashed_assets：回收筒軟刪除標記（只標記不刪檔；還原單到達時移除對應條目與
+   rig/qr 物件內的 trashed/trash_id/deleted_at/orphan_downstream 欄位）。 */
 window.PROJECTS=[
  {name:"藍腹鷴",style:"natural-history",
   portrait:window.PHEASANT_PORTRAIT,original:window.PHEASANT_ORIGINAL,
@@ -44,8 +46,17 @@ window.PROJECTS=[
     features:["雌鳥型斑駁褐色（非雄鳥黑白灰）","頭頸淡皮黃色密布褐色縱紋、顏盤輪廓","飛羽灰褐色具深色橫帶、翼尖深色","尾褐色具深色橫帶","喙灰色、蠟膜與腳黃色","雙翼淺V形飛行姿態"],
     verified:true},
   animation_method:"external-3d-rig",
-  rig:{glb:"assets/harrier-rig.glb",actions:["待機","走路","游泳","理毛","拍翅","飛行"]},
-  qr:{url:"qr/harrier.html",status:"已建置",playback:"3d"}} ,
+  rig:{glb:"assets/harrier-rig.glb",actions:["待機","走路","游泳","理毛","拍翅","飛行"],
+    trashed:true,trash_id:"mxqvwutn5lmiw",deleted_at:"2026-12-17T01:32:28.811Z",orphan_downstream:true},
+  qr:{url:"qr/harrier.html",status:"已建置",playback:"3d",
+    trashed:true,trash_id:"mxqvwwgeszzs1",deleted_at:"2026-12-17T01:32:30.926Z",orphan_downstream:true},
+  trashed_assets:[
+    {asset:"sheet",stage:"animation",variant_style:"realistic-watercolor",trashed:true,
+     trash_id:"mxqvws3zg3rxe",deleted_at:"2026-12-17T01:32:25.295Z",cascade:false,orphan_downstream:true},
+    {asset:"rig",stage:"animation",variant_style:"realistic-watercolor",trashed:true,
+     trash_id:"mxqvwutn5lmiw",deleted_at:"2026-12-17T01:32:28.811Z",cascade:false,orphan_downstream:true},
+    {asset:"qr",stage:"animation",variant_style:"realistic-watercolor",trashed:true,
+     trash_id:"mxqvwwgeszzs1",deleted_at:"2026-12-17T01:32:30.926Z",cascade:false,orphan_downstream:true}]} ,
  {name:"東方白鸛",style:"chibi-figure-watercolor",
   portrait:window.STORK_PORTRAIT,original:window.STORK_ORIGINAL,
   originals:[{src:window.STORK_ORIGINAL,label:"IMG_1976.JPG",role:"main"},
