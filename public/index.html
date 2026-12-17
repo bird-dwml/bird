@@ -2436,6 +2436,9 @@ function assetValueForStyle(key, styleId, pose) {
     default: return "";
   }
 }
+function viewsCountForStyle(sid, pose) {
+  return ["viewFront","viewBack","viewSide"].filter(k => assetValueForStyle(k, sid, pose)).length;
+}
 function stageState(id) {
   /* 流程徽章只剩數字/分數：張數寫數字、多項用分數、未製作寫 0 */
   if (mode === "new") {
@@ -2452,8 +2455,10 @@ function stageState(id) {
     return [n + "/3", n === 3];
   }
   if (id === "views") {
+    /* 徽章不依賴目前選的姿勢：合翅/展翅兩組都算，取較完整的一組，
+       否則只有展翅版時初載入（預設合翅）會一直顯示 0，要點進去切姿勢才正確 */
     const sid = stageStyleId("views");
-    const n = ["viewFront","viewBack","viewSide"].filter(k => assetValueForStyle(k, sid, viewPose)).length;
+    const n = Math.max(viewsCountForStyle(sid, "folded"), viewsCountForStyle(sid, "spread"));
     return [n ? n + "/3" : "0", n === 3];
   }
   if (id === "animation") {
@@ -2582,6 +2587,13 @@ function setStage(id, keyOpt) {
     document.body.dataset.asset = "original";
     renderTabs(); renderTypeNav(); renderOrigThumbs(); updateSteps(); updateSummary();
     return;
+  }
+  if (id === "views" && mode === "edit" && proj) {
+    const sid = stageStyleId("views");
+    const other = viewPose === "spread" ? "folded" : "spread";
+    if (!viewsCountForStyle(sid, viewPose) && viewsCountForStyle(sid, other)) {
+      viewPose = other; syncViewPoseSeg();
+    }
   }
   const keys = st ? st.keys : ["portrait"];
   const key = (keyOpt && keys.includes(keyOpt)) ? keyOpt
@@ -3482,10 +3494,31 @@ function syncRestyleType() {
 /* 載入專案時四階段先各自以專案現有變體風格為起點，之後獨立切換互不影響 */
 function applyProjectStyle() {
   if (!proj) { refreshStyleOptions(); return; }
-  const v = projectVariants(proj)[Math.min(variantIdx, projectVariants(proj).length - 1)] || {};
-  const sid = v.style || proj.style || "natural-history";
-  if (STYLES.some(st => st.id === sid))
-    stageStyle = { original:sid, portrait:sid, views:sid, animation:sid, output:sid };
+  /* 載入/切專案時，各階段風格初值選「該階段資產最完整」的變體，
+     不要只看第一個變體，否則資產在其它風格的階段徽章初載入會顯示 0。
+     之後各階段仍可獨立切換，互不影響。 */
+  const vs = projectVariants(proj);
+  const base = (vs[Math.min(variantIdx, vs.length - 1)] || {}).style || proj.style || "natural-history";
+  const score = {
+    portrait: sid => ["portrait","silhouette","depth"].filter(k => assetValueForStyle(k, sid)).length,
+    views: sid => Math.max(viewsCountForStyle(sid, "folded"), viewsCountForStyle(sid, "spread")),
+    animation: sid => ["sheet","rig","qr"].filter(k => assetValueForStyle(k, sid)).length,
+    output: sid => PRODUCT_TYPES.filter(t => t.needs.every(k => !!assetValueForStyle(k, sid))).length
+  };
+  const pick = stage => {
+    let best = base, bestN = -1;
+    vs.forEach(v => { if (!v.style || !STYLES.some(st => st.id === v.style)) return;
+      const n = score[stage](v.style);
+      if (n > bestN || (n === bestN && v.style === base)) { best = v.style; bestN = n; } });
+    return best;
+  };
+  stageStyle = { original:base, portrait:pick("portrait"), views:pick("views"),
+                 animation:pick("animation"), output:pick("output") };
+  /* 三視圖姿勢初值選有資產的那組（只有展翅版就直接展翅，不要停在空的合翅） */
+  const vf = viewsCountForStyle(stageStyle.views, "folded");
+  const vsp = viewsCountForStyle(stageStyle.views, "spread");
+  viewPose = vsp > vf ? "spread" : "folded";
+  try { syncViewPoseSeg(); } catch (e) {}
   updateStyleDesc(); refreshStyleOptions();
 }
 
@@ -6559,6 +6592,7 @@ $("trashClose").onclick=()=>$("trashModal").classList.remove("open");
 $("trashModal").addEventListener("click",e=>{if(e.target.id==="trashModal")$("trashClose").click();});
 /* 初始化：套用已軟刪/永刪隱藏，監看階段變化更新刪除卡 */
 pruneStaleLocal();mergeServerTrash();applyHiddenAssets();applyHiddenProjects();persist();
+try{applyProjectStyle();}catch(e){} /* 隱藏資產清掉後重算各階段風格/姿勢初值，徽章才正確 */
 try{renderTabs();renderTypeNav();updateSteps();}catch(e){}
 if(proj&&hiddenProjects().has(proj.name)){
   const next=sel.options[0];
