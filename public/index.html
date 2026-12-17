@@ -737,6 +737,8 @@ body[data-viewkind="depth"] .transport .bgGroup{display:none}
 body[data-mode="edit"]:not([data-stage="portrait"]) #editModeCard{display:none !important}
 /* 立繪階段不勾動作：做動畫一律走流程 4 動畫階段 */
 body[data-mode="edit"][data-stage="portrait"] .actionsRow{display:none !important}
+/* 原圖/新製作第一步只製作立繪：不勾動作，動作到動畫階段才選 */
+body[data-mode="new"] .actionsRow,body[data-stage="original"] .actionsRow{display:none !important}
 body[data-stage="output"] #productCard{display:flex !important}
 body[data-stage="output"] #editModeCard,body[data-stage="output"] #mainCard,
 body[data-stage="output"] #assetActionCard,body[data-stage="output"] .submitBar{display:none !important}
@@ -1723,12 +1725,12 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
       </label>
     </section>
 
-    <section class="card grow" id="mainCard" aria-label="名稱風格與動作">
+    <section class="card grow" id="mainCard" aria-label="名稱與風格">
       <div class="cardHead">
         <span class="step" id="stepMain" data-stepnum>2</span>
-        <h2 data-mode-show="new">名稱、風格與動作</h2>
+        <h2 data-mode-show="new">名稱與風格</h2>
         <h2 data-mode-show="edit">批註與動作</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="名稱、風格與動作／批註與動作" data-body="新製作：填動物名、選立繪風格與想要的動作，可在批註說明補充特徵重點。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改；選「換風格重製」時在這裡挑新風格（立繪階段右欄風格下拉），寫批註後按「送出製作」。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="名稱與風格／批註與動作" data-body="新製作：填動物名、選立繪風格，可在批註說明補充特徵重點；第一步只製作立繪，動作到動畫階段才選。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改；選「換風格重製」時在這裡挑新風格（立繪階段右欄風格下拉），寫批註後按「送出製作」。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
         <button id="loadForEdit" class="tonal small" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           <span id="loadForEditLabel">批註編輯・立繪</span>
@@ -4347,7 +4349,7 @@ function buildSubmitMetadata() {
       (stageId === "views" ? "\n三視圖姿勢：" + viewPoseLabel() + "（pose=" + viewPose +
         "，資產欄位 " + viewsField() + "；修改後該面剪影與深度圖同步重新衍生）" : "") +
       ((stageId === "animation" && assetKey === "sheet") ? viewsReferenceNote() : ""),
-    actions: (derivedKind || (mode === "edit" && stageId === "portrait")) ? [] :
+    actions: (derivedKind || mode === "new" || stageId === "original" || (mode === "edit" && stageId === "portrait")) ? [] :
       [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
     stroke_count: derivedKind
       ? (annoAssetKey === derivedKind ? strokes.length : 0)
@@ -4735,7 +4737,7 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
     const title = "[" + metadata.type + "] " + project;
     const body = metadata.note + "\n\n立繪風格：" + metadata.style.label +
       (metadata.from_style ? "\n風格變更：" + metadata.from_style.label + " → " + metadata.style.label : "") +
-      "\n想要的動作：" + metadata.actions.join("、") +
+      (metadata.actions && metadata.actions.length ? "\n想要的動作：" + metadata.actions.join("、") : "") +
       (metadata.model_file ? "\n外部 3D 模型檔：" + metadata.model_file.name +
         "（" + metadata.model_file.format + "，" + metadata.model_file.size + " bytes）" +
         (metadata.model_file.parts ? "，分段路徑：" + metadata.model_file.parts.join("、") : "") +
@@ -5211,9 +5213,9 @@ function buildProduceMetadata(def) {
       " 形態特徵，核對結果填回專案 species 欄位。" +
       (document.getElementById("note").value.trim()
         ? "\n使用者批註：" + document.getElementById("note").value.trim() : ""),
-    actions: (() => { const picked =
+    actions: def.key === "sheet" ? (() => { const picked =
         [...checksBox.querySelectorAll("input:checked")].map(i => i.value);
-      return picked.length ? picked : ACTIONS.slice(); })(),
+      return picked.length ? picked : ACTIONS.slice(); })() : [],
     originals: originalsMetadata(),
     stroke_count: (img && annoMatchesProduceDef(def)) ? strokes.length : 0,
     annotation_base: (img && annoMatchesProduceDef(def) && strokes.length) ? "portrait" : undefined,

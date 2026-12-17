@@ -487,7 +487,7 @@ export default async function handler(req, res) {
             ? "（展翅・綁骨版，資產欄位 viewsSpread；翅膀完全展開與身體分離、中性姿勢、整組一張生成裁三面、每面衍生剪影+深度）"
             : "（合翅・列印版，資產欄位 views；翅膀收摺站立、整組一張生成裁三面、每面衍生剪影+深度）")]
         : []),
-      "想要的動作：" + ((metadata.actions || []).join("、") || "未指定"),
+      ...((metadata.actions || []).length ? ["想要的動作：" + metadata.actions.join("、")] : []),
       ...(modelInfo ? ["外部 3D 模型檔：" + modelInfo.name + "（" +
         modelInfo.format.toUpperCase() +
         (modelInfo.size ? "，" + modelInfo.size + " bytes" : "") + "）",
