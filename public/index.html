@@ -1325,7 +1325,14 @@ button.mark{padding:0;min-height:42px}
 #rigActions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:10px 12px 12px}
 #rigActions button{min-height:34px;padding:6px 16px;border-radius:999px;font-family:var(--font-title);font-weight:900;background:var(--white);color:var(--ink-soft);border:1.5px solid var(--check-line);cursor:pointer}
 #rigActions button.on{background:var(--pink-deep);color:var(--on-dark);border-color:var(--pink-deep)}
-#rigHint{text-align:center;font-size:12px;color:var(--ink-soft);padding:0 12px 8px}
+#rigHint{text-align:center;font-size:12px;color:var(--ink-soft);padding:0 12px 4px}
+#rigVersionPanel{display:none;flex-wrap:wrap;gap:6px;justify-content:center;padding:4px 10px 2px}
+#rigVersionPanel.show{display:flex}
+.rigVerRow{display:flex;align-items:center;gap:5px;white-space:nowrap;background:var(--white);border:1.5px solid var(--check-line);border-radius:999px;padding:3px 8px 3px 12px;font-size:13px}
+.rigVerRow.off{opacity:.45}
+.rigVerRow b{font-family:var(--font-title)}
+.rigVerRow select{font:inherit;font-size:13px;border:1px solid var(--check-line);border-radius:999px;padding:2px 6px;background:var(--white);color:var(--ink)}
+.rigVerRow label{display:flex;align-items:center;gap:3px;cursor:pointer;color:var(--ink-soft)}
 body[data-asset="rig"] .transport .playGroup,body[data-asset="rig"] .transport .fpsGroup,body[data-asset="rig"] #actionSel{display:none !important}
 #driveLinkHint.ok{color:#186e42}
 /* 舞台已上傳模型資訊卡（不假裝 3D 預覽） */
@@ -1631,7 +1638,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
       <div id="modelStageCard" aria-live="polite"><div class="mCard"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="mName" id="modelStageName"></span><span class="mMeta" id="modelStageMeta"></span><span class="mNote">外部 3D 模型已備妥，送出後製作端綁骨製作動畫；完成後 QR 觀看頁播放 3D 動畫。</span></div></div>
-      <div id="rigWrap" aria-label="綁骨 3D 預覽"><model-viewer id="rigViewer" draco-decoder-location="assets/draco/" alt="綁骨 3D 模型" camera-controls auto-rotate auto-rotate-delay="4000" rotation-per-second="18deg" shadow-intensity="0.7" exposure="1.05" autoplay></model-viewer><div id="rigHint">拖曳旋轉・滾輪／雙指縮放・點下方按鈕切換動作</div><div id="rigActions" role="group" aria-label="綁骨動作"></div></div>
+      <div id="rigWrap" aria-label="綁骨 3D 預覽"><model-viewer id="rigViewer" draco-decoder-location="assets/draco/" alt="綁骨 3D 模型" camera-controls auto-rotate auto-rotate-delay="4000" rotation-per-second="18deg" shadow-intensity="0.7" exposure="1.05" autoplay></model-viewer><div id="rigHint">拖曳旋轉・滾輪／雙指縮放・點下方按鈕切換動作；每動作可挑來源版本，不需要的關閉「使用」</div><div id="rigVersionPanel" aria-label="動作版本挑選"></div><div id="rigActions" role="group" aria-label="綁骨動作"></div></div>
       <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
         <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div></div></div>
     <div class="transport">
@@ -1901,7 +1908,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 <script src="assets/stork-original-data.js"></script>
 <script src="assets/stork-silhouette-data.js"></script>
 <script src="assets/stork-depth-data.js"></script>
-<script src="assets/projects-data.js?v=20261217-rigfix"></script>
+<script src="assets/projects-data.js?v=20261217-rigversions"></script>
 <script>
 "use strict";
 /* ---------- 已完成專案與預覽 ---------- */
@@ -2459,7 +2466,12 @@ function stageState(id) {
   if (id === "animation") {
     /* 抽幀／綁骨／QR 三種類分開計，依動畫階段所選風格 */
     const sid = stageStyleId("animation");
-    const n = ["sheet","rig","qr"].filter(k => assetValueForStyle(k, sid)).length;
+    const n = ["sheet","rig","qr"].filter(k => {
+      if (!assetValueForStyle(k, sid)) return false;
+      if (k === "rig") { const idx = variantIndexForStyle(sid);
+        const r = idx >= 0 ? variantRig(proj, projectVariants(proj)[idx]) : null;
+        return r ? rigEnabledActions(r).length > 0 : false; }
+      return true; }).length;
     return [n ? n + "/3" : "0", n === 3];
   }
   if (id === "output") {
@@ -2874,11 +2886,59 @@ function assetStatusText() {
     : "QR 觀看頁規劃中：動畫（影片抽幀或 3D 綁骨）完成後建置，3D 綁骨完成後觀看頁播放 3D 動畫。";
   return "尚未送出。";
 }
+
+/* ===== 綁骨多版本：每動作挑來源版本＋啟用開關 =====
+   rig.versions[] 保留多份 GLB；rig.actionSelection 為預設挑選，
+   使用者調整存 localStorage 並經 /api/submit 寫回 assets/rig-selections.json，
+   QR 頁讀同一份設定同步（部署後生效）。 */
+function rigVersions(rig){
+  if(rig&&Array.isArray(rig.versions)&&rig.versions.length)return rig.versions;
+  return rig&&rig.glb?[{id:"default",label:"預設版",glb:rig.glb,actions:rig.actions||ACTIONS}]:[];
+}
+function rigSelectionKey(){return "rigActionSelection:"+(proj?proj.name:"")+":"+(currentVariantSafe().style||"");}
+function rigActionSelection(rig){
+  const vers=rigVersions(rig), acts=(rig&&rig.actions&&rig.actions.length)?rig.actions:ACTIONS;
+  let saved=null; try{saved=JSON.parse(localStorage.getItem(rigSelectionKey())||"null");}catch(e){}
+  const out={};
+  acts.forEach(a=>{
+    const d=(rig&&rig.actionSelection&&rig.actionSelection[a])||{};
+    const v=(saved&&saved[a])||d;
+    const ver=vers.find(x=>x.id===v.version&&(x.actions||acts).includes(a))
+      ||vers.find(x=>(x.actions||acts).includes(a))||vers[0];
+    out[a]={version:ver?ver.id:"",enabled:v.enabled!==false};
+  });
+  return out;
+}
+function rigEnabledActions(rig){
+  const sel=rigActionSelection(rig);
+  return ((rig&&rig.actions)||ACTIONS).filter(a=>sel[a]&&sel[a].enabled);
+}
+let rigSaveTimer=null;
+function saveRigSelection(sel){
+  try{localStorage.setItem(rigSelectionKey(),JSON.stringify(sel));}catch(e){}
+  clearTimeout(rigSaveTimer);
+  rigSaveTimer=setTimeout(async()=>{
+    try{await postSubmit({rig_selection:{project:proj.name,
+      style:currentVariantSafe().style||"",selection:sel}});
+      setStatus("動作版本挑選已儲存，QR 頁部署後同步。","ok");
+    }catch(err){setStatus("挑選已存本機，同步 QR 失敗："+err.message,"err");}
+  },600);
+}
+function playRigAction(name){
+  const rig=currentRig(), vers=rigVersions(rig), sel=rigActionSelection(rig);
+  const ver=vers.find(x=>x.id===(sel[name]||{}).version)||vers[0];
+  const mv=document.getElementById("rigViewer");
+  if(ver&&mv.getAttribute("src")!==ver.glb)mv.setAttribute("src",ver.glb);
+  mv.setAttribute("animation-name",name); mv.animationName=name; mv.currentTime=0;
+  if(mv.play)mv.play();
+  document.querySelectorAll("#rigActions button").forEach(b=>
+    b.classList.toggle("on",b.dataset.action===name));
+}
 let rigViewerLoaded = false;
 function showRigPreview() {
   const wrap = document.getElementById("rigWrap");
-  const glb = proj && (currentRig()||{}).glb;
-  if (!glb) {
+  const rig = currentRig(), vers = rigVersions(rig);
+  if (!vers.length) {
     wrap.classList.remove("show");
     showEmptyAsset("綁骨 3D・尚未製作",
       "按右欄「開啟我的 Google Drive 資料夾」把 GLB / FBX 模型上傳進去，寫批註、勾動作後按「送出製作」送出綁骨單；送出時會檢查資料夾是否有新增模型。完成後這裡可直接播放 GLB 並切換動作。");
@@ -2886,6 +2946,11 @@ function showRigPreview() {
   }
   hideEmptyAsset();
   const mv = document.getElementById("rigViewer");
+  const sel = rigActionSelection(rig);
+  const acts = (rig.actions && rig.actions.length) ? rig.actions : ACTIONS;
+  const enabled = acts.filter(a => sel[a].enabled);
+  const first = enabled[0] || acts[0];
+  const firstVer = vers.find(x => x.id === sel[first].version) || vers[0];
   if (!rigViewerLoaded) {
     rigViewerLoaded = true;
     const sc = document.createElement("script");
@@ -2895,25 +2960,64 @@ function showRigPreview() {
       await customElements.whenDefined("model-viewer");
       const MV = customElements.get("model-viewer");
       if (MV) MV.dracoDecoderLocation = "assets/draco/";
-      if (mv.getAttribute("src") !== glb) mv.setAttribute("src", glb);
+      if (mv.getAttribute("src") !== firstVer.glb) mv.setAttribute("src", firstVer.glb);
+      mv.setAttribute("animation-name", first);
     };
     document.head.appendChild(sc);
-  } else if (mv.getAttribute("src") !== glb) mv.setAttribute("src", glb);
-  const acts = ((currentRig()||{}).actions && currentRig().actions.length) ? currentRig().actions : ACTIONS;
+  } else if (mv.getAttribute("src") !== firstVer.glb) mv.setAttribute("src", firstVer.glb);
+  /* 版本挑選列：每動作來源版本下拉＋使用開關 */
+  const panel = document.getElementById("rigVersionPanel");
+  panel.innerHTML = "";
+  panel.classList.toggle("show", vers.length > 1 || acts.length > 0);
+  acts.forEach(name => {
+    const row = document.createElement("div");
+    row.className = "rigVerRow" + (sel[name].enabled ? "" : " off");
+    const b = document.createElement("b"); b.textContent = name; row.appendChild(b);
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", name + "來源版本");
+    vers.filter(v => (v.actions || acts).includes(name)).forEach(v => {
+      const o = document.createElement("option");
+      o.value = v.id; o.textContent = v.label || v.id;
+      if (v.id === sel[name].version) o.selected = true;
+      select.appendChild(o);
+    });
+    select.onchange = () => {
+      const cur = rigActionSelection(rig);
+      cur[name].version = select.value; cur[name].enabled = true;
+      saveRigSelection(cur); showRigPreview(); playRigAction(name);
+      try{renderProduct();updateSteps();}catch(e){}
+    };
+    row.appendChild(select);
+    const lab = document.createElement("label");
+    const chk = document.createElement("input");
+    chk.type = "checkbox"; chk.checked = sel[name].enabled;
+    chk.setAttribute("aria-label", "使用" + name);
+    chk.onchange = () => {
+      const cur = rigActionSelection(rig);
+      cur[name].enabled = chk.checked;
+      saveRigSelection(cur); showRigPreview();
+      try{renderProduct();updateSteps();}catch(e){}
+    };
+    lab.appendChild(chk); lab.appendChild(document.createTextNode("使用"));
+    row.appendChild(lab);
+    panel.appendChild(row);
+  });
   const bar = document.getElementById("rigActions");
   bar.innerHTML = "";
-  acts.forEach((name, i) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = name;
-    if (i === 0) { b.classList.add("on"); mv.setAttribute("animation-name", name); }
-    b.onclick = () => {
-      bar.querySelectorAll("button").forEach(x => x.classList.remove("on"));
-      b.classList.add("on");
-      mv.animationName = name; mv.currentTime = 0;
-      if (mv.play) mv.play();
-    };
-    bar.appendChild(b);
+  if (!enabled.length) {
+    const span = document.createElement("span");
+    span.textContent = "所有動作已停用，請在上方勾選「使用」";
+    span.style.cssText = "color:var(--ink-soft);font-size:14px;padding:6px";
+    bar.appendChild(span);
+  }
+  enabled.forEach((name, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = name; btn.dataset.action = name;
+    if (i === 0) btn.classList.add("on");
+    btn.onclick = () => playRigAction(name);
+    bar.appendChild(btn);
   });
+  mv.setAttribute("animation-name", first);
   wrap.classList.add("show");
 }
 function showAssetKey() {
@@ -4819,7 +4923,8 @@ function renderProduct() {
     mx.appendChild(card);
   };
   PRODUCT_TYPES.forEach(t => {
-    const missing = t.needs.filter(k => !assetValue(k));
+    const missing = t.needs.filter(k => !assetValue(k) ||
+      (k === "rig" && currentRig() && rigEnabledActions(currentRig()).length === 0));
     const uses = t.needs.map(k => {
       const d = ASSET_DEFS.find(a => a.key === k);
       return d.label + "：" + d.use;
@@ -4838,6 +4943,12 @@ function renderProduct() {
           if (key === "qr" && !val) state = currentQr().status || "規劃中";
           if (key === "qr" && val && currentQr().playback === "3d") state = "已有（3D）";
           if (key === "sheet" && val && proj.animation_method === "external-3d-rig") state = "已有（3D 綁骨）";
+          if (key === "rig" && val && currentRig()) {
+            const en = rigEnabledActions(currentRig()).length;
+            const tot = (currentRig().actions || ACTIONS).length;
+            state = en ? "已有（" + rigVersions(currentRig()).length + " 版本・啟用 " + en + "/" + tot + "）"
+                       : "動作全停用";
+          }
           row.innerHTML = iconSpan(def.key, true) +
             '<span class="cAsset">' + def.label + "</span>" +
             '<span class="cStateChip">' + state + "</span>" +

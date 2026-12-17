@@ -133,6 +133,46 @@ export default async function handler(req, res) {
     }
   }
 
+  /* 動作版本挑選同步：工作台每動作選來源版本＋啟用開關，寫回
+     public/assets/rig-selections.json，QR 頁讀同一份（部署後生效）。 */
+  if (body.rig_selection) {
+    const rs = body.rig_selection;
+    const project = String(rs.project || "").slice(0, 60);
+    const style = String(rs.style || "").slice(0, 60);
+    const sel = rs.selection;
+    if (!project || !sel || typeof sel !== "object" || Array.isArray(sel))
+      return res.status(400).json({ error: "rig_selection 參數不正確" });
+    const clean = {};
+    for (const [action, v] of Object.entries(sel).slice(0, 24)) {
+      if (!v || typeof v !== "object") continue;
+      clean[String(action).slice(0, 20)] = {
+        version: String(v.version || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40),
+        enabled: v.enabled !== false };
+    }
+    if (!Object.keys(clean).length)
+      return res.status(400).json({ error: "rig_selection 無有效動作" });
+    try {
+      const path = "public/assets/rig-selections.json";
+      let existing = {}, sha;
+      try {
+        const cur = await gh("/repos/" + owner + "/" + repo + "/contents/" + path +
+          "?ref=" + encodeURIComponent(branch), token);
+        sha = cur.sha;
+        existing = JSON.parse(Buffer.from(cur.content || "", "base64").toString("utf8"));
+      } catch (e) { /* 檔案不存在則新建 */ }
+      existing[project + "|" + style] = clean;
+      const content = Buffer.from(JSON.stringify(existing, null, 2) + "\n", "utf8")
+        .toString("base64");
+      await gh("/repos/" + owner + "/" + repo + "/contents/" + path, token,
+        { method: "PUT", body: JSON.stringify({
+          message: "rig: 動作版本挑選 " + project, content, branch,
+          ...(sha ? { sha } : {}) }) });
+      return res.status(200).json({ ok: true, selection: clean });
+    } catch (err) {
+      return res.status(502).json({ error: "儲存動作版本挑選失敗：" + err.message });
+    }
+  }
+
   const commitFile = async (path, message, contentB64) => {
     const put = await gh(
       "/repos/" + owner + "/" + repo + "/contents/" +
