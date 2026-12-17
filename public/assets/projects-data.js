@@ -6,7 +6,7 @@
    trashed_assets：回收筒軟刪除標記（只標記不刪檔；還原單到達時移除對應條目與
    rig/qr 物件內的 trashed/trash_id/deleted_at/orphan_downstream 欄位）。 */
 window.PROJECTS=[
- {name:"藍腹鷴",trashed:true,trash_id:"mxr8l1addp8d7",deleted_at:"2026-12-17T07:27:12.325Z",style:"natural-history",
+ {name:"藍腹鷴",trashed:true,trash_id:"mxr9oa9vj14mv",deleted_at:"2026-12-17T07:57:43.555Z",style:"natural-history",
   portrait:window.PHEASANT_PORTRAIT,original:window.PHEASANT_ORIGINAL,
   originals:[{src:window.PHEASANT_ORIGINAL,label:"主圖",role:"main"}],
   silhouette:window.PHEASANT_SILHOUETTE,sheet:"",
@@ -16,7 +16,7 @@ window.PROJECTS=[
     views:{front:"",back:"",side:""},viewsSpread:{front:"",back:"",side:""}}],
   species:{scientific:"Lophura swinhoii",wiki:"",features:[],verified:false},
   qr:{url:"",status:"規劃中"}},
- {name:"小水鴨",trashed:true,trash_id:"mxr8l7zp5gke6",deleted_at:"2026-12-17T07:27:21.013Z",style:"natural-history",
+ {name:"小水鴨",trashed:true,trash_id:"mxr9oev5wyedr",deleted_at:"2026-12-17T07:57:49.505Z",style:"natural-history",
   portrait:window.TEAL_PORTRAIT,original:window.TEAL_ORIGINAL,
   originals:[{src:window.TEAL_ORIGINAL,label:"主圖",role:"main"}],
   silhouette:window.TEAL_SILHOUETTE,sheet:window.HANDDRAWN_SHEET,
