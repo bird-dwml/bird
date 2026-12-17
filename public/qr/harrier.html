@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>東方澤鵟・3D 動畫</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:"Noto Sans TC",system-ui,sans-serif;background:linear-gradient(160deg,#f6efe3,#e9f0e4);color:#33402f}
+  body{display:flex;flex-direction:column}
+  header{padding:18px 20px 6px;text-align:center}
+  h1{margin:0;font-size:26px;letter-spacing:.08em}
+  p{margin:6px 0 0;font-size:14px;color:#6b7a63}
+  model-viewer{flex:1;width:100%;min-height:0;--poster-color:transparent}
+  #actions{display:flex;gap:10px;justify-content:center;padding:14px 16px 22px;flex-wrap:wrap}
+  #actions button{min-height:44px;padding:10px 28px;border-radius:999px;border:1.5px solid #b9c8ad;background:#fff;color:#43513c;font-size:17px;font-weight:700;cursor:pointer}
+  #actions button.on{background:#5d7a4e;border-color:#5d7a4e;color:#fff}
+</style>
+<script type="module" src="../assets/model-viewer.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>東方澤鵟</h1>
+  <p><i>Circus spilonotus</i>・拖曳旋轉、雙指縮放</p>
+</header>
+<model-viewer id="mv" src="../assets/harrier-rig-spread.glb" alt="東方澤鵟 3D 綁骨動畫"
+  camera-controls auto-rotate autoplay animation-name="飛行"
+  shadow-intensity="0.6" exposure="1.05"></model-viewer>
+<div id="actions"></div>
+<script>
+  const ACTIONS = ["拍翅", "飛行"];
+  const VERSIONS = { spread: "../assets/harrier-rig-spread.glb" };
+  const mv = document.getElementById("mv");
+  const bar = document.getElementById("actions");
+  let selection = {};
+  ACTIONS.forEach(a => selection[a] = { version: "spread", enabled: true });
+
+  function play(name) {
+    const v = selection[name] || {};
+    const glb = VERSIONS[v.version] || VERSIONS.spread;
+    if (mv.getAttribute("src") !== glb) mv.setAttribute("src", glb);
+    mv.setAttribute("animation-name", name);
+    mv.animationName = name;
+    mv.currentTime = 0;
+    if (mv.play) mv.play();
+    bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.action === name));
+  }
+  function render() {
+    bar.innerHTML = "";
+    const enabled = ACTIONS.filter(a => selection[a].enabled !== false);
+    enabled.forEach(name => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = name; b.dataset.action = name;
+      b.onclick = () => play(name);
+      bar.appendChild(b);
+    });
+    if (enabled.length) play(enabled.includes("飛行") ? "飛行" : enabled[0]);
+  }
+  customElements.whenDefined("model-viewer").then(async () => {
+    const MV = customElements.get("model-viewer");
+    if (MV) MV.dracoDecoderLocation = "../assets/draco/";
+    try {
+      const r = await fetch("../assets/rig-selections.json", { cache: "no-cache" });
+      if (r.ok) {
+        const all = await r.json();
+        const saved = all["東方澤鵟|natural-history"];
+        if (saved) ACTIONS.forEach(a => { if (saved[a]) selection[a] = saved[a]; });
+      }
+    } catch (e) { /* 無挑選設定時用預設 */ }
+    render();
+  });
+</script>
+</body>
+</html>
