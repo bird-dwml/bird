@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "project": "東方白鸛",
+    "base_project": "東方白鸛",
+    "type": "刪除專案",
+    "scope": "project",
+    "stage": "project",
+    "cascade": true,
+    "trash_id": "mxr9pln1qv0n2",
+    "deleted_at": "2026-12-17T07:58:44.941Z",
+    "style": {
+      "id": "natural-history",
+      "label": "手繪自然史（預設）"
+    },
+    "species": {
+      "scientific": "Ciconia boyciana",
+      "wiki": "https://en.wikipedia.org/wiki/Oriental_stork",
+      "features": [
+        "全身白色（頭、頸、胸、腹、翼覆羽）",
+        "黑色飛羽集中於摺翼後半與尾端，黑白強烈對比",
+        "喙黑色、長直而尖（非紅喙）",
+        "眼周紅色裸皮、虹膜淡粉白",
+        "下頸長矛狀蓬鬆羽",
+        "腳鮮紅色"
+      ],
+      "verified": true
+    },
+    "note": "永久刪除（回收筒）：專案「東方白鸛」。製作端請真刪：移除 projects-data 該專案與其全部資產檔、index.html 對應 script。",
+    "actions": [],
+    "stroke_count": 0,
+    "submitted_at": "2026-12-17T07:58:54.573Z",
+    "image_path": "inbox/2026-12-17T07-58-55-402Z-project-delete.json",
+    "image_paths": [
+      "inbox/2026-12-17T07-58-55-402Z-project-delete.json"
+    ],
+    "images": []
+  }
+}
