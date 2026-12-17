@@ -1,0 +1,52 @@
+{
+  "metadata": {
+    "project": "東方澤鵟",
+    "base_project": "東方澤鵟",
+    "type": "外部3D綁骨動畫",
+    "asset": "sheet",
+    "animation_method": "external-3d-rig",
+    "model_file": {
+      "name": "20261217213429_f56a18a2.fbx",
+      "size": 56145900,
+      "updated": 1797514541143,
+      "format": "fbx",
+      "source": "google-drive-folder",
+      "drive_folder": true
+    },
+    "variant_style": "natural-history",
+    "style": {
+      "id": "natural-history",
+      "label": "手繪自然史（預設）",
+      "form": "寫實",
+      "medium": "水彩＋色鉛筆",
+      "prompt": "手繪自然史插畫風：水彩與色鉛筆質感、細緻柔和的深褐色輪廓（不用粗黑邊）、低飽和自然色、細密排線與層疊暈染、暖象牙紙面感、物種辨識特徵精確寫實比例"
+    },
+    "species": {
+      "scientific": "Circus spilonotus",
+      "wiki": "https://zh.wikipedia.org/wiki/%E7%99%BD%E8%85%B9%E9%B9%9E",
+      "features": [
+        "雌鳥型：奶油色頭頂帶褐色縱紋、顏盤輪廓",
+        "深褐色虹膜、灰黑鉤喙、黃色蠟膜",
+        "背與翼覆羽紅褐色帶淡色斑駁",
+        "飛羽淡灰褐帶深色橫帶、翼尖深褐黑指狀分叉",
+        "白腰（尾上覆羽白色）",
+        "尾淡灰褐帶多道深色橫帶",
+        "腳黃色"
+      ],
+      "verified": true
+    },
+    "note": "外部 3D 綁骨動畫：模型檔在 Google Drive 資料夾（送出時後端已檢查為新增模型），請先下載校驗後以 Blender 減面綁骨製作勾選動作，形態特徵查 Wiki 核對，並直接讀專案資產庫的立繪與視圖對照（本單不附參考圖）；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。",
+    "actions": [
+      "拍翅",
+      "飛行"
+    ],
+    "stroke_count": 0,
+    "submitted_at": "2026-12-17T13:37:58.653Z",
+    "image_path": "inbox/2026-12-17T13-37-59-966Z-project-order.json",
+    "image_url": "",
+    "image_paths": [],
+    "images": []
+  },
+  "issue_number": 60,
+  "issue_url": "https://github.com/bird-dwml/bird/issues/60"
+}
