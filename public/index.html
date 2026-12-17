@@ -1569,7 +1569,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
   background:var(--card-hi);border:1px solid var(--line);color:var(--pink-deep);box-shadow:var(--shadow-soft)}
 #lockBtn:hover{border-color:var(--pink-deep)}
 </style>
-<script>try{var t=localStorage.getItem("handdrawn-theme");if(t&&t!=="macaron")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("handdrawn-theme");if(t){if(t!=="macaron")document.documentElement.dataset.theme=t}else{document.documentElement.dataset.theme="forest"}}catch(e){document.documentElement.dataset.theme="forest"}</script>
 </head>
 <body data-mode="edit" data-asset="portrait" data-stage="portrait">
 <div id="pwGate" role="dialog" aria-modal="true" aria-label="密碼驗證">
