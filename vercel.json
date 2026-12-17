@@ -1,3 +1,1 @@
-{
-  "ignoreCommand": "git diff --name-only HEAD^ HEAD > /tmp/changed.txt 2>/dev/null || exit 1; if [ -s /tmp/changed.txt ] && ! grep -qv '^inbox/' /tmp/changed.txt; then echo 'only inbox/ changes (uploads/orders), skip deployment to save daily build quota'; exit 0; fi; exit 1"
-}
+{"headers":[{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/"},{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/index.html"},{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/assets/(.*)-data.js"},{"headers":[{"key":"Cache-Control","value":"no-cache, must-revalidate"}],"source":"/assets/rig-selections.json"}],"ignoreCommand":"git diff --name-only HEAD^ HEAD > /tmp/changed.txt 2>/dev/null || exit 1; if [ -s /tmp/changed.txt ] && ! grep -qv '^inbox/' /tmp/changed.txt; then echo 'only inbox/ changes (uploads/orders), skip deployment to save daily build quota'; exit 0; fi; exit 1"}

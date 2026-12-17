@@ -5969,6 +5969,28 @@ function mergeServerTrash(){
   });
   trash.sort((a,b)=>Date.parse(b.deletedAt||0)-Date.parse(a.deletedAt||0));
 }
+/* 本機殘留自動清理：專案已永久刪除（不在 projects-data）後，
+   回收/永刪/還原紀錄、背景上傳暫存、rig 暫存都成孤兒，載入時自動清掉，
+   避免徽章數字殘留、還原送出不存在的專案。projects-data 載入失敗（非陣列）時不清，
+   以免網路問題誤刪紀錄；空陣列代表真的全刪完，照清。 */
+function pruneStaleLocal(){
+  if(!Array.isArray(window.PROJECTS))return;
+  const names=new Set(PROJECTS.map(p=>p.name));
+  const alive=t=>!!(t&&names.has(t.project));
+  trash=trash.filter(alive); perm=perm.filter(alive);
+  const ids=new Set();
+  PROJECTS.forEach(p=>{ if(p.trash_id)ids.add(p.trash_id);
+    (p.trashed_assets||[]).forEach(t=>{if(t&&t.trash_id)ids.add(t.trash_id);}); });
+  restored=restored.filter(id=>ids.has(id));
+  save(RESTORED_KEY,restored);
+  try{ const store=JSON.parse(localStorage.getItem("handdrawn-bg-originals-v1")||"{}");
+    Object.keys(store).forEach(k=>{
+      if(k.indexOf("edit:")===0&&!names.has(k.slice(5)))delete store[k]; });
+    localStorage.setItem("handdrawn-bg-originals-v1",JSON.stringify(store)); }catch(e){}
+  try{ Object.keys(localStorage).forEach(k=>{
+    if(k.indexOf("rigLastModel:")===0&&!names.has(k.slice(13)))
+      localStorage.removeItem(k); }); }catch(e){}
+}
 function renderTrashCount(){const c=$("trashCount");if(!c)return;
   c.textContent=trash.length;c.style.display=trash.length?"block":"none";}
 function hiddenProjects(){return new Set(trash.filter(t=>t.kind==="project").map(t=>t.project)
@@ -6500,7 +6522,7 @@ $("trashBtn").onclick=()=>{renderTrashList();$("trashModal").classList.add("open
 $("trashClose").onclick=()=>$("trashModal").classList.remove("open");
 $("trashModal").addEventListener("click",e=>{if(e.target.id==="trashModal")$("trashClose").click();});
 /* 初始化：套用已軟刪/永刪隱藏，監看階段變化更新刪除卡 */
-mergeServerTrash();applyHiddenAssets();applyHiddenProjects();persist();
+pruneStaleLocal();mergeServerTrash();applyHiddenAssets();applyHiddenProjects();persist();
 try{renderTabs();renderTypeNav();updateSteps();}catch(e){}
 if(proj&&hiddenProjects().has(proj.name)){
   const next=sel.options[0];
