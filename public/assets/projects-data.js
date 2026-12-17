@@ -6,7 +6,7 @@
    trashed_assets：回收筒軟刪除標記（只標記不刪檔；還原單到達時移除對應條目與
    rig/qr 物件內的 trashed/trash_id/deleted_at/orphan_downstream 欄位）。 */
 window.PROJECTS=[
- {name:"東方澤鵟",style:"natural-history",updated_at:"2026-12-17T12:23:57.658Z",
+ {name:"東方澤鵟",trashed:true,trash_id:"mxrmhbalrpgq6",deleted_at:"2026-12-17T13:56:13.293Z",style:"natural-history",updated_at:"2026-12-17T12:23:57.658Z",
   portrait:window.HARRIER_PORTRAIT,original:window.HARRIER_ORIGINAL2,
   originals:[
              {src:window.HARRIER_ORIGINAL2,label:"澤鵟DVW_7503.JPG",role:"main"},
