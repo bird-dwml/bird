@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>東方澤鵟・3D 動畫</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232e5a4c'/%3E%3Cpath d='M20 4c-6 0-12 5-13 13 8-1 13-7 13-13Z' fill='%23f6efe3'/%3E%3C/svg%3E">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;font-family:"Noto Sans TC",system-ui,sans-serif;background:linear-gradient(160deg,#f6efe3,#e9f0e4);color:#33402f}
@@ -54,7 +55,17 @@
       b.onclick = () => play(name);
       bar.appendChild(b);
     });
-    if (enabled.length) play(enabled.includes("飛行") ? "飛行" : enabled[0]);
+    if (enabled.length) {
+      mv.setAttribute("autoplay", ""); mv.setAttribute("auto-rotate", "");
+      play(enabled.includes("飛行") ? "飛行" : enabled[0]);
+    } else {
+      mv.removeAttribute("autoplay"); mv.removeAttribute("auto-rotate");
+      if (mv.pause) mv.pause();
+      const msg = document.createElement("p");
+      msg.textContent = "所有動作已停用";
+      msg.style.cssText = "color:#6b7a63;font-size:15px;margin:0";
+      bar.appendChild(msg);
+    }
   }
   customElements.whenDefined("model-viewer").then(async () => {
     const MV = customElements.get("model-viewer");

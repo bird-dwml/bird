@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>手繪動物動畫工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232e5a4c'/%3E%3Cpath d='M20 4c-6 0-12 5-13 13 8-1 13-7 13-13Z' fill='%23f6efe3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
@@ -1591,6 +1592,176 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 #lockBtn{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;cursor:pointer;
   background:var(--card-hi);border:1px solid var(--line);color:var(--pink-deep);box-shadow:var(--shadow-soft)}
 #lockBtn:hover{border-color:var(--pink-deep)}
+
+/* ===== Debug 修復最終覆寫層（2026-12-17） ===== */
+.layout{grid-template-columns:minmax(0,1.7fr) minmax(0,5.5fr) minmax(0,2.9fr);max-width:1760px}
+button.filled{background:#2e5a4c;color:#fff;box-shadow:0 6px 16px -6px rgba(46,90,76,.55)}
+button.filled:hover{background:#244a3e;color:#fff}
+#tabs button.on,.segmented button.on,.checks label:has(input:checked),
+#rigActions button.on{background:#2e5a4c;color:#fff;border-color:#2e5a4c}
+.styleStageSel{background:var(--mint-soft);color:var(--mint-ink);border-color:var(--mint-line)}
+.currentStyle{background:var(--mint-soft);border-color:var(--mint-line)}
+.currentStyle strong{color:var(--mint-ink)}
+select,button,#tabs button,.segmented button,.checks label{font-family:var(--font-body)}
+#tabs button.on,.segmented button.on,.checks label:has(input:checked),
+button.filled,button.tonal,button.outlined{font-family:var(--font-body);font-weight:700}
+.infoBtn,.accHead .infoBtn,.checkRow .infoBtn,.field>span .infoBtn{
+  width:30px;height:30px;min-height:30px}
+.infoBtn svg{width:14px;height:14px}
+#infoPop{padding:14px 42px 14px 16px;font-size:13.5px}
+#infoPopClose{position:absolute;top:6px;right:6px;width:34px;height:34px;min-height:34px;
+  padding:0;border-radius:50%;font-size:20px;line-height:1;color:var(--ink-soft)}
+.step{display:none !important}
+button.mark{width:auto;height:42px;min-height:42px;padding:0 14px 0 11px;
+  display:inline-flex;align-items:center;gap:7px;border-radius:999px}
+.themeBtnLabel{font-size:13px;font-weight:700;letter-spacing:.08em}
+#trashBtn{width:auto;padding:0 15px;display:inline-flex;gap:7px;align-items:center}
+.trashBtnLabel{font-size:13.5px;font-weight:700}
+#deleteProjectBtn{width:auto;padding:0 13px;display:inline-flex;gap:6px;align-items:center}
+.delProjLabel{font-size:13px;font-weight:700;white-space:nowrap}
+.flowHead #deleteProjectBtn{width:auto;height:38px;min-height:38px}
+.delBox{position:relative}
+.delCloseX{position:absolute;top:10px;right:10px;width:38px;height:38px;min-height:38px;
+  padding:0;border-radius:50%;font-size:22px;line-height:1;color:var(--ink-soft);
+  background:var(--container-low);border:1px solid var(--line);z-index:2}
+.delStyles input[type=checkbox],.delMatrix input[type=checkbox]{accent-color:#b3261e}
+.delChip{min-height:44px}
+.checkRow{cursor:pointer;border-radius:10px;padding-left:6px;padding-right:6px}
+.checkRow.sel{outline:2px solid #2e5a4c;outline-offset:-2px;background:var(--mint-soft)}
+.checkRow .cStateChip{font-size:12.5px}
+.stageItem .tState,.accToggle .cState{font-size:12.5px}
+#status{font-size:13px}
+#emptyAssetHint{display:block !important}
+.transport{height:auto;min-height:54px;flex-wrap:wrap;overflow:visible;row-gap:7px}
+#assetBar{max-width:100%;min-width:0}
+#assetBarLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.transport .bgGroup .segmented button{padding:6px 11px;min-height:36px}
+body.annotating #origThumbWrap.show{flex:1 1 100%;min-width:0;max-width:none;order:-1}
+body.annotating .annoBar{flex:1 1 auto;flex-wrap:wrap;margin-left:0;justify-content:flex-end}
+.origThumb{flex:1 0 54px;max-width:170px;height:48px}
+.origThumb .del{width:26px;height:26px;min-height:26px;font-size:15px}
+.swatch{width:30px;height:30px;min-height:30px}
+.stageDots{width:32px;height:44px;min-height:44px}
+textarea{field-sizing:content;min-height:72px;max-height:42vh}
+.noteField textarea,.origExtras textarea{min-height:72px}
+.field>span{font-size:13px}
+#assetActionCard .cardHead{flex-wrap:nowrap}
+#assetActionTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body[data-stage="portrait"] #restyleStyleRow{display:block !important}
+#rigActions button{min-height:40px}
+#tabs button.subTab.on{background:var(--mint-soft);color:var(--mint-ink);
+  outline:2px solid #2e5a4c;outline-offset:-2px}
+button:disabled{cursor:not-allowed}
+@media(max-height:680px) and (min-width:901px){
+  .appbar{padding:6px 16px}
+  .layout{padding:10px 14px 12px;gap:12px}
+  .inspector{overflow-y:auto;scrollbar-width:thin;padding-right:2px}
+  .inspector>*{flex:none !important}
+  .inspector .card.grow{overflow:visible}
+  textarea,.noteField textarea,.origExtras textarea{min-height:56px;max-height:130px}
+  .stageItem{min-height:48px;padding:7px 12px}
+  .transport .bgGroup{display:flex}
+  .assetMatrix{overflow:visible}
+}
+@media(max-width:900px){
+  html,body{height:auto}
+  body{overflow-y:auto;min-height:100dvh}
+  .appbar{flex-wrap:nowrap;padding:7px 9px;gap:7px}
+  .brand{gap:7px}
+  #verTag{display:block;font-size:9.5px;max-width:52px;overflow:hidden;text-overflow:ellipsis}
+  .headControls{flex:1;min-width:0;gap:6px}
+  .headField{flex:1;min-width:0;gap:6px}
+  .headControls #projectSel{flex:1;min-width:0;max-width:none;width:auto}
+  #refreshBtn{width:38px;height:38px;min-height:38px;flex:none}
+  #trashBtn{width:40px;height:40px;min-height:40px;padding:0;justify-content:center}
+  .trashBtnLabel{display:none}
+  #lockBtn{width:38px;height:38px;flex:none}
+  #newBtn{flex:none;padding:7px 12px}
+  .layout{display:flex;flex-direction:column;gap:8px;padding:8px 9px 12px;flex:none}
+  .layout>nav{order:1}.layout>section{order:2}.layout>.inspector{order:3}
+  .typeNav{padding:9px 10px}
+  .flowHead h2{font-size:14.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .delProjLabel{display:none}
+  .flowHead #deleteProjectBtn{width:38px;padding:0;justify-content:center}
+  .typeList{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible}
+  .stageRow{min-width:0}
+  .stageRow .stageItem{flex-direction:column;justify-content:center;gap:2px;width:100%;
+    min-height:54px;padding:6px 2px;border-radius:13px}
+  .stageItem .tName{font-size:12px;flex:none;line-height:1.2}
+  .stageItem .tState{display:block;font-size:10.5px;padding:1px 7px;line-height:1.35}
+  .stageDots{right:0;top:1px;transform:none;width:24px;height:28px;min-height:28px;font-size:17px}
+  .layout>section.card{padding:10px}
+  .assetTabBar{flex-wrap:wrap;height:auto;min-height:0;margin-bottom:8px}
+  #tabs{flex-wrap:wrap;overflow:visible;flex:1 1 100%}
+  #tabs button{min-height:38px;padding:6px 11px;font-size:13px}
+  #actionSel{flex:1 1 140px;min-height:38px}
+  .stageWrap{flex:none;height:46vh;min-height:300px}
+  body.productView .stageWrap{height:40vh;min-height:260px}
+  .transport{flex-wrap:wrap;height:auto;min-height:0;gap:7px}
+  .transport .bgGroup{display:flex;flex-wrap:wrap}
+  .transport .playGroup,.transport .fpsGroup{display:flex}
+  body:not([data-asset="animation"]) .transport .playGroup,
+  body:not([data-asset="animation"]) .transport .fpsGroup{display:none}
+  .annoBar{flex:1 1 100%;flex-wrap:wrap;max-width:none;margin-left:0}
+  .annoBar label{font-size:12.5px;flex:1;min-width:110px}
+  #brush{flex:1;width:auto !important;min-width:60px}
+  .silBar{flex:1 1 100%;flex-wrap:wrap}
+  .field>span{display:block}
+  .inspector{overflow:visible;gap:8px}
+  .inspector>*{flex:none !important}
+  .inspector .card.grow{overflow:visible}
+  textarea,.noteField textarea,.origExtras textarea{min-height:76px}
+  .submitBar{position:sticky;bottom:8px;z-index:50}
+  .checkRow .cStateChip{display:block}
+  .origThumb{height:46px;flex-basis:56px}
+  .origToolSeg button{min-height:42px}
+  .origToolPanel{flex-wrap:wrap}
+  #assetBar{flex:1 1 100%}
+  .infoBtn{width:32px;height:32px;min-height:32px}
+}
+@media(max-width:400px){
+  .stageItem .tName{font-size:11px}
+  .themeBtnLabel{display:none}
+  button.mark{padding:0 10px}
+  #newBtn{font-size:12.5px;padding:7px 9px}
+  .headControls select{font-size:14px;padding-left:9px}
+  .stageWrap{height:44vh;min-height:280px}
+}
+
+.brand button.mark{display:inline-flex;align-items:center;gap:7px;height:42px}
+.brand button.mark svg{flex:none}
+.themeBtnLabel{white-space:nowrap;line-height:1}
+.flowHead h2{font-size:15px}
+#deleteProjectBtn{padding:0 10px}
+#tabs button.missing .tabDot,#tabs button.missing.on .tabDot{
+  background:transparent;border:1.5px solid var(--outline2)}
+@media(max-width:1150px){
+  .assetTabBar{flex-wrap:wrap;height:auto;min-height:0}
+  #tabs{flex-wrap:wrap;overflow:visible}
+}
+@media(max-width:900px){
+  .brand{flex:none}
+  .headField{flex:1 1 auto;min-width:0}
+  #refreshBtn{display:grid;flex:none}
+  .headControls #projectSel{flex:1 1 72px;min-width:64px;width:auto}
+  .submitBar{position:static}
+}
+
+.flowHead h2{flex:1 1 auto;min-width:0}
+.flowHead .sp{display:none}
+@media(max-width:900px){
+  .themeBtnLabel{display:none}
+  button.mark{padding:0 11px}
+  .brand{gap:5px}
+  #verTag{max-width:40px}
+}
+
+@media(max-width:1500px){.delProjLabel{display:none}
+  #deleteProjectBtn{padding:0 10px;justify-content:center}}
+@media(max-width:900px){.appbar .sp{display:none}.headControls{flex:1 1 auto}}
+
+.delBox h2{padding-right:44px;font-size:20px;line-height:1.35}
+@media(max-width:900px){.origThumb{flex:0 0 56px}}
 </style>
 <script>try{var t=localStorage.getItem("handdrawn-theme");if(t){if(t!=="macaron")document.documentElement.dataset.theme=t}else{document.documentElement.dataset.theme="forest"}}catch(e){document.documentElement.dataset.theme="forest"}</script>
 </head>
@@ -1600,7 +1771,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
     <div class="pwMark"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8c-5.5-.6-11 2.2-13.7 7.1C4.4 14.7 3.6 19 3.4 20.6c1.6-.2 5.9-1 9.7-3.1 4.9-2.7 7.7-8.2 7.1-13.7Z"/><path d="M3.4 20.6C6 15.5 10.5 10.5 16 6.5"/></svg></div>
     <h2>手繪動物動畫工作台</h2>
     <p>請輸入密碼進入</p>
-    <input type="password" id="pwInput" inputmode="numeric" autocomplete="current-password" aria-label="密碼" placeholder="••••••••">
+    <input type="password" id="pwInput" inputmode="numeric" autocomplete="current-password" aria-label="密碼" placeholder="輸入密碼">
     <button type="submit">進入工作台</button>
     <div class="pwErr" id="pwErr" role="alert"></div>
   </form>
@@ -1610,13 +1781,13 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
     <span class="markWrap">
       <button type="button" class="mark" id="themeBtn" aria-label="主題風格選擇器" aria-haspopup="true" aria-expanded="false" title="主題風格">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8c-5.5-.6-11 2.2-13.7 7.1C4.4 14.7 3.6 19 3.4 20.6c1.6-.2 5.9-1 9.7-3.1 4.9-2.7 7.7-8.2 7.1-13.7Z"/><path d="M3.4 20.6C6 15.5 10.5 10.5 16 6.5"/></svg>
-        <span class="themeDots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="themeDots" aria-hidden="true"><i></i><i></i><i></i></span><span class="themeBtnLabel">主題</span>
       </button>
       <div id="themeMenu" role="menu" aria-label="主題風格"></div>
     </span>
     <div style="display:flex;align-items:center;gap:8px">
       <h1>手繪動物動畫工作台</h1>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="使用流程" data-body="上傳照片 → 手繪立繪 → 圈選批註 → 動畫製作。新動物先上傳照片送「製作手繪立繪」；立繪確認後圈選批註修改；定稿後到流程 4 動畫階段送動畫單。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="使用流程" data-body="原圖 → 立繪 → 視圖 → 動畫 → 商品輸出，五階段各自獨立選風格。新動物先上傳原圖送「製作立繪」；立繪完成後依序產製視圖與動畫，最後在商品輸出檢核下載。左上葉子按鈕可換主題，頂欄回收筒可還原刪除。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       <span id="verTag" title="部署版本（commit）"></span>
     </div>
   </div>
@@ -1626,7 +1797,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
       <button type="button" id="refreshBtn" aria-label="強制刷新（清快取重新載入最新版）" title="強制刷新：清快取重新載入最新版（不清除批註草稿與登入）"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
       <select id="projectSel" aria-label="已完成專案"></select></label>
 
-    <button type="button" id="trashBtn" aria-label="回收筒（已刪除項目，可還原）" title="回收筒（已刪除項目，可還原）"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 5.2 4h13.6L21 9.5"/><path d="M3 9.5h18V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 4.6-1.6M14.5 17.5a2.8 2.8 0 0 1-4.6 1.6"/><path d="M14.3 9.6v2.6h-2.6M9.7 21.4v-2.6h2.6"/></svg><span id="trashCount"></span></button>
+    <button type="button" id="trashBtn" aria-label="回收筒（已刪除項目，可還原）" title="回收筒（已刪除項目，可還原）"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 5.2 4h13.6L21 9.5"/><path d="M3 9.5h18V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 4.6-1.6M14.5 17.5a2.8 2.8 0 0 1-4.6 1.6"/><path d="M14.3 9.6v2.6h-2.6M9.7 21.4v-2.6h2.6"/></svg><span class="trashBtnLabel">回收筒</span><span id="trashCount"></span></button>
     <button type="button" id="newBtn" class="filled">新製作</button>
     <button type="button" id="lockBtn" aria-label="鎖定（登出）" title="鎖定（登出）"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button>
   </div>
@@ -1639,7 +1810,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
       <h2 id="flowTitle">製作流程</h2>
       <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="製作流程" data-body="一條流水線：原圖 → 立繪（定稿同時自動衍生剪影 SVG 與深度灰階圖）→ 視圖（合翅三面／展翅五方向，每面再自動衍生剪影與深度圖）→ 動畫 → 商品輸出檢核。階段 1–4 各自獨立選擇風格、互不影響，每個風格各自一組資產；某階段所選風格還沒有立繪時，該階段預覽為未製作，先在立繪階段以該風格製作。商品輸出是檢核表，缺項點了跳回對應階段補。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       <span class="sp"></span>
-      <button type="button" id="deleteProjectBtn" aria-label="刪除目前專案（移至回收筒）" title="刪除目前專案（移至回收筒）"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
+      <button type="button" id="deleteProjectBtn" aria-label="刪除目前專案（移至回收筒）" title="刪除目前專案（移至回收筒）"><span class="delProjLabel">刪除專案</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="工作流階段"></div>
       </nav>
@@ -1671,7 +1842,6 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
         </svg>
       </div>
       <div id="assetPreview"><img id="assetPreviewImg" alt="商品資產預覽"></div>
-      <div id="modelStageCard" aria-live="polite"><div class="mCard"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span class="mName" id="modelStageName"></span><span class="mMeta" id="modelStageMeta"></span><span class="mNote">外部 3D 模型已備妥，送出後製作端綁骨製作動畫；完成後 QR 觀看頁播放 3D 動畫。</span></div></div>
       <div id="rigWrap" aria-label="綁骨 3D 預覽"><model-viewer id="rigViewer" draco-decoder-location="assets/draco/" alt="綁骨 3D 模型" camera-controls auto-rotate auto-rotate-delay="4000" rotation-per-second="18deg" shadow-intensity="0.7" exposure="1.05" autoplay></model-viewer><div id="rigHint">拖曳旋轉・滾輪／雙指縮放・點下方按鈕切換動作；動作旁小三角可挑來源版本／開關</div><div id="rigActions" role="group" aria-label="綁骨動作"></div></div>
       <div id="emptyAsset"><div class="eTitle" id="emptyAssetTitle">尚未製作</div>
         <div class="eHint" id="emptyAssetHint">按右下「送出製作」送出產製單，完成後會顯示在這裡。</div></div></div>
@@ -1783,7 +1953,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
         </div>
       </div>
       <label class="field noteField"><span id="noteLabel">批註說明（圈選處要怎麼改）</span>
-        <textarea id="note" placeholder="例：紅圈處眼罩綠色太淡，請加深；尾巴請加長"></textarea>
+        <textarea id="note" placeholder="例：眼罩綠色加深、尾巴加長"></textarea>
       </label>
       <div class="actionsRow">
         <span id="actionsLabel">想要的動作</span>
@@ -1800,7 +1970,6 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
             <label class="field outputStyleField"><span>目前風格</span>
               <select class="styleStageSel" data-style-stage="output" aria-label="商品輸出檢核風格" title="商品輸出獨立風格（● 已有、○ 尚未製作）：依此風格計算備齊狀態"></select>
             </label>
-            <div class="prodTypes" id="prodTypes"></div>
       <div class="assetMatrix" id="assetMatrix"></div>
     </section>
 
@@ -1824,12 +1993,12 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
           <select class="styleStageSel" data-style-stage="original" aria-label="原圖階段製作目標風格" title="原圖階段獨立風格：按「製作立繪」以此風格製作"></select>
         </label>
         <label class="field noteField"><span>批註說明（輔助說明原圖）</span>
-          <textarea id="origNote" placeholder="例：紅圈處是辨識特徵，立繪請保留；尾羽比例照這張"></textarea>
+          <textarea id="origNote" placeholder="例：紅圈是辨識特徵，請保留"></textarea>
         </label>
       </div>
       <div class="assetNoteWrap" id="assetNoteWrap" hidden>
         <label class="field noteField"><span id="assetNoteLabel">批註說明（圈選處要怎麼改）</span>
-          <textarea id="assetNote" placeholder="例：紅圈處輪廓太鈍，請修尖"></textarea>
+          <textarea id="assetNote" placeholder="例：紅圈處請修尖"></textarea>
         </label>
       </div>
       <div class="assetActionBtns" id="assetActionBtns"></div>
@@ -1905,7 +2074,7 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
   </div>
 </div>
 
-<div id="infoPop" role="tooltip"><h3></h3><p></p></div>
+<div id="infoPop" role="tooltip"><button type="button" id="infoPopClose" aria-label="關閉說明">×</button><h3></h3><p></p></div>
 <script src="assets/harrier-portrait-data.js?v=20261217-issue46"></script>
 <script src="assets/harrier-original-data.js"></script>
 <script src="assets/harrier-silhouette-data.js?v=20261217-issue46"></script>
@@ -1943,12 +2112,16 @@ const FPS = [4,10,8,6,8,12], LOOP = [1,1,1,0,0,1];
 const CW = 384, CH = 320;
 const PROJECTS = window.PROJECTS || [];
 const sel = document.getElementById("projectSel");
+const placeholderOpt = document.createElement("option");
+placeholderOpt.value = ""; placeholderOpt.textContent = "選擇既有專案…";
+sel.appendChild(placeholderOpt);
 PROJECTS.forEach((p, i) => {
   const o = document.createElement("option");
   o.value = i; o.textContent = p.name;
   sel.appendChild(o);
 });
 let proj = PROJECTS[0] || null;
+if (proj) sel.value = "0";
 const sheet = new Image(), portraitImg = new Image(), originalImg = new Image();
 function loadProjectAssets() {
   if (!proj) return;
@@ -1989,7 +2162,9 @@ function currentOriginals() {
 }
 function originalsMetadata() {
   const items = currentOriginals().map(o => {
-    const it = { name: o.label, role: o.role, source: o.source };
+    const it = { name: o.label, role: o.role, source: o.source,
+      index: currentOriginals().indexOf(o),
+      src_fingerprint: srcFingerprint(o.baseSrc || o.src) };
     if (o.item && o.item.edited) it.edited = true;
     if (o.item && o.item.mask) it.subject_mask = {
       present: true, coverage: o.item.mask.coverage,
@@ -2054,12 +2229,14 @@ function bgLoadStore() {
 function bgPersist() {
   try {
     const store = bgLoadStore();
-    const done = sessionOriginals.filter(o => !o.deleted && o.upload && o.upload.state === "done")
+    const done = sessionOriginals.filter(o => !o.deleted &&
+      ((o.upload && o.upload.state === "done") ||
+       (o.dataUrl && o.dataUrl.length < 1800000)))
       .map(o => ({ name: o.name, role: o.role, ext: o.ext, size: o.size || null,
-        path: o.upload.path || null, parts: o.upload.parts || null,
-        url: o.upload.url || "", thumb: o.thumb || "", at: Date.now(),
+        path: (o.upload && o.upload.path) || null, parts: (o.upload && o.upload.parts) || null,
+        url: (o.upload && o.upload.url) || "", thumb: o.thumb || "", at: Date.now(),
         edited: !!o.edited, mask: o.mask || null,
-        dataUrl: (o.edited && o.dataUrl && o.dataUrl.length < 1800000) ? o.dataUrl : "",
+        dataUrl: (o.dataUrl && o.dataUrl.length < 1800000) ? o.dataUrl : "",
         backup: o.backup ? { name: o.backup.name, ext: o.backup.ext,
           size: o.backup.size || null,
           upload: o.backup.upload || null,
@@ -2074,13 +2251,14 @@ function bgPersist() {
 }
 function bgRestore(key) {
   const list = bgLoadStore()[key || bgBindKeys()[0]] || [];
-  return list.filter(o => o && (o.path || (o.parts && o.parts.length))).map(o => ({
+  return list.filter(o => o && (o.path || (o.parts && o.parts.length) || o.dataUrl)).map(o => ({
     id: "bg" + (++bgSeq), name: o.name || "參考圖", role: o.role || "reference",
     ext: o.ext || "png", size: o.size || null, thumb: o.thumb || "",
     dataUrl: o.dataUrl || o.url || o.thumb || "", source: "upload",
     edited: !!o.edited, mask: o.mask || null, backup: o.backup || null,
-    upload: { state: "done", progress: 100, path: o.path || null,
-              parts: o.parts || null, url: o.url || "" }
+    upload: (o.path || (o.parts && o.parts.length))
+      ? { state: "done", progress: 100, path: o.path || null,
+          parts: o.parts || null, url: o.url || "" } : null
   }));
 }
 function bgClearPersisted() {
@@ -2225,7 +2403,20 @@ function stageStyleId(stage) {
 const VARIANT_ASSET_KEYS = ["portrait","silhouette","depth","viewFront","viewBack","viewTop","viewBottom","viewSide",
   "viewFrontSilhouette","viewFrontDepth","viewBackSilhouette","viewBackDepth",
   "viewTopSilhouette","viewTopDepth","viewBottomSilhouette","viewBottomDepth","viewSideSilhouette","viewSideDepth",
+  "viewSpreadFront","viewSpreadBack","viewSpreadTop","viewSpreadBottom","viewSpreadSide",
   "sheet","rig","qr"];
+/* 目前階段所選風格未製作時，視圖入口一律視為空（不讀舊 variant） */
+function currentViewEntry(side, pose) {
+  if (pendingStyleId) return { image:"", silhouette:null, depth:"" };
+  return viewEntry(side, undefined, pose);
+}
+function srcFingerprint(src) {
+  const t = String(src || "");
+  let h = 2166136261;
+  const sample = t.slice(0, 4096) + t.slice(Math.max(0, (t.length >> 1) - 2048), (t.length >> 1) + 2048) + t.slice(-4096);
+  for (let i = 0; i < sample.length; i++) { h ^= sample.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "fp" + t.length + "-" + (h >>> 0).toString(16);
+}
 /* 動畫/綁骨/QR 依風格分存於 variant.sheet/rig/qr；舊專案頂層共用資產
    遷移歸屬主風格（proj.style），其它風格不繼承，避免刪一風格誤刪共用一份。 */
 function variantSheet(p,v){return (v&&v.sheet)||((v&&p&&v.style===p.style)?(p.sheet||""):"");}
@@ -2251,6 +2442,58 @@ let annotating = false, wasPlaying = true, editPaper = false;
 let annoAssetKey = ""; /* 筆跡所屬資產，送單 metadata 據此標 asset */
 let annoBaseExists = null; /* 筆跡底圖是否為資產本身（false=未製作以立繪為底圖） */
 let mode = "edit", annoView = ""; /* 筆跡所屬分頁，切走隱藏、切回保留 */
+let annoStyleId = "", annoProject = "", annoPose = "", annoOrigSrc = "";
+const strokeStore = {}; /* 筆跡依 資產+風格+專案+姿勢 隔離保存，切回才還原 */
+function strokeContextKey() {
+  if (mode === "new") return "new";
+  const key = stageId === "views" ? currentViewKey() : assetKey;
+  return [proj ? proj.name : "", stageStyleId(stageId), key,
+          stageId === "views" ? viewPose : "",
+          assetKey === "original" ? origIdx + ":" + annoOrigSrc : ""].join("|");
+}
+function saveStrokeContext() {
+  if (mode !== "edit" || !img || !strokes.length) return;
+  strokeStore[strokeContextKey()] = { img, strokes, annoAssetKey, annoView,
+    annoBaseExists, baseProject, targetAction, editPaper, annoOrigIdx,
+    annoStyleId, annoProject, annoPose, annoOrigSrc };
+}
+function clearStrokeContext() {
+  img = null; strokes = []; current = null; annoAssetKey = ""; annoView = "";
+  annoBaseExists = null; baseProject = ""; targetAction = ""; editPaper = false;
+  annoStyleId = ""; annoProject = ""; annoPose = ""; annoOrigSrc = "";
+}
+function restoreStrokeContext() {
+  if (mode !== "edit") return false;
+  const saved = strokeStore[strokeContextKey()];
+  if (!saved) return false;
+  Object.assign({ img: null }, saved);
+  img = saved.img; strokes = saved.strokes; annoAssetKey = saved.annoAssetKey;
+  annoView = saved.annoView; annoBaseExists = saved.annoBaseExists;
+  baseProject = saved.baseProject; targetAction = saved.targetAction;
+  editPaper = saved.editPaper; annoOrigIdx = saved.annoOrigIdx;
+  annoStyleId = saved.annoStyleId; annoProject = saved.annoProject;
+  annoPose = saved.annoPose; annoOrigSrc = saved.annoOrigSrc;
+  return true;
+}
+/* 目前畫面資產是否就是筆跡所屬資產（送單/合成只帶當前資產筆跡） */
+function strokesBelongHere() {
+  if (!img || !strokes.length) return false;
+  if (mode === "new") return true;
+  if (annoProject && proj && annoProject !== proj.name) return false;
+  if (annoStyleId && annoStyleId !== stageStyleId(stageId)) return false;
+  if (stageId === "output" || assetKey === "qr" || assetKey === "rig") return false;
+  if (assetKey === "original")
+    return annoView === "原圖" && annoOrigIdx === origIdx &&
+      (!annoOrigSrc || annoOrigSrc === srcFingerprint((currentOriginals()[origIdx] || {}).baseSrc || (currentOriginals()[origIdx] || {}).src));
+  if (stageId === "views")
+    return annoAssetKey === currentViewKey() && annoPose === viewPose;
+  if (assetKey === "sheet")
+    return annoAssetKey === "sheet" || (!!targetAction && annoView === targetAction);
+  if (assetKey === "portrait")
+    return (annoAssetKey === "" || annoAssetKey === "portrait") && annoView === "立繪";
+  return annoAssetKey === assetKey;
+}
+function currentStrokeCount() { return strokesBelongHere() ? strokes.length : 0; }
 const stage = document.getElementById("stage"), sctx = stage.getContext("2d");
 const tabs = document.getElementById("tabs");
 const fpsEl = document.getElementById("fps"), fpsv = document.getElementById("fpsv");
@@ -2536,17 +2779,17 @@ function stageState(id) {
   if (id === "animation") {
     /* 抽幀／綁骨／QR 三種類分開計，依動畫階段所選風格 */
     const sid = stageStyleId("animation");
+    const rigOk = rigEnabledCountForStyle(sid) > 0;
     const n = ["sheet","rig","qr"].filter(k => {
       if (!assetValueForStyle(k, sid)) return false;
-      if (k === "rig") { const idx = variantIndexForStyle(sid);
-        const r = idx >= 0 ? variantRig(proj, projectVariants(proj)[idx]) : null;
-        return r ? rigEnabledActions(r).length > 0 : false; }
+      if (k === "rig") return rigOk;
+      if (k === "qr") return !!assetValueForStyle("sheet", sid) || rigOk;
       return true; }).length;
     return [n ? n + "/3" : "0", n === 3];
   }
   if (id === "output") {
     const sid = stageStyleId("output");
-    const ready = PRODUCT_TYPES.filter(t => t.needs.every(k => !!assetValueForStyle(k, sid))).length;
+    const ready = PRODUCT_TYPES.filter(t => !productMissingForStyle(t, sid).length).length;
     return [ready + "/" + PRODUCT_TYPES.length, ready === PRODUCT_TYPES.length];
   }
   return ["", false];
@@ -2566,10 +2809,14 @@ function productNeeds() {
 }
 function assetKeyLabel(key) {
   if (key === "original") return "原圖";
+  if (key.startsWith("viewSpread")) {
+    const d = ASSET_DEFS.find(a => a.key === key);
+    return d ? d.label : key;
+  }
   if (isViewFaceKey(key) || isViewDerivedKey(key)) {
     const side = key.replace(/^view/, "").replace(/(Silhouette|Depth)$/, "").toLowerCase();
     const suffix = key.endsWith("Silhouette") ? "剪影" : key.endsWith("Depth") ? "深度圖" : "";
-    return "視圖・" + viewFaceLabel(side) + suffix;
+    return "視圖・" + (viewPose === "spread" ? "展翅" : "合翅") + viewFaceLabel(side) + suffix;
   }
   const d = ASSET_DEFS.find(a => a.key === key);
   return d ? d.label : key;
@@ -2586,8 +2833,26 @@ function assetKeyHas(key) {
   if (key === "original") return currentOriginals().length > 0;
   return !!assetValue(key);
 }
+function rigEnabledCountForStyle(sid) {
+  const idx = variantIndexForStyle(sid);
+  if (idx < 0) return 0;
+  const r = variantRig(proj, projectVariants(proj)[idx]);
+  return r ? rigEnabledActions(r).length : 0;
+}
+function productMissingForStyle(t, sid) {
+  if (t.id === "anim-qr") {
+    const missing = [];
+    if (!assetValueForStyle("sheet", sid) && !rigEnabledCountForStyle(sid))
+      missing.push(assetValueForStyle("rig", sid) ? "rig" : "sheet");
+    if (!assetValueForStyle("qr", sid)) missing.push("qr");
+    return missing;
+  }
+  return t.needs.filter(k => !assetValueForStyle(k, sid) ||
+    (k === "rig" && !rigEnabledCountForStyle(sid)));
+}
+function productMissing(t) { return productMissingForStyle(t, stageStyleId("output")); }
 function productState(t) {
-  const missing = t.needs.filter(k => !assetKeyHas(k));
+  const missing = productMissing(t);
   return missing.length ? ["缺 " + missing.length + " 項", false] : ["已備齊", true];
 }
 function materialState(m) {
@@ -2648,9 +2913,12 @@ function setStage(id, keyOpt) {
     renderTypeNav();
     return;
   }
+  saveStrokeContext();
   stageId = id;
   document.body.dataset.stage = id;
   activateStageStyle(id);
+  if (id !== "output") { /* setAssetKey 會再處理；output 直接隔離 */ }
+  else clearStrokeContext();
   const st = STAGES.find(x => x.id === id);
   if (id === "output") {
     setProductView(true);
@@ -2708,8 +2976,11 @@ function stageTabBtn(label, on, fn, has, derived) {
   return b;
 }
 function setViewKind(kind) {
+  if (kind === viewKind) return;
+  saveStrokeContext();
   if (annotating) setAnnotating(false);
   viewKind = kind;
+  clearStrokeContext(); restoreStrokeContext();
   showAssetKey(); renderTabs(); renderAssetAction(); redrawAnno(); updateSilhouette();
   setStatus(assetStatusText(), "ok");
 }
@@ -2722,11 +2993,13 @@ function syncViewPoseSeg() {
 }
 function setViewPose(pose) {
   if (!VIEW_POSES[pose] || pose === viewPose) { syncViewPoseSeg(); return; }
+  saveStrokeContext();
   if (annotating) setAnnotating(false);
   viewPose = pose;
   if (!viewFaces().some(f => f.side === viewSide)) { viewSide = "front"; assetKey = "viewFront"; }
   else if (isViewFaceKey(assetKey)) assetKey = viewFaceKey(viewSide);
   syncViewPoseSeg();
+  clearStrokeContext(); restoreStrokeContext();
   showAssetKey(); renderTabs(); renderTypeNav(); renderAssetAction(); redrawAnno(); updateSilhouette();
   const pd = missingProduceDef();
   setStatus(pd ? "「" + pd.label + "」尚未製作：寫批註後按下方「送出製作」送出「" + pd.produceType + "」單。"
@@ -2754,7 +3027,7 @@ function renderTabs() {
   });
   if (stageId === "views") {
     const sep = document.createElement("span"); sep.className = "tabSep"; tabs.appendChild(sep);
-    const entry = viewEntry(viewSide);
+    const entry = currentViewEntry(viewSide);
     [["image","視圖",!!entry.image,false],
      ["silhouette","剪影",!!entry.silhouette,true],
      ["depth","深度圖",!!entry.depth,true]].forEach(([kind,label,has,derived]) => {
@@ -2765,6 +3038,7 @@ function renderTabs() {
   if (bar) bar.classList.toggle("empty", tabs.children.length === 0 && assetKey !== "sheet");
   const as = document.getElementById("actionSel");
   if (as) as.value = ACTIONS[action];
+  try { syncSheetControls(); } catch (e) {}
   updateSilhouette();
 }
 /* 風格切換：階段 1–4 各自獨立記住，互不同步。
@@ -2789,7 +3063,9 @@ function activateStageStyle(id) {
 }
 function applyStyleSelection(styleId, forStage) {
   const target = forStage || stageId;
+  if (target === stageId) saveStrokeContext();
   stageStyle[target] = styleId;
+  if (target === stageId && mode === "edit") { clearStrokeContext(); }
   if (annotating) setAnnotating(false);
   try { updateStyleDesc(); } catch (e) {}
   refreshStyleOptions();
@@ -2806,6 +3082,7 @@ function applyStyleSelection(styleId, forStage) {
   }
   if (target !== stageId) { renderTypeNav(); updateSummary(); return; }
   activateStageStyle(target);
+  restoreStrokeContext();
   renderProduct(); renderTabs(); renderTypeNav(); renderAssetAction();
   showAssetKey(); redrawAnno(); updateSilhouette(); updateSummary();
   const label = styleLabelSafe(styleId);
@@ -2832,10 +3109,10 @@ function hideEmptyAsset() {
 function showViewPreview() {
   const key = viewFaceKey(viewSide);
   const def = ASSET_DEFS.find(a => a.key === key);
-  const entry = viewEntry(viewSide);
+  const entry = currentViewEntry(viewSide);
   const curKey = currentViewKey();
   const curDef = ASSET_DEFS.find(a => a.key === curKey);
-  if (img && annoAssetKey === curKey && strokes.length) {
+  if (img && annoAssetKey === curKey && strokes.length && strokesBelongHere()) {
     view = curDef.label; closeAssetPreview(); hideEmptyAsset(); return;
   }
   if (viewKind === "silhouette") {
@@ -2871,6 +3148,7 @@ function keyToAssetType(key) {
 }
 function enterNew() {
   /* 只有按「新製作」才進上傳空狀態：清空名稱與上傳圖，回到原圖階段 */
+  sel.value = ""; /* 下拉回 placeholder，選同一專案也能觸發 change 回既有 */
   pendingStyleId = null;
   stageId = "original"; document.body.dataset.stage = "original";
   productId = "__original"; assetKey = "original"; assetType = "original";
@@ -2918,11 +3196,13 @@ function setProduct(id, fromNav) {
 }
 function setAssetKey(key, keepProduct) {
   if (mode !== "edit") setMode("edit");
+  saveStrokeContext();
   if (annotating) setAnnotating(false);
   assetKey = key;
   stageId = stageForAssetKey(key);
   document.body.dataset.stage = stageId;
   activateStageStyle(stageId);
+  clearStrokeContext(); restoreStrokeContext();
   assetType = keyToAssetType(key);
   document.body.dataset.asset = assetType;
   setProductView(false);
@@ -2952,7 +3232,7 @@ function assetStatusText() {
     : "深度灰階圖尚未製作：按下方「送出製作」將送出「製作深度灰階圖」單。";
   if (assetKey === "portrait") return "目前是「" + name + "・" + style + "」立繪：按「批註編輯」圈選修改，寫批註後按「送出製作」。";
   if (isViewFaceKey(assetKey)) {
-    const curKey = currentViewKey(), entry = viewEntry(viewSide);
+    const curKey = currentViewKey(), entry = currentViewEntry(viewSide);
     if (viewKind !== "image") return assetValue(curKey)
       ? "目前是「" + name + "・" + assetKeyLabel(curKey) + "」（自動衍生）：可按右欄「批註編輯」圈選修改，或下載" +
         (viewKind === "silhouette" ? " SVG。" : "深度圖。")
@@ -3004,15 +3284,22 @@ function rigEnabledActions(rig){
   const sel=rigActionSelection(rig);
   return ((rig&&rig.actions)||ACTIONS).filter(a=>sel[a]&&sel[a].enabled);
 }
-let rigSaveTimer=null;
+const rigSaveTimers = {};
 function saveRigSelection(sel){
+  const project = proj ? proj.name : "";
+  const style = currentVariantSafe().style || "";
+  const key = project + "|" + style;
   try{localStorage.setItem(rigSelectionKey(),JSON.stringify(sel));}catch(e){}
-  clearTimeout(rigSaveTimer);
-  rigSaveTimer=setTimeout(async()=>{
-    try{await postSubmit({rig_selection:{project:proj.name,
-      style:currentVariantSafe().style||"",selection:sel}});
-      setStatus("動作版本挑選已儲存，QR 頁部署後同步。","ok");
-    }catch(err){setStatus("挑選已存本機，同步 QR 失敗："+err.message,"err");}
+  clearTimeout(rigSaveTimers[key]);
+  rigSaveTimers[key]=setTimeout(async()=>{
+    delete rigSaveTimers[key];
+    try{await postSubmit({rig_selection:{project, style, selection:sel}});
+      if (proj && proj.name === project)
+        setStatus("動作版本挑選已儲存，QR 頁部署後同步。","ok");
+    }catch(err){
+      if (proj && proj.name === project)
+        setStatus("挑選已存本機，同步 QR 失敗："+err.message,"err");
+    }
   },600);
 }
 function playRigAction(name){
@@ -3028,6 +3315,7 @@ function playRigAction(name){
 function closeRigMenus(){document.querySelectorAll(".rigMenu").forEach(m=>m.remove());
   document.querySelectorAll(".rigCaret").forEach(c=>c.setAttribute("aria-expanded","false"));}
 document.addEventListener("click",e=>{if(!e.target.closest(".rigAct")&&!e.target.closest(".rigMenu"))closeRigMenus();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRigMenus();});
 function toggleRigMenu(wrap,name,rig,acts,vers){
   const old=document.querySelector(".rigMenu");
   const wasOpen=old&&old.dataset.action===name;closeRigMenus();if(wasOpen)return;
@@ -3040,14 +3328,15 @@ function toggleRigMenu(wrap,name,rig,acts,vers){
     b.appendChild(document.createTextNode(v.label||v.id));
     b.onclick=()=>{const cur=rigActionSelection(rig);cur[name].version=v.id;cur[name].enabled=true;
       saveRigSelection(cur);showRigPreview();playRigAction(name);
-      try{renderProduct();updateSteps();}catch(e){}};
+      try{renderProduct();renderTypeNav();renderTabs();updateSteps();}catch(e){}};
     menu.appendChild(b);
   });
   menu.appendChild(document.createElement("hr"));
   const t=document.createElement("button");t.type="button";
   t.innerHTML='<span class="tick">'+(sel[name].enabled?"✓":"")+"</span>使用此動作";
   t.onclick=()=>{const cur=rigActionSelection(rig);cur[name].enabled=!cur[name].enabled;
-    saveRigSelection(cur);showRigPreview();try{renderProduct();updateSteps();}catch(e){}};
+    saveRigSelection(cur);showRigPreview();
+    try{renderProduct();renderTypeNav();renderTabs();updateSteps();}catch(e){}};
   menu.appendChild(t);document.body.appendChild(menu);
   const r=wrap.getBoundingClientRect(),mw=menu.offsetWidth;
   menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left+r.width/2-mw/2))+"px";
@@ -3059,11 +3348,13 @@ let rigViewerLoaded = false;
 function showRigPreview() {
   closeRigMenus();
   const wrap = document.getElementById("rigWrap");
-  const rig = currentRig(), vers = rigVersions(rig);
+  const rig = pendingStyleId ? null : currentRig(), vers = rigVersions(rig);
   if (!vers.length) {
     wrap.classList.remove("show");
     showEmptyAsset("綁骨 3D・尚未製作",
-      "按右欄「開啟我的 Google Drive 資料夾」把 GLB / FBX 模型上傳進去，寫批註、勾動作後按「送出製作」送出綁骨單；送出時會檢查資料夾是否有新增模型。完成後這裡可直接播放 GLB 並切換動作。");
+      pendingStyleId
+        ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先到立繪階段換風格重製。"
+        : "按右欄「開啟我的 Google Drive 資料夾」把 GLB / FBX 模型上傳進去，寫批註、勾動作後按「送出製作」送出綁骨單；送出時會檢查資料夾是否有新增模型。完成後這裡可直接播放 GLB 並切換動作。");
     return;
   }
   hideEmptyAsset();
@@ -3108,7 +3399,14 @@ function showRigPreview() {
     span.style.cssText="color:var(--ink-soft);font-size:14px;padding:6px;width:100%;text-align:center";
     bar.appendChild(span);
   }
-  mv.setAttribute("animation-name", first);
+  if (enabled.length) {
+    mv.setAttribute("animation-name", first);
+    mv.setAttribute("autoplay", "");
+    if (mv.play) mv.play();
+  } else {
+    mv.removeAttribute("autoplay"); mv.removeAttribute("auto-rotate");
+    if (mv.pause) mv.pause();
+  }
   wrap.classList.add("show");
 }
 function showAssetKey() {
@@ -3127,7 +3425,9 @@ function showAssetKey() {
     document.getElementById("loadForEditLabel").textContent = "批註編輯・立繪";
     if (pendingStyleId) showEmptyAsset(
       "「" + styleLabelSafe(pendingStyleId) + "」立繪・尚未製作",
-      "需求類型已切換為「換風格重製」。可按「批註編輯」在現有立繪上圈選要保留／強調的特徵，寫批註說明後按右下「送出製作」，完成後會新增這個風格變體。");
+      stageId === "output"
+        ? "此風格尚無資產，右欄各卡皆為未製作；點「去製作」會帶目標風格跳回立繪階段換風格重製。"
+        : "需求類型已切換為「換風格重製」。可按「批註編輯」在現有立繪上圈選要保留／強調的特徵，寫批註說明後按右下「送出製作」，完成後會新增這個風格變體。");
   }
   else if (key === "silhouette") { closeAssetPreview(); view = "剪影";
     if (!curSilhouette()) showEmptyAsset("剪影 SVG・尚未製作",
@@ -3136,10 +3436,10 @@ function showAssetKey() {
         : "立繪完成後會自動由透明圖描繪剪影，作為雷切／列印底板素材。"); }
   else if (key === "depth") {
     const def = ASSET_DEFS.find(a => a.key === "depth");
-    if (assetValue("depth") && annoAssetKey === "depth" && strokes.length) {
+    if (assetValue("depth") && annoAssetKey === "depth" && strokes.length && strokesBelongHere()) {
       view = "深度圖"; closeAssetPreview(); /* 筆跡保留，直接顯示圈選合成 */
     } else if (assetValue("depth")) { view = "立繪"; previewAsset(def); }
-    else if (img && annoAssetKey === "depth" && strokes.length) {
+    else if (img && annoAssetKey === "depth" && strokes.length && strokesBelongHere()) {
       view = "深度圖"; closeAssetPreview(); hideEmptyAsset(); /* 立繪底圖圈選保留 */
     }
     else { view = "立繪"; showEmptyAsset("深度灰階圖・尚未製作",
@@ -3156,11 +3456,13 @@ function showAssetKey() {
   else if (key === "sheet") {
     closeAssetPreview();
     if (!assetValue("sheet")) {
-      if (img && annoAssetKey === "sheet" && strokes.length) {
+      if (img && annoAssetKey === "sheet" && strokes.length && strokesBelongHere()) {
         view = "動畫"; hideEmptyAsset(); /* 立繪底圖圈選保留 */
       } else {
         showEmptyAsset("動畫・尚未製作",
-          "兩種製作方式（右欄切換）：影片抽幀——按「批註編輯」以立繪為底圖圈選說明動作需求，送出「確認定稿做動畫」單；外部 3D 綁骨——開 Drive 資料夾上傳模型送出綁骨單，完成後 QR 觀看頁播放 3D 動畫。");
+          pendingStyleId
+            ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先到立繪階段換風格重製，完成後再做動畫。"
+            : "兩種製作方式（右欄切換）：影片抽幀——按「批註編輯」以立繪為底圖圈選說明動作需求，送出「確認定稿做動畫」單；外部 3D 綁骨——開 Drive 資料夾上傳模型送出綁骨單，完成後 QR 觀看頁播放 3D 動畫。");
         if (!ACTIONS.includes(view)) { view = ACTIONS[0]; action = 0; }
       }
       document.getElementById("loadForEditLabel").textContent = "批註編輯・動畫需求";
@@ -3172,6 +3474,7 @@ function showAssetKey() {
     const asEl = document.getElementById("actionSel");
     if (asEl) { asEl.disabled = !assetValue("sheet");
       asEl.title = assetValue("sheet") ? "選擇動作" : "動畫尚未製作，動作需求請在右欄勾選"; }
+    syncSheetControls();
   }
   else if (key === "rig") {
     closeAssetPreview(); view = "立繪";
@@ -3278,7 +3581,7 @@ function renderAssetAction() {
     const key = viewFaceKey(viewSide);
     const curKey = currentViewKey();
     const def = ASSET_DEFS.find(a => a.key === curKey);
-    const entry = viewEntry(viewSide);
+    const entry = currentViewEntry(viewSide);
     title.textContent = assetKeyLabel(curKey) + "（" + viewPoseLabel() + "）" + (viewKind !== "image" ? "（自動衍生）" : "");
     if (viewKind === "silhouette") {
       desc.textContent = entry.silhouette
@@ -3306,7 +3609,7 @@ function renderAssetAction() {
             "面同一張圖、面間留裁切間隙，附圈選圖＋立繪圖），產製前會查 Wiki 比對形態特徵；裁切後每面自動延伸產生剪影與深度圖。";
       /* 預覽已有單張下載，右欄改打包整組（合翅三張／展翅五張）一次下載 */
       const totalFaces = viewFaces().length;
-      const madeFaces = viewFaces().filter(f => viewEntry(f.side).image).length;
+      const madeFaces = pendingStyleId ? 0 : viewFaces().filter(f => viewEntry(f.side).image).length;
       if (madeFaces) mk("打包下載視圖（" + viewPoseLabel() + "）" + (madeFaces < totalFaces ? "（" + madeFaces + "/" + totalFaces + "）" : ""),
         "filled", () => downloadViewsZip());
     }
@@ -3324,6 +3627,7 @@ function renderAssetAction() {
 }
 renderTabs();
 sel.onchange = () => {
+  if (sel.value === "") return;
   /* 選專案：直接進該專案原圖檢視（既有 originals），不顯示上傳空狀態 */
   proj = PROJECTS[+sel.value]; variantIdx = 0; pendingStyleId = null; frameF = 0;
   loadProjectAssets();
@@ -3370,6 +3674,15 @@ playBtn.onclick = () => {
   playing = !playing; playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
 };
 document.getElementById("restart").onclick = () => { frameF = 0; };
+function syncSheetControls() {
+  const has = mode === "edit" && assetKey === "sheet" && !!assetValue("sheet") && !pendingStyleId;
+  ["play", "restart", "fps"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.disabled = !has; el.title = has ? "" : "抽幀動畫尚未製作"; }
+  });
+  const dl = document.getElementById("download");
+  if (dl) dl.disabled = !(img || (mode === "edit" && proj && assetValue("portrait") && !pendingStyleId));
+}
 document.querySelectorAll(".bgbtn").forEach(b => {
   b.onclick = () => {
     const sw = document.getElementById("stageWrap");
@@ -3407,7 +3720,7 @@ function setAnnotating(on) {
   redrawAnno();
 }
 function strokesVisible() {
-  return !!img && strokes.length > 0 && (mode === "new" || view === annoView);
+  return !!img && strokes.length > 0 && (mode === "new" || (view === annoView && strokesBelongHere()));
 }
 function redrawAnno() {
   actx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3428,8 +3741,18 @@ function redrawAnno() {
     actx.stroke();
   }
 }
+let assetBarStrokeMode = false;
 document.getElementById("annoExit").onclick = () => {
   setAnnotating(false);
+  if (mode === "edit" && strokesBelongHere()) {
+    assetBarStrokeMode = true;
+    document.getElementById("assetBarLabel").textContent =
+      (proj ? proj.name + "・" : "") +
+      (stageId === "views" ? assetKeyLabel(currentViewKey()) : assetKeyLabel(assetKey)) +
+      "（圈選 " + strokes.length + " 處）";
+    document.getElementById("assetDownload").style.display = "";
+    document.getElementById("assetBar").classList.add("show");
+  }
   /* 無筆跡離開批註：回到該資產原本預覽（未製作顯示空狀態，不留立繪底圖） */
   if (mode === "edit" && !strokes.length) showAssetKey();
   updateSilhouette();
@@ -3455,7 +3778,9 @@ function draw(t) {
   /* 資產覆層（深度圖/視圖等 DOM img）顯示時，canvas 不再畫立繪，避免透明處疊出兩張圖 */
   if (document.getElementById("assetPreview").classList.contains("show") && !annotating) return;
   if (mode === "edit" && view === "剪影" && !(img && isSilhouetteKey(annoAssetKey))) return; /* SVG 剪影由 #silWrap 呈現；批註時改畫點陣剪影＋筆跡 */
-  if (img && (annotating || strokesVisible() || mode === "new" || (annoAssetKey && view === annoView))) {
+  if (img && (mode === "new" || (strokesBelongHere() && (annotating || strokesVisible())) ||
+      (annotating && annoView === view && annoStyleId === stageStyleId(stageId) &&
+       (!annoProject || (proj && annoProject === proj.name))))) {
     const dims = imgDims(img);
     const r = fitRect(dims[0], dims[1]);
     if (editPaper) {
@@ -3593,7 +3918,7 @@ function applyProjectStyle() {
     portrait: sid => ["portrait","silhouette","depth"].filter(k => assetValueForStyle(k, sid)).length,
     views: sid => Math.max(viewsCountForStyle(sid, "folded") / 3, viewsCountForStyle(sid, "spread") / 5),
     animation: sid => ["sheet","rig","qr"].filter(k => assetValueForStyle(k, sid)).length,
-    output: sid => PRODUCT_TYPES.filter(t => t.needs.every(k => !!assetValueForStyle(k, sid))).length
+    output: sid => PRODUCT_TYPES.filter(t => !productMissingForStyle(t, sid).length).length
   };
   const pick = stage => {
     let best = base, bestN = -1;
@@ -3681,7 +4006,6 @@ function syncAnimMethod() {
   });
   document.getElementById("modelUpload").hidden = animMethod !== "rig3d";
   document.body.classList.toggle("driveRig", show && animMethod === "rig3d");
-  document.getElementById("modelStageCard").classList.remove("show");
   const nl = document.getElementById("noteLabel");
   const note = document.getElementById("note");
   if (show && animMethod === "rig3d") {
@@ -3740,6 +4064,8 @@ wrap.addEventListener("drop", e => {
 function setEditorImage(im, paper, viewName) {
   img = im; strokes = []; editPaper = !!paper; annoView = viewName || view;
   annoAssetKey = ""; annoBaseExists = null;
+  annoStyleId = mode === "edit" ? stageStyleId(stageId) : "";
+  annoProject = proj ? proj.name : ""; annoPose = viewPose;
   syncStageUpload();
   setAnnotating(true);
 }
@@ -3997,7 +4323,8 @@ function selectOriginal(i) {
     hideEmptyAsset();
     if (annotating || annoView === "原圖") {
       const im = new Image();
-      im.onload = () => { img = im; strokes = []; annoView = "原圖"; annoOrigIdx = i; editPaper = false; redrawAnno(); };
+      im.onload = () => { img = im; strokes = []; annoView = "原圖"; annoOrigIdx = i;
+        annoOrigSrc = srcFingerprint(origs[i].baseSrc || origs[i].src); editPaper = false; redrawAnno(); };
       im.src = origs[i].src;
     }
   } else {
@@ -4011,6 +4338,9 @@ function deleteOriginal(i) {
   const origs = currentOriginals();
   const target = origs[i];
   if (!target) return;
+  if (target.item && sessionOriginals.includes(target.item) &&
+      window.__sessionTrashPush)
+    window.__sessionTrashPush(target, i);
   if (target.source === "upload" || target.source === "edited") {
     if (target.item) target.item.deleted = true;
     const sIdx = target.item ? sessionOriginals.indexOf(target.item) : -1;
@@ -4066,7 +4396,9 @@ function annotateAsset(key) {
     return setStatus("目前風格尚無立繪，無法批註；請先製作立繪。", "err");
   const def = ASSET_DEFS.find(a => a.key === key);
   const label = key === "silhouette" ? "剪影" : key === "depth" ? "深度圖"
-    : key === "sheet" ? "動畫" : (def ? def.label : key);
+    : key === "sheet" ? "動畫"
+    : (isViewFaceKey(key) || isViewDerivedKey(key)) ? assetKeyLabel(key)
+    : (def ? def.label : key);
   const exists = !!assetValue(key);
   if (isSilhouetteKey(key) && !exists)
     return setStatus("剪影尚未製作，無法批註；立繪定稿後會自動衍生。", "err");
@@ -4076,7 +4408,9 @@ function annotateAsset(key) {
     : isViewFaceKey(key)
       ? "說明視圖要注意的形態"
     : isDepthKey(key) ? "說明深度圖浮雕需求" : "圈出要改的地方";
-  if (img && annoAssetKey === key && annoView === label && annoBaseExists === exists) {
+  if (img && annoAssetKey === key && annoView === label && annoBaseExists === exists &&
+      annoStyleId === stageStyleId(stageId) && annoPose === viewPose &&
+      annoProject === proj.name) {
     view = label; closeAssetPreview(); hideEmptyAsset(); updateSilhouette();
     setAnnotating(true);
     return setStatus(strokes.length
@@ -4091,7 +4425,7 @@ function annotateAsset(key) {
     baseProject = proj.name; targetAction = "";
     view = label; closeAssetPreview(); hideEmptyAsset();
     setEditorImage(im, !exists || key.startsWith("view"), label);
-    annoAssetKey = key; annoBaseExists = exists;
+    annoAssetKey = key; annoBaseExists = exists; annoPose = viewPose;
     document.getElementById("reqType").value = "批註修改";
     syncRestyleType(); updateActionsLabel(); updateSilhouette(); renderTabs();
     setStatus(exists
@@ -4120,7 +4454,8 @@ function annotateOriginal() {
   const origs = currentOriginals();
   if (!origs.length) return setStatus("請先上傳參考圖，再批註說明。", "err");
   origIdx = Math.min(origIdx, origs.length - 1);
-  if (img && annoView === "原圖" && annoOrigIdx === origIdx) {
+  if (img && annoView === "原圖" && annoOrigIdx === origIdx &&
+      annoOrigSrc === srcFingerprint(origs[origIdx].baseSrc || origs[origIdx].src)) {
     setAnnotating(true);
     return setStatus(strokes.length
       ? "筆跡保留中（" + strokes.length + " 處），可繼續在原圖上圈選說明。"
@@ -4131,6 +4466,7 @@ function annotateOriginal() {
     baseProject = ""; targetAction = ""; annoOrigIdx = origIdx;
     view = "原圖";
     setEditorImage(im, false, "原圖");
+    annoOrigSrc = srcFingerprint(origs[origIdx].baseSrc || origs[origIdx].src);
     setStatus("在原圖上圈出要說明的特徵（輔助說明原圖），寫批註、選風格後按「製作立繪」。", "ok");
   };
   im.onerror = () => setStatus("原圖載入失敗，請重新上傳。", "err");
@@ -4147,7 +4483,9 @@ document.getElementById("note").addEventListener("input", e => {
 /* 已完成專案：把立繪載入批註區修改（原圖分頁也載入立繪，方便對照後批註） */
 function loadPortraitForEdit(type) {
   if (!proj) return;
-  if (img && baseProject === proj.name && !targetAction) {
+  if (img && baseProject === proj.name && !targetAction &&
+      (annoAssetKey === "" || annoAssetKey === "portrait") && annoView === "立繪" &&
+      annoStyleId === stageStyleId("portrait")) {
     /* 已載入同一張立繪：保留筆跡，只更新類型後重開批註 */
     view = "立繪"; hideEmptyAsset(); renderTabs();
     document.getElementById("reqType").value = type;
@@ -4163,6 +4501,7 @@ function loadPortraitForEdit(type) {
     baseProject = proj.name; targetAction = "";
     view = "立繪"; hideEmptyAsset(); renderTabs();
     setEditorImage(im, true, "立繪");
+    annoAssetKey = "portrait"; annoBaseExists = true;
     document.getElementById("reqType").value = type;
     syncRestyleType();
     setActionChecks(ACTIONS);
@@ -4183,10 +4522,9 @@ document.getElementById("loadForEdit").onclick = () => {
   if (!proj) return;
   if (assetKey === "sheet" && !assetValue("sheet") && !pendingStyleId)
     return annotateAsset("sheet"); /* 動畫未製作：以立繪為底圖圈選說明動作需求 */
-  if (img && annoView && view !== annoView && strokes.length &&
-      (!annoAssetKey || annoAssetKey === assetKey)) {
+  if (img && strokes.length && strokesBelongHere() && annoView && view !== annoView) {
     view = annoView; renderTabs(); syncLoadLabel();
-    return setAnnotating(true); /* 回到筆跡所在資產繼續圈 */
+    return setAnnotating(true);
   }
   if (pendingStyleId || document.getElementById("reqType").value === "換風格重製")
     return loadPortraitForEdit("換風格重製");
@@ -4197,7 +4535,8 @@ document.getElementById("loadForEdit").onclick = () => {
 /* 已完成動作：把目前分頁的動作幀載入批註區修改 */
 function loadActionForEdit() {
   if (!proj) return;
-  if (img && baseProject === proj.name && targetAction === view) {
+  if (img && baseProject === proj.name && targetAction === view &&
+      annoAssetKey === "sheet" && annoStyleId === stageStyleId("animation")) {
     setAnnotating(true);
     setStatus(strokes.length
       ? "筆跡保留中（" + strokes.length + " 處），可繼續圈選，寫好批註說明後送出。"
@@ -4216,6 +4555,7 @@ function loadActionForEdit() {
   im.onload = () => {
     baseProject = proj.name; targetAction = view;
     setEditorImage(im, true, view);
+    annoAssetKey = "sheet"; annoBaseExists = true;
     document.getElementById("reqType").value = "批註修改";
     syncRestyleType();
     setActionChecks([view]);
@@ -4294,7 +4634,7 @@ function compositeDataURL() {
   x.drawImage(src, 0, 0, c.width, c.height);
   x.lineCap = "round"; x.lineJoin = "round";
   const wScale = c.width / 800;
-  for (const s of (img ? strokes : [])) {
+  for (const s of (img && (mode === "new" || strokesBelongHere() || annotating) ? strokes : [])) {
     x.strokeStyle = s.color || "#e5322d";
     x.lineWidth = Math.max(2, s.width * wScale);
     x.beginPath();
@@ -4444,9 +4784,9 @@ function buildSubmitMetadata() {
         + "形態特徵查 Wiki 核對，並直接讀專案資產庫的立繪與視圖對照（本單不附參考圖）；完成後建置 QR 觀看頁播放 3D 動畫，並回填專案 qr.url 與 qr.playback=\"3d\"、animation_method=\"external-3d-rig\"。"
         + (document.getElementById("note").value.trim()
           ? "\n使用者批註（要綁骨的動作需求）：" + document.getElementById("note").value.trim() : ""),
-      actions: picked.length ? picked : ACTIONS.slice(),
-      stroke_count: (img && annoAssetKey === "sheet") ? strokes.length : 0,
-      annotation_base: (img && annoAssetKey === "sheet" && strokes.length) ? "portrait" : undefined,
+      actions: picked,
+      stroke_count: currentStrokeCount(),
+      annotation_base: currentStrokeCount() ? "portrait" : undefined,
       submitted_at: new Date().toISOString()
     };
   }
@@ -4487,9 +4827,7 @@ function buildSubmitMetadata() {
       ((stageId === "animation" && assetKey === "sheet") ? viewsReferenceNote() : ""),
     actions: (derivedKind || mode === "new" || stageId === "original" || (mode === "edit" && stageId === "portrait")) ? [] :
       [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
-    stroke_count: derivedKind
-      ? (annoAssetKey === derivedKind ? strokes.length : 0)
-      : (img ? strokes.length : 0),
+    stroke_count: currentStrokeCount(),
     originals: originalsMetadata(),
     submitted_at: new Date().toISOString()
   };
@@ -4516,6 +4854,10 @@ document.getElementById("submit").onclick = async () => {
     return setStatus("本階段所選「" + styleLabelSafe(pendingStyleId) +
       "」尚無立繪：請先到立繪階段把風格選為此風格製作／換風格重製，完成後回本階段送出。", "err");
   const metadata = buildSubmitMetadata();
+  const needsActions = isRigAnim() ||
+    (stageId === "animation" && assetKey === "sheet" && animMethod === "frames");
+  if (needsActions && !metadata.actions.length)
+    return setStatus("請至少勾選一個動作（全不勾不會自動改成全部）。", "err");
   if (!metadata.project) return setStatus("請先填專案名稱。", "err");
   if (mode === "new" && !img) return setStatus("請先上傳圖片。", "err");
   if (mode === "edit" && !proj) return setStatus("請先選專案。", "err");
@@ -4529,8 +4871,7 @@ document.getElementById("submit").onclick = async () => {
       return setStatus("請至少勾選一個要綁骨的動作。", "err");
     setStatus("檢查 Drive 資料夾是否有新增模型，並送出「外部3D綁骨動畫」製作單中…");
     /* 綁骨單不附參考圖（立繪/視圖/原圖製作端讀資產庫）；僅使用者有圈選批註時附批註圖 */
-    const dataUrl = (img && annoAssetKey === "sheet" && strokes.length)
-      ? compositeDataURL() : null;
+    const dataUrl = currentStrokeCount() ? compositeDataURL() : null;
     await submitOrder(metadata, dataUrl, document.getElementById("submit"), [], effModel);
     return;
   }
@@ -4543,7 +4884,7 @@ document.getElementById("submit").onclick = async () => {
   }
   if (isOriginalView()) {
     /* 附圖 = 批註圈選圖（未圈選則目前原圖）；原圖多圖全部一併附上 */
-    let dataUrl = (img && annoView === "原圖") ? compositeDataURL() : null;
+    let dataUrl = currentStrokeCount() ? compositeDataURL() : null;
     const origs = currentOriginals();
     if (!dataUrl) dataUrl = await srcToDataURL(origs[Math.min(origIdx, origs.length - 1)].src);
     const extra = [];
@@ -4565,7 +4906,7 @@ document.getElementById("submit").onclick = async () => {
   let dataUrl;
   if (["silhouette","depth"].includes(metadata.asset) || isViewFaceKey(metadata.asset) ||
       isViewDerivedKey(metadata.asset)) {
-    if (img && annoAssetKey === metadata.asset) dataUrl = compositeDataURL();
+    if (currentStrokeCount()) dataUrl = compositeDataURL();
     else if (isSilhouetteKey(metadata.asset)) {
       const im = new Image();
       await new Promise(res => { im.onload = res; im.onerror = res; im.src = silhouetteRasterURL(); });
@@ -4577,7 +4918,10 @@ document.getElementById("submit").onclick = async () => {
       }
     } else dataUrl = await srcToDataURL(assetValue(metadata.asset));
     if (!dataUrl) return setStatus("資產圖載入失敗，請重新整理後再送出。", "err");
-  } else dataUrl = compositeDataURL();
+  } else if (assetKey === "qr" || assetKey === "rig" || stageId === "output")
+    dataUrl = await srcToDataURL(assetValue("portrait"));
+  else dataUrl = currentStrokeCount() || !strokes.length
+    ? compositeDataURL() : await srcToDataURL(assetValue("portrait"));
   await submitOrder(metadata, dataUrl, document.getElementById("submit"),
     (stageId === "animation" && assetKey === "sheet")
       ? (await viewsReferenceExtras()).concat(sessionOriginalExtras()) : undefined);
@@ -4861,6 +5205,10 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
     if (submitInfo) submitInfo.dataset.body =
       SUBMIT_INFO_BASE + " 目前狀態：已送出，製作單 " + data.issue_url;
   } catch (err) {
+    if (err.status === 401) {
+      setStatus("登入已失效，請重新輸入密碼後再送出（未開 GitHub 預填頁）。", "err");
+      return;
+    }
     if (err.status === 400) { /* 後端明確退回（如 Drive 無新增模型）：不建單、不開預填頁 */
       setStatus("未送出：" + err.message, "err");
       const hint = document.getElementById("driveLinkHint");
@@ -5010,12 +5358,10 @@ function renderProduct() {
   document.querySelectorAll("[data-current-style]").forEach(el => {
     el.textContent = currentStyle().label;
   });
-  const pt = document.getElementById("prodTypes");
-  if (pt) pt.innerHTML = "";
   const mx = document.getElementById("assetMatrix");
   mx.innerHTML = "";
   if (openCheckId === null) {
-    const ready = PRODUCT_TYPES.find(t => t.needs.every(k => assetValue(k)));
+    const ready = PRODUCT_TYPES.find(t => !productMissing(t).length);
     openCheckId = (ready || PRODUCT_TYPES[0]).id;
   }
   const mkCard = (id, icon, name, stateText, isReady, infoBody, buildBody) => {
@@ -5049,8 +5395,7 @@ function renderProduct() {
     mx.appendChild(card);
   };
   PRODUCT_TYPES.forEach(t => {
-    const missing = t.needs.filter(k => !assetValue(k) ||
-      (k === "rig" && currentRig() && rigEnabledActions(currentRig()).length === 0));
+    const missing = productMissing(t);
     const uses = t.needs.map(k => {
       const d = ASSET_DEFS.find(a => a.key === k);
       return d.label + "：" + d.use;
@@ -5066,8 +5411,10 @@ function renderProduct() {
           const row = document.createElement("div");
           row.className = "checkRow" + (val ? " has" : "");
           let state = val ? "已有" : "未製作";
-          if (key === "qr" && !val) state = currentQr().status || "規劃中";
+          if (key === "qr" && !val && !pendingStyleId) state = currentQr().status || "規劃中";
           if (key === "qr" && val && currentQr().playback === "3d") state = "已有（3D）";
+          if (key === "sheet" && !val && rigEnabledCountForStyle(stageStyleId("output")))
+            state = "不需抽幀（3D 播放）";
           if (key === "sheet" && val && proj.animation_method === "external-3d-rig") state = "已有（3D 綁骨）";
           if (key === "rig" && val && currentRig()) {
             const en = rigEnabledActions(currentRig()).length;
@@ -5077,12 +5424,25 @@ function renderProduct() {
           }
           row.innerHTML = iconSpan(def.key, true) +
             '<span class="cAsset">' + def.label + "</span>" +
-            '<span class="cStateChip">' + state + "</span>" +
-            infoBtnHTML(def.label, def.use + "・" + state +
-              (val ? "，可直接下載。" : "，點「去製作」跳回對應階段補齊。"));
+            '<span class="cStateChip">' + state + "</span>";
+          row.title = def.label + "：" + def.use + "（" + state + "）";
+          row.onclick = ev => {
+            if (ev.target.closest("button")) return;
+            document.querySelectorAll(".checkRow.sel").forEach(x => x.classList.remove("sel"));
+            row.classList.add("sel");
+            if (val && def.kind !== "link" && def.kind !== "svg") previewAsset(def);
+            else if (val && def.kind === "svg") previewAsset(def);
+            else showEmptyAsset(def.label + "・" + state,
+              "目前風格「" + currentStyle().label + "」" +
+              (state.includes("不需") ? "以 3D 綁骨播放，不需抽幀圖。" : "尚無此資產，點「去製作」跳回對應階段。"));
+          };
           const b = document.createElement("button");
           b.type = "button";
-          if (key === "rig" && val && /\.glb$/i.test(val)) {
+          if (key === "sheet" && !val && rigEnabledCountForStyle(stageStyleId("output"))) {
+            b.className = "tonal"; b.innerHTML = ICONS.make + "查看 3D";
+            b.onclick = () => { stageStyle.animation = stageStyleId("output");
+              refreshStyleOptions(); setStage("animation", "rig"); setAnimMethod("rig3d"); };
+          } else if (key === "rig" && val && /\.glb$/i.test(val)) {
             b.className = "tonal"; b.innerHTML = ICONS.make + "查看";
             b.onclick = () => { setStage("animation", "rig"); setAnimMethod("rig3d"); };
           } else if (key === "rig" && val && val !== "rig") {
@@ -5100,17 +5460,23 @@ function renderProduct() {
           } else {
             b.className = "outlined"; b.innerHTML = ICONS.make + "去製作";
             b.onclick = () => {
-              if (key === "rig") { setStage("animation", "rig"); setAnimMethod("rig3d");
-                setStatus("外部 3D 綁骨：開 Drive 資料夾上傳模型、勾選動作後送出製作。", "ok"); return; }
-              const target = stageForAssetKey(key);
+              const targetStyle = stageStyleId("output");
+              const target = key === "rig" ? "animation" : stageForAssetKey(key);
+              stageStyle[target] = targetStyle;
               if (key.startsWith("viewSpread")) viewPose = "spread";
               else if (isViewFaceKey(key)) viewPose = "folded";
-              syncViewPoseSeg();
-              if (stageLocked(target)) {
+              syncViewPoseSeg(); refreshStyleOptions();
+              if (variantIndexForStyle(targetStyle) < 0) {
+                stageStyle.portrait = targetStyle; refreshStyleOptions();
                 setStage("portrait", "portrait");
-                setStatus("目前風格尚無立繪，先在立繪階段製作／換風格重製，完成後再做「" + def.label + "」。", "err");
-              } else setStage(target, key.startsWith("viewSpread")
+                setStatus("「" + styleLabelSafe(targetStyle) + "」尚無立繪：已帶目標風格到立繪階段，寫批註後按「送出製作」換風格重製，完成後再做「" + def.label + "」。", "err");
+                return;
+              }
+              if (key === "rig") { setStage("animation", "rig"); setAnimMethod("rig3d");
+                setStatus("外部 3D 綁骨（" + styleLabelSafe(targetStyle) + "）：開 Drive 資料夾上傳模型、勾選動作後送出製作。", "ok"); return; }
+              setStage(target, key.startsWith("viewSpread")
                 ? "view" + key.slice("viewSpread".length) : key);
+              setStatus("已帶目標風格「" + styleLabelSafe(targetStyle) + "」到對應階段製作「" + def.label + "」。", "ok");
             };
           }
           row.appendChild(b);
@@ -5121,7 +5487,7 @@ function renderProduct() {
           dl.type = "button"; dl.className = "filled dlAll";
           dl.innerHTML = ICONS.download + "下載全部資產";
           dl.onclick = () => {
-            t.needs.forEach((key, i) => {
+            t.needs.filter(key => assetValue(key)).forEach((key, i) => {
               const def = ASSET_DEFS.find(a => a.key === key);
               if (def.kind !== "link") setTimeout(() => downloadAsset(def), i * 400);
             });
@@ -5141,6 +5507,15 @@ sel.addEventListener("change", () => { renderProduct(); updateSummary(); });
 /* 資產預覽（左舞台） */
 let previewDef = null;
 function previewAsset(def) {
+  if (pendingStyleId && VARIANT_ASSET_KEYS.includes(def.key)) {
+    showEmptyAsset(def.label + "・尚未製作",
+      "「" + styleLabelSafe(pendingStyleId) + "」尚未製作，請先到立繪階段換風格重製。");
+    return;
+  }
+  if (!assetValue(def.key)) {
+    showEmptyAsset(def.label + "・尚未製作", "此資產尚未製作，點「去製作」跳回對應階段。");
+    return;
+  }
   hideEmptyAsset();
   if (def.key === "silhouette") {
     closeAssetPreview();
@@ -5157,16 +5532,25 @@ function previewAsset(def) {
   document.getElementById("assetPreviewImg").src = assetValue(def.key);
   document.getElementById("assetPreview").classList.add("show");
   document.getElementById("assetBarLabel").textContent =
-    proj.name + "・" + assetKeyLabel(def.key) + "（" + styleLabel((currentVariant() || {}).style) + "）";
+    proj.name + "・" + assetKeyLabel(def.key) + "（" +
+    currentStyle().label.replace(/[（(]預設[）)]/g, "") + "）";
   document.getElementById("assetBar").classList.add("show");
 }
 function closeAssetPreview() {
-  previewDef = null;
+  previewDef = null; assetBarStrokeMode = false;
   document.getElementById("assetPreview").classList.remove("show");
   document.getElementById("assetBar").classList.remove("show");
 }
-document.getElementById("assetClose").onclick = closeAssetPreview;
+document.getElementById("assetClose").onclick = () => {
+  assetBarStrokeMode = false; closeAssetPreview();
+  if (mode === "edit") showAssetKey();
+};
 document.getElementById("assetDownload").onclick = () => {
+  if (assetBarStrokeMode && strokesBelongHere()) {
+    const url = compositeDataURL();
+    if (url) triggerDownload(url, (proj ? proj.name : "annotated") + "-圈選.png");
+    return;
+  }
   if (previewDef) downloadAsset(previewDef);
 };
 function triggerDownload(href, name) {
@@ -5175,7 +5559,7 @@ function triggerDownload(href, name) {
 }
 function downloadAsset(def) {
   const val = assetValue(def.key);
-  if (!val) return;
+  if (!val) { setStatus("目前風格尚無「" + def.label + "」，無法下載。", "err"); return; }
   const base = proj.name + "-" + assetKeyLabel(def.key).replace(/[・／]/g, "-") +
     (stageId === "views" && def.key.startsWith("view") ? "-" + viewPoseLabel().replace("・", "-") : "");
   if (def.kind === "svg") {
@@ -5284,7 +5668,7 @@ function imageToPngBytes(src) {
   });
 }
 async function downloadViewsZip() {
-  if (!proj) return;
+  if (!proj || pendingStyleId) { setStatus("目前風格尚未製作，沒有視圖可打包下載。", "err"); return; }
   const faces = viewFaces()
     .map(f => ({ side: f.side, label: f.label, image: viewEntry(f.side).image }))
     .filter(f => f.image);
@@ -5368,13 +5752,12 @@ function buildProduceMetadata(def) {
       " 形態特徵，核對結果填回專案 species 欄位。" +
       (document.getElementById("note").value.trim()
         ? "\n使用者批註：" + document.getElementById("note").value.trim() : ""),
-    actions: def.key === "sheet" ? (() => { const picked =
-        [...checksBox.querySelectorAll("input:checked")].map(i => i.value);
-      return picked.length ? picked : ACTIONS.slice(); })() : [],
+    actions: def.key === "sheet"
+      ? [...checksBox.querySelectorAll("input:checked")].map(i => i.value) : [],
     originals: originalsMetadata(),
-    stroke_count: (img && annoMatchesProduceDef(def)) ? strokes.length : 0,
-    annotation_base: (img && annoMatchesProduceDef(def) && strokes.length) ? "portrait" : undefined,
-    annotation_instruction: (img && annoMatchesProduceDef(def) && strokes.length)
+    stroke_count: (annoMatchesProduceDef(def) && strokesBelongHere()) ? strokes.length : 0,
+    annotation_base: (annoMatchesProduceDef(def) && strokesBelongHere()) ? "portrait" : undefined,
+    annotation_instruction: (annoMatchesProduceDef(def) && strokesBelongHere())
       ? "附圖第一張為立繪底圖圈選批註（說明「" + def.label + "」要注意的形態／需求），第二張為乾淨立繪圖；製作時依圈選與使用者批註執行，形態特徵查 Wiki 核對。"
       : undefined,
     submitted_at: new Date().toISOString()
@@ -5407,7 +5790,7 @@ async function produceAsset(def, btn) {
     x.drawImage(im, 0, 0);
     cleanUrl = c.toDataURL("image/png");
   }
-  const annotated = (img && annoMatchesProduceDef(def) && strokes.length)
+  const annotated = (annoMatchesProduceDef(def) && strokesBelongHere())
     ? compositeDataURL() : null;
   const viewsExtra = def.key === "sheet" ? await viewsReferenceExtras() : [];
   if (annotated && cleanUrl) {
@@ -5482,6 +5865,10 @@ document.addEventListener("click", e => {
   }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") hideInfo(); });
+document.getElementById("infoPopClose").onclick = () => {
+  document.querySelectorAll(".infoBtn").forEach(x => delete x.dataset.pinned);
+  hideInfo();
+};
 addEventListener("resize", hideInfo);
 </script>
 <script>
@@ -5722,9 +6109,12 @@ document.querySelectorAll("[data-crop-ratio]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("[data-crop-ratio]").forEach(x=>x.classList.toggle("on",x===b));
   crop.ratio=+b.dataset.cropRatio;
   if(crop.ratio&&curImg){
-    const target=crop.ratio*curImg.naturalHeight/curImg.naturalWidth; /* h/w normalized */
-    crop.h=clamp(crop.w/target,.03,1-crop.y);
-    if(crop.y+crop.h>1) crop.y=1-crop.h;
+    const target=crop.ratio*curImg.naturalHeight/curImg.naturalWidth; /* w/h normalized */
+    crop.h=crop.w/target;
+    if(crop.y+crop.h>1){ crop.h=1-crop.y; crop.w=crop.h*target; }
+    if(crop.x+crop.w>1){ crop.w=1-crop.x; crop.h=crop.w/target; }
+    if(crop.h<.03){ crop.h=.03; crop.w=crop.h*target; }
+    crop.x=clamp(crop.x,0,1-crop.w); crop.y=clamp(crop.y,0,1-crop.h);
   }
   drawEdit();
 });
@@ -5898,7 +6288,8 @@ async function applyEdit(){
     baseSrc:e.baseSrc||""};
   item.edited=true; item.dataUrl=out; item.ext=dataUrlExt(out);
   item.size=Math.floor((out.split(",")[1]||"").length*3/4);
-  item.name=String(e.label||"原圖").replace(/\.[a-z0-9]+$/i,"")+"-編輯."+item.ext;
+  item.name=String(e.label||"原圖").replace(/\.[a-z0-9]+$/i,"")
+    .replace(/(-編輯)+$/,"")+"-編輯."+item.ext;
   item.role=e.role; item.baseSrc=e.baseSrc||item.baseSrc||"";
   item.thumb=""; item.mask=newMask;
   if(e.baseSrc&&proj&&proj.__subjectMasks) delete proj.__subjectMasks[e.baseSrc];
@@ -6044,8 +6435,8 @@ syncUI();
 /* ===== 主題風格選擇器 ===== */
 (function(){
   var THEMES=[
+    {id:"forest",name:"森系圖鑑",desc:"暖紙・深林綠・赭石（預設）",colors:["#d9b380","#7fae8e","#2e5a4c","#93aeb8"]},
     {id:"macaron",name:"馬卡龍",desc:"奶油粉彩・蜜桃粉紅薄荷",colors:["#ffc4a3","#f7a8b8","#a8dcc0","#a9cff2"]},
-    {id:"forest",name:"森系圖鑑",desc:"暖紙・深林綠・赭石",colors:["#d9b380","#7fae8e","#2e5a4c","#93aeb8"]},
     {id:"milktea",name:"奶茶拿鐵",desc:"奶茶棕・焦糖・奶油",colors:["#e8b98a","#d99a76","#b5c4a3","#aebfc0"]},
     {id:"mistblue",name:"霧藍晨光",desc:"霧藍・灰藍・晨光黃",colors:["#f2d492","#9fc2e0","#a8d3c5","#b8c4e4"]},
     {id:"sakura",name:"櫻花粉霧",desc:"櫻粉・灰紫・奶白",colors:["#f6c6c0","#f2a9c4","#cdbfe6","#b8dcc8"]},
@@ -6083,6 +6474,7 @@ syncUI();
 </script>
 <div class="delModal" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
   <div class="delBox">
+    <button type="button" class="delCloseX" id="deleteCloseX" aria-label="關閉">×</button>
     <h2 id="deleteTitle">移至回收筒</h2>
     <div class="warn" id="deleteWarn"></div>
     <div class="delStyles" id="deleteStyles"></div>
@@ -6093,6 +6485,7 @@ syncUI();
 <div id="trashToast" role="status"><span id="trashToastText"></span><button type="button" id="trashToastRestore">還原</button></div>
 <div class="delModal" id="trashModal" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
   <div class="delBox">
+    <button type="button" class="delCloseX" id="trashCloseX" aria-label="關閉回收筒">×</button>
     <h2 id="trashTitle" style="color:var(--title)">回收筒</h2>
     <div class="warn" style="background:var(--container-low);border-color:var(--line)">檔案未刪，可還原。永久刪除才真刪、無法復原。</div>
     <div class="trashBulk" id="trashBulk"></div>
@@ -6111,6 +6504,46 @@ const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let trash=load(TRASH_KEY,[]), perm=load(PERM_KEY,[]), restored=load(RESTORED_KEY,[]);
+const SESSION_TRASH_KEY="handdrawn-session-trash-v1";
+let sessionTrash=load(SESSION_TRASH_KEY,[]);
+function persistSessionTrash(){save(SESSION_TRASH_KEY,sessionTrash);renderTrashCount();}
+window.__sessionTrashPush=function(target,index){
+  const item=target.item; if(!item)return;
+  sessionTrash.unshift({id:"sess"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    kind:"session-original",project:mode==="new"?(document.getElementById("project").value.trim()||"新製作"):(proj?proj.name:""),
+    scope:"original",stage:"original",asset:"original",index,
+    label:"原圖（"+(item.name||target.label||"未命名")+"）",
+    deletedAt:new Date().toISOString(),modeAtDelete:mode,
+    item:{name:item.name,role:item.role,ext:item.ext,size:item.size||null,
+      thumb:item.thumb||"",edited:!!item.edited,mask:item.mask||null,
+      baseSrc:item.baseSrc||"",backup:item.backup||null,
+      dataUrl:(item.dataUrl&&item.dataUrl.length<3500000)?item.dataUrl:"",
+      upload:(item.upload&&item.upload.state==="done")?item.upload:null}});
+  persistSessionTrash();
+  showTrashToast("原圖（本機回收，可還原）");
+  setStatus("已移至本機回收筒（未送回收單），可在頂欄回收筒還原這張原圖。","ok");
+};
+function restoreSessionTrash(entry){
+  const o=entry.item||{};
+  if(!o.dataUrl&&!(o.upload&&(o.upload.path||o.upload.parts))&&!o.thumb){
+    setStatus("這張原圖太大未存本機副本，無法還原，請重新上傳。","err");return false;}
+  const item={id:"bg"+(++bgSeq),name:o.name||"參考圖",role:o.role||"reference",
+    ext:o.ext||"png",size:o.size||null,thumb:o.thumb||"",
+    dataUrl:o.dataUrl||(o.upload&&o.upload.url)||o.thumb||"",
+    source:"upload",edited:!!o.edited,mask:o.mask||null,backup:o.backup||null,
+    baseSrc:o.baseSrc||"",upload:o.upload||null,deleted:false};
+  const at=Math.max(0,Math.min(entry.index||sessionOriginals.length,sessionOriginals.length));
+  sessionOriginals.splice(at,0,item);
+  if(mode==="new")sessionOriginals.forEach((x,j)=>x.role=j===0?"main":"reference");
+  sessionTrash=sessionTrash.filter(t=>t.id!==entry.id);persistSessionTrash();
+  if(!item.upload&&item.dataUrl)bgEnqueue(item); else bgPersist();
+  origIdx=mode==="new"?at:Math.min(currentOriginals().length-1,
+    projectOriginals(proj).length+at);
+  renderOrigThumbs();renderTypeNav();renderAssetAction();
+  selectOriginal(origIdx);
+  setStatus("已還原原圖「"+item.name+"」（本機還原，未送單）。","ok");
+  return true;
+}
 let pending=null; /* {kind,scope,stage,asset,label,cascadeOptions,apply,confirmWord,permanent,item} */
 function persist(){save(TRASH_KEY,trash.filter(t=>!t.server));save(PERM_KEY,perm);renderTrashCount();}
 /* 資料端專案層級 trashed 標記（製作端已處理的軟刪）：前台必須 honoring，
@@ -6118,11 +6551,15 @@ function persist(){save(TRASH_KEY,trash.filter(t=>!t.server));save(PERM_KEY,perm
    舊標記不得隱藏之後重建/更新的專案：任一資產 updated_at 晚於 deleted_at 即視為已重建。 */
 function projectNewerThanTrash(p){
   const del=Date.parse(p&&p.deleted_at||""); if(!del)return false;
-  let newer=false; const seen=new Set();
-  (function walk(o){ if(newer||!o||typeof o!=="object"||seen.has(o))return; seen.add(o);
-    if(o.updated_at&&Date.parse(o.updated_at)>del){newer=true;return;}
-    Object.values(o).forEach(walk); })(p);
-  return newer;
+  return !!(p.updated_at&&Date.parse(p.updated_at)>del);
+}
+function assetUpdatedAt(p,item){
+  const v=variantOf(p,item.variant_style);
+  if(!v)return "";
+  if(item.asset==="rig"||item.scope==="animation"){
+    const r=variantRig(p,v); if(r&&r.updated_at)return r.updated_at;}
+  if(item.asset==="qr"){const q=variantQr(p,v); if(q&&q.updated_at)return q.updated_at;}
+  return "";
 }
 function serverTrashedProjects(){
   return PROJECTS.filter(p=>p&&p.trashed&&p.trash_id&&!restored.includes(p.trash_id)
@@ -6156,7 +6593,10 @@ function pruneStaleLocal(){
      不得再隱藏新專案，否則下拉會空。資產紀錄同理，資產重製會更新 updated_at。 */
   const alive=t=>{ if(!t||!names.has(t.project))return false;
     const p=PROJECTS.find(x=>x.name===t.project);
-    return !projectUpdatedAfter(p,t.deletedAt); };
+    if(t.kind==="project")
+      return !(p.updated_at&&t.deletedAt&&Date.parse(p.updated_at)>Date.parse(t.deletedAt));
+    const upd=assetUpdatedAt(p,t);
+    return !(upd&&t.deletedAt&&Date.parse(upd)>Date.parse(t.deletedAt)); };
   trash=trash.filter(alive); perm=perm.filter(alive);
   const ids=new Set();
   PROJECTS.forEach(p=>{ if(p.trash_id)ids.add(p.trash_id);
@@ -6172,7 +6612,8 @@ function pruneStaleLocal(){
       localStorage.removeItem(k); }); }catch(e){}
 }
 function renderTrashCount(){const c=$("trashCount");if(!c)return;
-  c.textContent=trash.length;c.style.display=trash.length?"block":"none";}
+  const n=trash.length+sessionTrash.length;
+  c.textContent=n;c.style.display=n?"block":"none";}
 function hiddenProjects(){return new Set(trash.filter(t=>t.kind==="project").map(t=>t.project)
   .concat(perm.filter(t=>t.kind==="project").map(t=>t.project))
   .concat(serverTrashedProjects().map(p=>p.name)));}
@@ -6196,6 +6637,17 @@ function clearAssetLocal(p,item){
     if(savedRig){v.rig=savedRig; if(v.style===p.style)p.rig=savedRig;}
     if(savedQr){v.qr=savedQr; if(v.style===p.style)p.qr=savedQr;} };
   const casc=item.cascade!==false;
+  if(item.scope==="original"){
+    if(!p.__hiddenOriginals)p.__hiddenOriginals=[];
+    const origs=Array.isArray(p.originals)?p.originals:[];
+    let hit=null;
+    if(item.original_src_fingerprint)
+      hit=origs.find(o=>srcFingerprint(typeof o==="string"?o:(o.src||o.url||""))===item.original_src_fingerprint);
+    if(!hit&&typeof item.original_index==="number")hit=origs[item.original_index];
+    const src=hit?(typeof hit==="string"?hit:(hit.src||hit.url||"")):(p.original||"");
+    if(src&&!p.__hiddenOriginals.includes(src))p.__hiddenOriginals.push(src);
+    return;
+  }
   const clearViews=(derivedToo,pose)=>{const field=pose==="spread"?"viewsSpread":"views";
     if(!v[field])v[field]={};
     viewFaces(pose).forEach(f=>{const sd=f.side;
@@ -6239,7 +6691,8 @@ function applyHiddenAssets(){
      否則新瀏覽器會顯示已刪資產、舊瀏覽器只靠 localStorage 兩邊不一致 */
   PROJECTS.forEach(p=>{(p.trashed_assets||[]).forEach(t=>{
     if(t&&t.trashed&&!restored.includes(t.trash_id))clearAssetLocal(p,{scope:t.scope||"asset",asset:t.asset,
-      variant_style:t.variant_style,pose:t.pose,cascade:false,deletedAt:t.deleted_at});});});
+      variant_style:t.variant_style,pose:t.pose,cascade:t.cascade!==false,deletedAt:t.deleted_at,
+      original_index:t.original_index,original_src_fingerprint:t.original_src_fingerprint});});});
   trash.concat(perm).filter(t=>t.kind==="asset").forEach(t=>{
     const p=PROJECTS.find(x=>x.name===t.project);if(p)clearAssetLocal(p,t);});
 }
@@ -6250,6 +6703,9 @@ async function sendOrder(type,item,extra){
     variant_style:item.variant_style||undefined,cascade:item.cascade,
     orphan_downstream:item.cascade===false?true:undefined,
     trash_id:item.id,deleted_at:item.deletedAt,
+    original_index:typeof item.original_index==="number"?item.original_index:undefined,
+    original_src_fingerprint:item.original_src_fingerprint||undefined,
+    original_label:item.original_label||undefined,
     style:item.variant_style?{id:item.variant_style,label:styleLabelSafe(item.variant_style)}
       :(()=>{try{const st=currentStyle();return{id:st.id,label:st.label}}catch(e){return{id:"natural-history",label:""}}})(),
     species:(PROJECTS.find(p=>p.name===item.project)||{}).species||undefined,
@@ -6281,7 +6737,9 @@ async function softDelete(cfg,quiet){
   const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
     kind:cfg.kind,project:cfg.project,scope:cfg.scope,stage:cfg.stage||"",
     asset:cfg.asset||"",pose:cfg.pose||"",variant_style:cfg.variant_style||"",
-    label:cfg.label,cascade,deletedAt:new Date().toISOString()};
+    label:cfg.label,cascade,deletedAt:new Date().toISOString(),
+    original_index:cfg.original_index,original_src_fingerprint:cfg.original_src_fingerprint,
+    original_label:cfg.original_label};
   try{
     const data=await sendOrder("移至回收筒",item,
       {note:"軟刪除移至回收筒："+item.label+"。製作端只標記 trashed，不刪檔；還原單到達時取消標記。"});
@@ -6400,7 +6858,9 @@ function openStyleDelete(cfg,matrix){
   pendingStyleCfg=cfg;pending=null;permArmed=false;
   const shared=cfg.scope==="original";
   const curStyle=cfg.variant_style||selectedStyleId(cfg.stage);
-  $("deleteTitle").textContent=shared?"刪除原圖":"刪除產出";
+  const stageLabel=(STAGES.find(x=>x.id===cfg.stage)||{}).label||"";
+  $("deleteTitle").textContent=shared?"刪除原圖"
+    :"刪除產出"+(stageLabel?"・"+stageLabel+"階段":"");
   $("deleteTitle").style.color="var(--title)";
   $("deleteWarn").innerHTML=shared
     ?"原圖為所有風格共用，刪除會影響全部風格。移至回收筒可還原。"
@@ -6414,7 +6874,7 @@ function openStyleDelete(cfg,matrix){
     btn.disabled=!n;
     btn.textContent=n?("移至回收筒（"+n+" 項）"):"移至回收筒";
   };
-  if(!shared){
+  if(!shared&&matrix.styles.length>1){
     const quick=document.createElement("div");quick.className="delQuick";
     const mkQuick=(label,fn)=>{const b=document.createElement("button");b.type="button";
       b.textContent=label;b.onclick=()=>{fn();sync();};quick.appendChild(b);};
@@ -6429,7 +6889,7 @@ function openStyleDelete(cfg,matrix){
     const name=document.createElement("b");
     name.textContent=styleLabelSafe(v.style)+(v.style===curStyle?"（目前）":"");
     head.appendChild(name);
-    if(!shared){
+    if(!shared&&matrix.styles.length>1){
       const rowBtn=document.createElement("button");rowBtn.type="button";
       rowBtn.textContent="全選此風格";
       rowBtn.onclick=()=>{
@@ -6457,7 +6917,8 @@ function openStyleDelete(cfg,matrix){
   });
   sync();
   $("deleteModal").classList.add("open");
-  setTimeout(()=>$("deleteConfirm").focus(),50);
+  const boxEl=$("deleteModal").querySelector(".delBox");if(boxEl)boxEl.scrollTop=0;
+  setTimeout(()=>$("deleteCancel").focus({preventScroll:true}),50);
 }
 async function runStyleDelete(){
   const cfg=pendingStyleCfg;if(!cfg)return;
@@ -6499,8 +6960,10 @@ function openConfirm(cfg){
   $("deleteWarn").innerHTML=String(cfg.warn||"").replace("請選連帶範圍：","連帶範圍用預設（見刪除選單說明）。");
   const btn=$("deleteConfirm");btn.disabled=false;btn.textContent="永久刪除";
   $("deleteModal").classList.add("open");
-  setTimeout(()=>btn.focus(),50);
+  const boxEl2=$("deleteModal").querySelector(".delBox");if(boxEl2)boxEl2.scrollTop=0;
+  setTimeout(()=>$("deleteCancel").focus({preventScroll:true}),50);
 }
+$("deleteCloseX").onclick=()=>$("deleteCancel").click();
 $("deleteCancel").onclick=()=>{$("deleteModal").classList.remove("open");
   pending=null;pendingStyleCfg=null;permArmed=false;
   $("deleteStyles").className="delStyles";};
@@ -6559,6 +7022,9 @@ function stageDeleteItems(stage){
   if(stage==="original"){
     if(currentOriginals().length)add("刪除目前原圖",{
       kind:"asset",project:proj.name,scope:"original",stage:"original",asset:"original",
+      original_index:origIdx,
+      original_label:(currentOriginals()[origIdx]||{}).label||"",
+      original_src_fingerprint:srcFingerprint((currentOriginals()[origIdx]||{}).baseSrc||(currentOriginals()[origIdx]||{}).src||""),
       label:"原圖（"+proj.name+" 第 "+(origIdx+1)+" 張）",variant_style:selectedStyleId(stage),
       confirmWord:"刪除",
       warn:"將把目前這張原圖移至回收筒，可還原；永久刪除才真刪原圖檔。",
@@ -6587,8 +7053,8 @@ function stageDeleteItems(stage){
         "將把視圖移至回收筒，可還原。",
         [{cascade:true,label:"連帶刪除每面剪影與深度圖（預設）"}]));
   }else if(stage==="animation"){
-    if(anyAsset({scope:"animation",asset:"sheet"}))add("刪除動畫",baseCfg("animation","animation","sheet",
-      "動畫（"+proj.name+"・"+style+"）","將把動畫移至回收筒，可還原。請選連帶範圍：",
+    if(anyAsset({scope:"asset",asset:"sheet"}))add("刪除抽幀動畫（連帶 QR）",baseCfg("animation","animation","sheet",
+      "抽幀動畫（"+proj.name+"・"+style+"）","將把抽幀動畫移至回收筒，可還原。請選連帶範圍：",
       [{cascade:true,label:"連帶刪除 QR 觀看頁（預設）"},
        {cascade:false,label:"只刪動畫，保留 QR 頁（標示孤兒）"}]));
     if(anyAsset({scope:"asset",asset:"rig"}))add("刪除綁骨 3D",baseCfg("asset","animation","rig",
@@ -6649,9 +7115,15 @@ document.addEventListener("click",e=>{
   const thumbs=[...document.querySelectorAll(".origThumb")];
   const i=thumbs.indexOf(del.closest(".origThumb"));
   if(i<0)return;
+  const target=currentOriginals()[i];
+  if(target&&target.item&&sessionOriginals.includes(target.item)){
+    deleteOriginal(i);return; /* session 圖只進本機回收，不送回收單 */
+  }
   const isProj=mode==="edit"&&proj;
   openConfirm({kind:"asset",project:isProj?proj.name:(document.getElementById("project").value.trim()||"新製作"),
     scope:"original",stage:"original",asset:"original",
+    original_index:i,original_label:target?target.label:"",
+    original_src_fingerprint:target?srcFingerprint(target.baseSrc||target.src):"",
     label:"原圖（第 "+(i+1)+" 張）",variant_style:isProj?selectedStyleId():"",
     confirmWord:"刪除",
     warn:"將把這張原圖移至回收筒，可還原；永久刪除才真刪原圖檔。",
@@ -6661,6 +7133,16 @@ document.addEventListener("click",e=>{
 function fmtTime(iso){try{return new Date(iso).toLocaleString("zh-TW",{hour12:false})}catch(e){return iso}}
 async function restoreItem(item){
   await sendOrder("還原",item,{note:"自回收筒還原："+item.label+"。製作端取消 trashed 標記，不刪檔。"});
+  if(item.scope==="original"){
+    const p=PROJECTS.find(x=>x.name===item.project);
+    if(p&&p.__hiddenOriginals){
+      const origs=Array.isArray(p.originals)?p.originals:[];
+      const hit=origs.find(o=>srcFingerprint(typeof o==="string"?o:(o.src||o.url||""))===item.original_src_fingerprint)
+        ||origs[item.original_index];
+      const src=hit?(typeof hit==="string"?hit:(hit.src||hit.url||"")):"";
+      p.__hiddenOriginals=p.__hiddenOriginals.filter(x=>x!==src);
+    }
+  }
   restored.push(item.id);save(RESTORED_KEY,restored);
   trash=trash.filter(t=>t.id!==item.id);persist();
 }
@@ -6675,16 +7157,18 @@ async function permDeleteItem(item){
 function renderTrashList(){
   const box=$("trashList");box.innerHTML="";
   const bulk=$("trashBulk");bulk.innerHTML="";
-  if(!trash.length){box.innerHTML='<div class="trashEmpty">回收筒是空的</div>';return;}
+  const total=trash.length+sessionTrash.length;
+  if(!total){box.innerHTML='<div class="trashEmpty">回收筒是空的<br><small>刪除的專案與產出會先放在這裡，可還原；永久刪除才真刪。</small></div>';return;}
   const count=document.createElement("span");
-  count.textContent="共 "+trash.length+" 項";
+  count.textContent="共 "+total+" 項";
   bulk.appendChild(count);
-  if(trash.length>1){
+  if(total>1){
     const allBtn=document.createElement("button");allBtn.type="button";
     allBtn.className="tonal small";allBtn.textContent="全部還原";
     allBtn.onclick=async()=>{
       allBtn.disabled=true;allBtn.textContent="還原中…";
       try{
+        [...sessionTrash].forEach(en=>restoreSessionTrash(en));
         for(const item of [...trash])await restoreItem(item);
         renderTrashList();
         setStatus("已全部還原，重新整理載入資產中…","ok");
@@ -6695,6 +7179,25 @@ function renderTrashList(){
     };
     bulk.appendChild(allBtn);
   }
+  sessionTrash.forEach(entry=>{
+    const row=document.createElement("div");row.className="trashItem";
+    row.innerHTML='<div class="meta"><b></b><span></span></div>';
+    row.querySelector("b").textContent=entry.label;
+    row.querySelector("span").textContent="本機原圖（未送回收單）・"+fmtTime(entry.deletedAt);
+    const restore=document.createElement("button");restore.type="button";
+    restore.className="tonal small";restore.textContent="還原";
+    restore.onclick=()=>{if(restoreSessionTrash(entry))renderTrashList();};
+    const permBtn=document.createElement("button");permBtn.type="button";
+    permBtn.className="dangerBtn small";permBtn.textContent="永久刪除";permBtn.style.flex="none";
+    let armed=false;
+    permBtn.onclick=()=>{
+      if(!armed){armed=true;permBtn.classList.add("armed");
+        permBtn.textContent="再按一次真刪";return;}
+      sessionTrash=sessionTrash.filter(t=>t.id!==entry.id);
+      persistSessionTrash();renderTrashList();
+      setStatus("已永久刪除本機原圖「"+entry.label+"」。","ok");};
+    row.appendChild(restore);row.appendChild(permBtn);box.appendChild(row);
+  });
   trash.forEach(item=>{
     const row=document.createElement("div");row.className="trashItem";
     row.innerHTML='<div class="meta"><b></b><span></span></div>';
@@ -6735,6 +7238,12 @@ function renderTrashList(){
 $("trashBtn").onclick=()=>{renderTrashList();$("trashModal").classList.add("open");};
 $("trashClose").onclick=()=>$("trashModal").classList.remove("open");
 $("trashModal").addEventListener("click",e=>{if(e.target.id==="trashModal")$("trashClose").click();});
+$("trashCloseX").onclick=()=>$("trashClose").click();
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if($("deleteModal").classList.contains("open"))$("deleteCancel").click();
+  if($("trashModal").classList.contains("open"))$("trashClose").click();
+});
 /* 初始化：套用已軟刪/永刪隱藏，監看階段變化更新刪除卡 */
 pruneStaleLocal();mergeServerTrash();applyHiddenAssets();applyHiddenProjects();persist();
 try{applyProjectStyle();}catch(e){} /* 隱藏資產清掉後重算各階段風格/姿勢初值，徽章才正確 */
@@ -6757,8 +7266,8 @@ window.__trashState=()=>({trash,perm});
 (function(){
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null)
     .then(v=>{const el=document.getElementById("verTag");
-      if(el)el.textContent=v&&v.commit?String(v.commit).slice(0,7):"dev";})
-    .catch(()=>{const el=document.getElementById("verTag");if(el)el.textContent="dev";});
+      if(el)el.textContent=v&&v.commit&&v.commit!=="dev"?String(v.commit).slice(0,7):"本機版";})
+    .catch(()=>{const el=document.getElementById("verTag");if(el)el.textContent="本機版";});
   const btn=document.getElementById("refreshBtn");
   if(btn)btn.addEventListener("click",async()=>{
     if(window.__wbStrokes&&window.__wbStrokes()>0&&

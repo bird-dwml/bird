@@ -6,7 +6,7 @@
    trashed_assets：回收筒軟刪除標記（只標記不刪檔；還原單到達時移除對應條目與
    rig/qr 物件內的 trashed/trash_id/deleted_at/orphan_downstream 欄位）。 */
 window.PROJECTS=[
- {name:"東方澤鵟",style:"natural-history",updated_at:"2026-12-17T12:06:00.000Z",
+ {name:"東方澤鵟",style:"natural-history",updated_at:"2026-12-17T12:23:57.658Z",
   portrait:window.HARRIER_PORTRAIT,original:window.HARRIER_ORIGINAL2,
   originals:[
              {src:window.HARRIER_ORIGINAL2,label:"澤鵟DVW_7503.JPG",role:"main"},
@@ -25,7 +25,7 @@ window.PROJECTS=[
              {src:window.HARRIER_ORIGINAL,label:"澤鵟DVW_8992-大圖-編輯.webp",role:"reference"}],
   silhouette:window.HARRIER_SILHOUETTE,sheet:"",
   actions:["拍翅","飛行"],
-  variants:[{style:"natural-history",updated_at:"2026-12-17T12:06:00.000Z",portrait:window.HARRIER_PORTRAIT,
+  variants:[{style:"natural-history",updated_at:"2026-12-17T12:23:57.658Z",portrait:window.HARRIER_PORTRAIT,
     silhouette:window.HARRIER_SILHOUETTE,depth:window.HARRIER_DEPTH,
     views:{
       front:{image:window.HARRIER_VIEW_FRONT,silhouette:window.HARRIER_VIEW_FRONT_SILHOUETTE,depth:window.HARRIER_VIEW_FRONT_DEPTH},
