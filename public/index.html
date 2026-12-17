@@ -1297,7 +1297,11 @@ button.mark{padding:0;min-height:42px}
 .driveLinkToggle input{width:17px;height:17px;accent-color:var(--pink-deep);cursor:pointer}
 #driveLinkWrap{display:flex;flex-direction:column;gap:7px}
 #driveLinkWrap[hidden]{display:none !important}
+.driveFolderRow{display:flex;align-items:center;gap:8px}
+.driveFolderRow #driveFolderOpen{flex:1;min-width:0}
+.driveFolderRow .infoBtn{flex:none}
 #driveLinkHint{font-size:12px;line-height:1.55;color:var(--ink-soft)}
+#driveLinkHint[hidden]{display:none !important}
 @media (max-width:760px){
   body.driveRig .styleBlock{display:none !important}
   body.driveRig .layout{grid-template-rows:auto minmax(0,30%) minmax(0,1fr)}
@@ -1715,8 +1719,11 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
           <button type="button" data-anim-method="rig3d" role="tab" aria-selected="false">外部 3D 綁骨</button>
         </div>
         <div id="modelUpload" hidden>
-          <button type="button" id="driveFolderOpen" class="tonal">開啟我的 Google Drive 資料夾</button>
-          <span id="driveLinkHint">把 GLB / FBX 模型上傳進資料夾，回來寫批註、勾動作後按「送出製作」；送出時會檢查資料夾是否有新增模型，沒有新增不會建單。製作端下載校驗後刪除原始檔，製作單不附連結。</span>
+          <div class="driveFolderRow">
+            <button type="button" id="driveFolderOpen" class="tonal">開啟我的 Google Drive 資料夾</button>
+            <button type="button" class="infoBtn" aria-label="開啟 Drive 資料夾說明" aria-expanded="false" data-title="外部 3D 綁骨" data-body="把 GLB / FBX 模型上傳進資料夾，回來寫批註、勾動作後按「送出製作」；送出時會檢查資料夾是否有新增模型，沒有新增不會建單。製作端下載校驗後刪除原始檔，製作單不附連結。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+          </div>
+          <span id="driveLinkHint" hidden></span>
         </div>
       </div>
       <label class="field noteField"><span id="noteLabel">批註說明（圈選處要怎麼改）</span>
@@ -3383,13 +3390,14 @@ function driveLinkModel() {
            baseline: lastRigModel() };
 }
 function syncDriveLinkHint() {
+  /* 說明文字收進開啟資料夾按鈕旁的 i tooltip，頁面不常駐顯示；
+     hint 只留給開啟中／成功／錯誤等即時狀態 */
   const hint = document.getElementById("driveLinkHint");
-  hint.className = "";
-  hint.textContent = "把 GLB / FBX 模型上傳進資料夾，回來寫批註、勾動作後按「送出製作」；送出時會檢查資料夾是否有新增模型，沒有新增不會建單。製作端下載校驗後刪除原始檔，製作單不附連結。";
+  hint.className = ""; hint.textContent = ""; hint.hidden = true;
 }
 async function openDriveFolder() {
   const hint = document.getElementById("driveLinkHint");
-  hint.className = ""; hint.textContent = "取得資料夾連結中…";
+  hint.className = ""; hint.hidden = false; hint.textContent = "取得資料夾連結中…";
   try {
     const r = await postSubmit({ drive_folder_url: true });
     if (!r || !r.url) throw new Error("後端未回傳資料夾連結");
@@ -4596,7 +4604,7 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
       setStatus("未送出：" + err.message, "err");
       const hint = document.getElementById("driveLinkHint");
       if (hint && metadata.type === "外部3D綁骨動畫") {
-        hint.className = "err"; hint.textContent = err.message;
+        hint.className = "err"; hint.hidden = false; hint.textContent = err.message;
       }
       return;
     }
