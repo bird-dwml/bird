@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "project": "東方澤鵟",
+    "base_project": "東方澤鵟",
+    "type": "刪除專案",
+    "scope": "project",
+    "stage": "project",
+    "cascade": true,
+    "trash_id": "mxr79bitgb09s",
+    "deleted_at": "2026-12-17T06:50:06.101Z",
+    "style": {
+      "id": "natural-history",
+      "label": "手繪自然史（預設）"
+    },
+    "species": {
+      "scientific": "Circus spilonotus",
+      "wiki": "https://zh.wikipedia.org/wiki/%E7%99%BD%E8%85%B9%E9%B9%9E",
+      "features": [
+        "雌鳥型斑駁褐色（非雄鳥黑白灰）",
+        "頭頸淡皮黃色密布褐色縱紋、顏盤輪廓",
+        "飛羽灰褐色具深色橫帶、翼尖深色",
+        "尾褐色具深色橫帶",
+        "喙灰色、蠟膜與腳黃色",
+        "雙翼淺V形飛行姿態"
+      ],
+      "verified": true
+    },
+    "note": "永久刪除（回收筒）：專案「東方澤鵟」。製作端請真刪：移除 projects-data 該專案與其全部資產檔、index.html 對應 script。",
+    "actions": [],
+    "stroke_count": 0,
+    "submitted_at": "2026-12-17T07:34:51.288Z",
+    "image_path": "inbox/2026-12-17T07-34-52-128Z-project-delete.json",
+    "image_paths": [
+      "inbox/2026-12-17T07-34-52-128Z-project-delete.json"
+    ],
+    "images": []
+  }
+}
