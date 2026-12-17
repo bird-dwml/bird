@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "project": "小水鴨",
+    "base_project": "小水鴨",
+    "type": "移至回收筒",
+    "scope": "project",
+    "stage": "project",
+    "cascade": true,
+    "trash_id": "mxr9oev5wyedr",
+    "deleted_at": "2026-12-17T07:57:49.505Z",
+    "style": {
+      "id": "natural-history",
+      "label": "手繪自然史（預設）"
+    },
+    "species": {
+      "scientific": "Anas crecca",
+      "wiki": "",
+      "features": [],
+      "verified": false
+    },
+    "note": "軟刪除移至回收筒：專案「小水鴨」。製作端只標記 trashed，不刪檔；還原單到達時取消標記。",
+    "actions": [],
+    "stroke_count": 0,
+    "submitted_at": "2026-12-17T07:57:49.505Z",
+    "image_path": "inbox/2026-12-17T07-57-50-337Z-project-delete.json",
+    "image_paths": [
+      "inbox/2026-12-17T07-57-50-337Z-project-delete.json"
+    ],
+    "images": []
+  }
+}
