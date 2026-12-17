@@ -316,10 +316,6 @@ function deleteKindDefs(cfg){
       viewFaces(pose).forEach(f=>{
         const sd=f.side, face=viewFaceKey(sd);
         defs.push(K(pose+"-"+face,pl+"・"+f.label,"asset",face,{pose,cascade:true}));
-        defs.push(K(pose+"-"+face+"Silhouette",pl+"・"+f.label+"剪影",
-          "asset",face+"Silhouette",{pose}));
-        defs.push(K(pose+"-"+face+"Depth",pl+"・"+f.label+"深度",
-          "asset",face+"Depth",{pose}));
       });
     });
     return defs;
@@ -419,6 +415,9 @@ function openStyleDelete(cfg,matrix){
     const styleKinds=matrix.kinds.filter(k=>matrix.cells.some(c=>c.style===v.style&&c.kind.id===k.id));
     const isViewsGrid=styleKinds.some(k=>/^(folded|spread)-/.test(k.id));
     if(isViewsGrid){
+      const note=document.createElement("div");note.className="delPoseNote";
+      note.textContent="刪除視圖時會自動連帶移除該面的剪影與深度圖。";
+      group.appendChild(note);
       const poses=[["folded","合翅・列印版"],["spread","展翅・綁骨版"]];
       poses.forEach(([poseId,poseTitle])=>{
         const pk=styleKinds.filter(k=>k.id.startsWith(poseId+"-"));
@@ -435,27 +434,12 @@ function openStyleDelete(cfg,matrix){
           mine.forEach(c=>c.checked=target);sync();
         };
         pHead.appendChild(pToggle);pCard.appendChild(pHead);
-        const faces=[];
+        const chips=document.createElement("div");chips.className="delChips";
         pk.forEach(k=>{
-          const base=k.id.replace(/(Silhouette|Depth)$/,"");
-          if(!faces.includes(base))faces.push(base);
+          const faceName=k.label.replace(/^(合翅|展翅)・/,"");
+          chips.appendChild(mkChip(k,faceName));
         });
-        faces.forEach(base=>{
-          const kImg=pk.find(k=>k.id===base);
-          const kSil=pk.find(k=>k.id===base+"Silhouette");
-          const kDep=pk.find(k=>k.id===base+"Depth");
-          const rawLabel=(kImg||kSil||kDep).label;
-          const faceName=rawLabel.replace(/^(合翅|展翅)・/,"").replace(/(剪影|深度)$/,"");
-          const row=document.createElement("div");row.className="delFaceRow";
-          const fn=document.createElement("span");fn.className="delFaceName";fn.textContent=faceName;
-          row.appendChild(fn);
-          const cols=document.createElement("div");cols.className="delFaceCols";
-          [[kImg,"視圖"],[kSil,"剪影"],[kDep,"深度"]].forEach(([kk,short])=>{
-            if(kk)cols.appendChild(mkChip(kk,short));
-            else{const sp=document.createElement("span");sp.className="delChipEmpty";sp.textContent="—";cols.appendChild(sp);}
-          });
-          row.appendChild(cols);pCard.appendChild(row);
-        });
+        pCard.appendChild(chips);
         group.appendChild(pCard);
       });
     }else{
