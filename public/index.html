@@ -1919,16 +1919,22 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 <script src="assets/harrier-view-side-data.js?v=20261217-issue49"></script>
 <script src="assets/harrier-view-side-silhouette-data.js?v=20261217-issue49"></script>
 <script src="assets/harrier-view-side-depth-data.js?v=20261217-issue49"></script>
-<script src="assets/harrier-viewspread-front-data.js?v=20261217-issue47"></script>
-<script src="assets/harrier-viewspread-front-silhouette-data.js?v=20261217-issue47"></script>
-<script src="assets/harrier-viewspread-front-depth-data.js?v=20261217-issue47"></script>
-<script src="assets/harrier-viewspread-back-data.js?v=20261217-issue47"></script>
-<script src="assets/harrier-viewspread-back-silhouette-data.js?v=20261217-issue47"></script>
-<script src="assets/harrier-viewspread-back-depth-data.js?v=20261217-issue47"></script>
-<script src="assets/harrier-viewspread-side-data.js?v=20261217-issue47"></script>
-<script src="assets/harrier-viewspread-side-silhouette-data.js?v=20261217-issue47"></script>
-<script src="assets/harrier-viewspread-side-depth-data.js?v=20261217-issue47"></script>
-<script src="assets/projects-data.js?v=20261217-issue49"></script>
+<script src="assets/harrier-viewspread-front-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-front-silhouette-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-front-depth-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-back-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-back-silhouette-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-back-depth-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-side-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-side-silhouette-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-side-depth-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-top-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-top-silhouette-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-top-depth-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-bottom-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-bottom-silhouette-data.js?v=20261217-issue59"></script>
+<script src="assets/harrier-viewspread-bottom-depth-data.js?v=20261217-issue59"></script>
+<script src="assets/projects-data.js?v=20261217-issue59"></script>
 <script>
 "use strict";
 /* ---------- 已完成專案與預覽 ---------- */
@@ -6230,8 +6236,8 @@ function applyHiddenAssets(){
   /* 資料端 trashed_assets 為製作端已處理的軟刪標記，前台必須 honoring，
      否則新瀏覽器會顯示已刪資產、舊瀏覽器只靠 localStorage 兩邊不一致 */
   PROJECTS.forEach(p=>{(p.trashed_assets||[]).forEach(t=>{
-    if(t&&t.trashed&&!restored.includes(t.trash_id))clearAssetLocal(p,{scope:"asset",asset:t.asset,
-      variant_style:t.variant_style,cascade:false,deletedAt:t.deleted_at});});});
+    if(t&&t.trashed&&!restored.includes(t.trash_id))clearAssetLocal(p,{scope:t.scope||"asset",asset:t.asset,
+      variant_style:t.variant_style,pose:t.pose,cascade:false,deletedAt:t.deleted_at});});});
   trash.concat(perm).filter(t=>t.kind==="asset").forEach(t=>{
     const p=PROJECTS.find(x=>x.name===t.project);if(p)clearAssetLocal(p,t);});
 }
