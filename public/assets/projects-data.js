@@ -6,11 +6,10 @@
    trashed_assets：回收筒軟刪除標記（只標記不刪檔；還原單到達時移除對應條目與
    rig/qr 物件內的 trashed/trash_id/deleted_at/orphan_downstream 欄位）。 */
 window.PROJECTS=[
- {name:"東方澤鵟",style:"natural-history",updated_at:"2026-12-17T07:46:56.000Z",
-  portrait:window.HARRIER_PORTRAIT,original:window.HARRIER_ORIGINAL,
+ {name:"東方澤鵟",style:"natural-history",updated_at:"2026-12-17T08:09:10.000Z",
+  portrait:window.HARRIER_PORTRAIT,original:window.HARRIER_ORIGINAL2,
   originals:[
-             {src:window.HARRIER_ORIGINAL,label:"澤鵟DVW_8992-大圖-編輯.webp",role:"main"},
-             {src:window.HARRIER_ORIGINAL2,label:"澤鵟DVW_7503.JPG",role:"reference"},
+             {src:window.HARRIER_ORIGINAL2,label:"澤鵟DVW_7503.JPG",role:"main"},
              {src:window.HARRIER_ORIGINAL3,label:"澤鵟DVW_8374.JPG",role:"reference"},
              {src:window.HARRIER_ORIGINAL4,label:"澤鵟DVW_8376.JPG",role:"reference"},
              {src:window.HARRIER_ORIGINAL5,label:"澤鵟DVW_8449.JPG",role:"reference"},
@@ -22,10 +21,11 @@ window.PROJECTS=[
              {src:window.HARRIER_ORIGINAL11,label:"澤鵟DVW_8546.JPG",role:"reference"},
              {src:window.HARRIER_ORIGINAL12,label:"澤鵟DVW_8547.JPG",role:"reference"},
              {src:window.HARRIER_ORIGINAL13,label:"澤鵟DVW_8550.JPG",role:"reference"},
-             {src:window.HARRIER_ORIGINAL14,label:"澤鵟DVW_8640.JPG",role:"reference"}],
+             {src:window.HARRIER_ORIGINAL14,label:"澤鵟DVW_8640.JPG",role:"reference"},
+             {src:window.HARRIER_ORIGINAL,label:"澤鵟DVW_8992-大圖-編輯.webp",role:"reference"}],
   silhouette:window.HARRIER_SILHOUETTE,sheet:"",
   actions:["拍翅","飛行"],
-  variants:[{style:"natural-history",updated_at:"2026-12-17T07:46:56.000Z",portrait:window.HARRIER_PORTRAIT,
+  variants:[{style:"natural-history",updated_at:"2026-12-17T08:09:10.000Z",portrait:window.HARRIER_PORTRAIT,
     silhouette:window.HARRIER_SILHOUETTE,depth:window.HARRIER_DEPTH,
     views:{front:"",back:"",side:""},viewsSpread:{front:"",back:"",side:""}}],
   species:{scientific:"Circus spilonotus",
