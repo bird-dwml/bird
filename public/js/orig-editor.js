@@ -228,6 +228,7 @@ function cancelTool(){
   document.querySelectorAll("[data-orig-panel]").forEach(p=>p.classList.remove("on"));
   drawEdit();
 }
+window.__cancelOrigTool=cancelTool;
 document.querySelectorAll("[data-orig-tool]").forEach(b=>
   b.onclick=()=>startTool(b.dataset.origTool));
 $("origEditCancel").onclick=()=>{ cancelTool(); setStatus("已取消編輯，原圖未變更。","ok"); };

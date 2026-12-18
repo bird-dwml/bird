@@ -1500,7 +1500,6 @@ function renderAssetAction() {
     const on = document.getElementById("origNote");
     if (on && document.activeElement !== on) on.value = document.getElementById("note").value;
     mk("上傳參考圖（多選）", "filled", () => document.getElementById("file").click());
-    mk("批註編輯", "tonal", () => annotateOriginal());
     if (origs.length) mk("下載目前原圖", "tonal", () =>
       triggerDownload(origs[Math.min(origIdx, origs.length - 1)].src,
         proj.name + "-原圖" + (origIdx + 1) + ".png"));
@@ -1677,6 +1676,12 @@ function setAnnotating(on) {
   annotating = on;
   document.body.classList.toggle("annotating", on);
   stageWrap.classList.toggle("annotating", on);
+  const origAnnoBtn = document.getElementById("origAnnoToolBtn");
+  if (origAnnoBtn) {
+    const active = Boolean(on && stageId === "original");
+    origAnnoBtn.classList.toggle("on", active);
+    origAnnoBtn.setAttribute("aria-selected", active ? "true" : "false");
+  }
   if (on) { wasPlaying = playing; playing = false; playBtn.innerHTML = ICON_PLAY; }
   else { playing = wasPlaying; playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; }
   redrawAnno();
@@ -2435,6 +2440,12 @@ function annotateOriginal() {
   im.onerror = () => setStatus("原圖載入失敗，請重新上傳。", "err");
   im.src = origs[origIdx].src;
 }
+const origAnnoToolBtn = document.getElementById("origAnnoToolBtn");
+if (origAnnoToolBtn) origAnnoToolBtn.onclick = () => {
+  if (annotating && stageId === "original") { setAnnotating(false); return; }
+  if (window.__cancelOrigTool) window.__cancelOrigTool();
+  annotateOriginal();
+};
 /* 原圖卡風格/批註與主欄位雙向同步 */
 document.getElementById("origNote").addEventListener("input", e => {
   document.getElementById("note").value = e.target.value;

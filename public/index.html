@@ -252,12 +252,13 @@
         <span class="step" data-stepnum>2</span>
         <h2>編輯工具</h2>
         <span class="editState" id="origEditState">目前原圖</span>
-        <button type="button" class="infoBtn" aria-label="編輯工具說明" aria-expanded="false" data-title="原圖編輯工具" data-body="• 裁切／旋轉：調整構圖後按「套用」取代目前預覽&#10;• 圈選主體：塗抹主體遮罩，隨製作單一併附上&#10;• 原檔保留可隨時「還原原圖」，未套用可按取消"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="編輯工具說明" aria-expanded="false" data-title="原圖編輯工具" data-body="• 裁切／旋轉：調整構圖後按「套用」取代目前預覽&#10;• 圈選主體：塗抹主體遮罩，隨製作單一併附上&#10;• 批註：直接在原圖上畫筆圈選，輔助說明特徵&#10;• 原檔保留可隨時「還原原圖」，未套用可按取消"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       </div>
       <div class="segmented origToolSeg" role="tablist" aria-label="選擇編輯工具">
         <button type="button" data-orig-tool="crop" role="tab" aria-selected="false">裁切</button>
         <button type="button" data-orig-tool="rotate" role="tab" aria-selected="false">旋轉</button>
         <button type="button" data-orig-tool="mask" role="tab" aria-selected="false">圈選主體</button>
+        <button type="button" id="origAnnoToolBtn" role="tab" aria-selected="false">批註</button>
       </div>
       <div class="origToolPanel" data-orig-panel="crop">
         <div class="segmented" role="group" aria-label="裁切比例">
