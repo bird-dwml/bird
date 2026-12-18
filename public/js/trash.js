@@ -70,11 +70,26 @@ function serverTrashedProjects(){
     &&!perm.some(t=>t.id===p.trash_id)&&!projectNewerThanTrash(p));
 }
 function mergeServerTrash(){
+  trash=trash.filter(t=>!t.server);
   serverTrashedProjects().forEach(p=>{
     if(trash.some(t=>t.id===p.trash_id||(t.kind==="project"&&t.project===p.name)))return;
     trash.push({id:p.trash_id,kind:"project",project:p.name,scope:"project",stage:"project",
       asset:"",pose:"",variant_style:"",label:"專案「"+p.name+"」",cascade:true,
       deletedAt:p.deleted_at||"",server:true});
+  });
+  PROJECTS.forEach(p=>{
+    (p.trashed_assets||[]).forEach(t=>{
+      if(!t||!t.trashed||!t.trash_id||restored.includes(t.trash_id)||perm.some(x=>x.id===t.trash_id))return;
+      if(trash.some(x=>x.id===t.trash_id))return;
+      const st=t.variant_style?styleLabelSafe(t.variant_style):"";
+      const lb=(t.original_label||assetKeyLabel(t.asset)||t.scope||"資產")+
+        "（"+p.name+(st?"・"+st:"")+"）";
+      trash.push({id:t.trash_id,kind:"asset",project:p.name,scope:t.scope||"asset",
+        stage:t.stage||"",asset:t.asset||"",pose:t.pose||"",
+        variant_style:t.variant_style||"",cascade:t.cascade!==false,
+        original_index:t.original_index,original_src_fingerprint:t.original_src_fingerprint,
+        original_label:t.original_label,label:lb,deletedAt:t.deleted_at||"",server:true});
+    });
   });
   trash.sort((a,b)=>Date.parse(b.deletedAt||0)-Date.parse(a.deletedAt||0));
 }
@@ -723,13 +738,37 @@ function renderTrashList(){
     restore.onclick=()=>{if(restoreSessionTrash(entry))renderTrashList();};
     const permBtn=document.createElement("button");permBtn.type="button";
     permBtn.className="dangerBtn small";permBtn.textContent="永久刪除";permBtn.style.flex="none";
-    let armed=false;
-    permBtn.onclick=()=>{
+    let armed=false,armTimer=null;
+    permBtn.onclick=async()=>{
       if(!armed){armed=true;permBtn.classList.add("armed");
-        permBtn.textContent="再按一次真刪";return;}
+        permBtn.textContent="再按一次真刪";
+        armTimer=setTimeout(()=>{armed=false;permBtn.classList.remove("armed");
+          permBtn.textContent="永久刪除";},4000);
+        return;}
+      clearTimeout(armTimer);
+      const o=entry.item||{};
+      const paths=[];
+      const collect=u=>{
+        if(!u)return;
+        if(u.path)paths.push(u.path);
+        if(Array.isArray(u.parts))u.parts.forEach(p=>{if(p)paths.push(p);});
+      };
+      collect(o.upload);
+      if(o.backup)collect(o.backup.upload);
+      if(paths.length){
+        permBtn.disabled=true;permBtn.textContent="刪除中…";
+        try{
+          await postSubmit({delete_inbox_files:{paths:[...new Set(paths)]}});
+        }catch(err){
+          permBtn.disabled=false;armed=false;
+          permBtn.classList.remove("armed");permBtn.textContent="永久刪除";
+          setStatus("清理 GitHub 暫存失敗（"+err.message+"），未刪除本機紀錄。","err");
+          return;
+        }
+      }
       sessionTrash=sessionTrash.filter(t=>t.id!==entry.id);
       persistSessionTrash();renderTrashList();
-      setStatus("已永久刪除本機原圖「"+entry.label+"」。","ok");};
+      setStatus("已永久刪除本機原圖「"+entry.label+"」"+(paths.length?"（已同步清理 GitHub 暫存）。":"。"),"ok");};
     row.appendChild(restore);row.appendChild(permBtn);box.appendChild(row);
   });
   trash.forEach(item=>{
@@ -788,5 +827,8 @@ if(proj&&hiddenProjects().has(proj.name)){
   else{proj=null;enterNew();}
 }
 
+window.__syncServerTrash=function(){
+  pruneStaleLocal();mergeServerTrash();applyHiddenAssets();applyHiddenProjects();persist();
+};
 window.__trashState=()=>({trash,perm});
 })();

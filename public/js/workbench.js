@@ -42,6 +42,7 @@ if (window.__birdStore && window.__birdStore.fetchFirestoreProjects) {
     const idx = prevName ? PROJECTS.findIndex(p => p.name === prevName) : 0;
     const nextIdx = idx >= 0 ? idx : 0;
     proj = PROJECTS[nextIdx] || null;
+    if (window.__syncServerTrash) window.__syncServerTrash();
     if (mode === "edit" && proj) {
       sel.value = String(nextIdx);
       loadProjectAssets();

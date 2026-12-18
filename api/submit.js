@@ -21,7 +21,7 @@ import { randomBytes } from 'node:crypto';
 import { ApiError, bad, unproc, upstreamError } from './_lib/errors.js';
 import { rateCheck, rateHit, clientIp, enforceRate, expectedAuth, issueToken, checkAuth, sha256hex, safeEqual } from './_lib/auth.js';
 import { gh } from './_lib/github.js';
-import { hasFirestore, fsFindProjectByName, fsSaveProject, fsSaveJob } from './_lib/firestore.js';
+import { hasFirestore, fsFindProjectByName, fsSaveProject, fsDeleteProject, fsSaveJob, applyDeleteOrderToProjectDoc } from './_lib/firestore.js';
 import { MODEL_MAX_BYTES, DRIVE_MODEL_MAX_BYTES, IMAGE_MAX_BYTES, CHUNK_B64_MAX, CHUNK_BYTES_MAX, INLINE_B64_MAX, IMAGE_EXTS, MODEL_EXTS, DELETE_TYPES, KNOWN_TYPES, BASELINE_PATH, isObj, rand, slugify, safeStamp, reqString, optString, checkBase64, b64Bytes, checkInboxPath, checkParts, checkDeep, validateMetadata, validateImages, validateModel } from './_lib/validate.js';
 
 export default async function handler(req, res) {
@@ -103,7 +103,7 @@ export default async function handler(req, res) {
     /* 一次請求只能有一種操作，避免參數混雜繞過驗證 */
     const ops = ["drive_upload_token", "drive_folder_url", "drive_list_models",
       "drive_delete_model", "rig_selection", "file_chunk", "model_chunk",
-      "image_upload", "image_batch", "metadata"]
+      "image_upload", "image_batch", "delete_inbox_files", "metadata"]
       .filter(k => body[k] !== undefined && body[k] !== false && body[k] !== null);
     if (ops.length > 1)
       throw bad("ambiguous_request", "一次請求只能包含一種操作：" + ops.join("、"));
@@ -419,6 +419,38 @@ export default async function handler(req, res) {
           mc.content_base64);
     return send(200, { ok: true, path, url, index, total, bytes });
       } catch (e) { throw upstreamError(e, "分段上傳失敗"); }
+    }
+
+    /* 永久刪除本機未送單暫存圖：同步刪除 GitHub inbox/ 暫存檔 */
+    if (body.delete_inbox_files) {
+      enforceRate(req, "upload", 400, 10 * 60 * 1000);
+      const dif = body.delete_inbox_files;
+      if (!isObj(dif) || !Array.isArray(dif.paths) || !dif.paths.length || dif.paths.length > 40)
+        throw bad("invalid_delete_paths", "delete_inbox_files.paths 不正確（1–40 筆）");
+      const paths = [...new Set(dif.paths.map((p, i) => checkInboxPath(p, "paths[" + i + "]")))];
+      const delOne = async (repoBase, br, p) => {
+        const enc = encodeURIComponent(p).replace(/%2F/g, "/");
+        const cur = await gh(repoBase + "/contents/" + enc + "?ref=" + encodeURIComponent(br), token);
+        if (Array.isArray(cur) || !cur.sha) return false;
+        await gh(repoBase + "/contents/" + enc, token, {
+          method: "DELETE",
+          body: JSON.stringify({ message: "trash: 清理未送單暫存 " + p, sha: cur.sha, branch: br }),
+        });
+        return true;
+      };
+      const deleted = [], skipped = [];
+      for (const p of paths) {
+        try {
+          if (await delOne(ghAssetsRepo, assetsBranch, p)) { deleted.push(p); continue; }
+        } catch (e) { if (e.status !== 404) throw upstreamError(e, "刪除暫存檔失敗"); }
+        if (ghAssetsRepo !== ghRepo) {
+          try {
+            if (await delOne(ghRepo, branch, p)) { deleted.push(p); continue; }
+          } catch (e) { if (e.status !== 404) throw upstreamError(e, "刪除暫存檔失敗"); }
+        }
+        skipped.push(p);
+      }
+      return send(200, { ok: true, deleted, skipped });
     }
 
     /* 原圖背景逐張上傳原檔：只 commit，不開 issue */
@@ -838,22 +870,12 @@ export default async function handler(req, res) {
           images: committed.map(c => c.path),
           created_at: new Date().toISOString(),
         });
-        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+        if (isDeleteOrder) {
           const doc = await fsFindProjectByName(metadata.project);
           if (doc && doc.__docId) {
-            if (metadata.scope === "project") {
-              if (metadata.type === "移至回收筒") {
-                doc.trashed = true;
-                doc.trash_id = metadata.trash_id || rand(8);
-                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
-              } else {
-                delete doc.trashed;
-                delete doc.trash_id;
-                delete doc.deleted_at;
-                doc.updated_at = new Date().toISOString();
-              }
-              await fsSaveProject(doc.__docId, doc);
-            }
+            const res = applyDeleteOrderToProjectDoc(doc, metadata, rand);
+            if (res.action === "delete") await fsDeleteProject(doc.__docId);
+            else if (res.action === "save") await fsSaveProject(doc.__docId, doc);
           }
         }
       } catch (e) {

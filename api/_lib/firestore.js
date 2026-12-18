@@ -147,3 +147,135 @@ export async function fsSaveJob(jobId, obj) {
     body: JSON.stringify({ fields }),
   });
 }
+
+export async function fsDeleteProject(docId) {
+  return fsFetch("/projects/" + encodeURIComponent(docId), { method: "DELETE" });
+}
+
+function clearAssetInDoc(doc, meta) {
+  const casc = meta.cascade !== false;
+  const scope = meta.scope || "asset";
+  if (scope === "original") {
+    const origs = Array.isArray(doc.originals) ? doc.originals : [];
+    const fp = meta.original_src_fingerprint || "";
+    const filtered = origs.filter((o, idx) => {
+      const s = typeof o === "string" ? o : (o && (o.src || o.url)) || "";
+      if (fp && s.slice(-48) === fp) return false;
+      if (!fp && typeof meta.original_index === "number" && idx === meta.original_index) return false;
+      return true;
+    });
+    doc.originals = filtered;
+    const first = filtered[0];
+    doc.original = first ? (typeof first === "string" ? first : (first.src || first.url || "")) : "";
+    return;
+  }
+  const variants = Array.isArray(doc.variants) ? doc.variants : [];
+  const v = variants.find(x => x && x.style === meta.variant_style) || variants[0];
+  if (!v && scope !== "animation") return;
+  const clearViews = (derivedToo, pose) => {
+    const field = pose === "spread" ? "viewsSpread" : "views";
+    if (!v[field]) return;
+    for (const sd of Object.keys(v[field])) {
+      const e = v[field][sd];
+      if (typeof e === "string") v[field][sd] = derivedToo ? "" : { image: "", silhouette: null, depth: "" };
+      else if (e && typeof e === "object") {
+        e.image = "";
+        if (derivedToo) { e.silhouette = null; e.depth = ""; }
+      }
+    }
+  };
+  if (scope === "variant") {
+    if (casc) {
+      v.portrait = ""; v.silhouette = null; v.depth = "";
+      clearViews(true, "folded"); clearViews(true, "spread");
+      v.sheet = ""; v.rig = null; v.qr = { url: "", status: "規劃中" };
+      if (v.style === doc.style) { doc.sheet = ""; doc.rig = null; doc.qr = { url: "", status: "規劃中" }; }
+    } else {
+      v.portrait = "";
+    }
+    if (variants[0] === v && !v.portrait) { doc.portrait = ""; if (casc) doc.silhouette = null; }
+  } else if (scope === "views") {
+    clearViews(casc, meta.pose || "folded");
+  } else if (scope === "animation" && v) {
+    v.sheet = ""; v.rig = null;
+    if (v.style === doc.style) { doc.sheet = ""; doc.rig = null; }
+    if (casc) {
+      v.qr = { url: "", status: "規劃中" };
+      if (v.style === doc.style) doc.qr = { url: "", status: "規劃中" };
+    }
+  } else if (scope === "asset" && v) {
+    const k = meta.asset || "";
+    if (k === "silhouette") { v.silhouette = null; if (variants[0] === v) doc.silhouette = null; }
+    else if (k === "depth") v.depth = "";
+    else if (k === "qr") { v.qr = { url: "", status: "規劃中" }; if (v.style === doc.style) doc.qr = { url: "", status: "規劃中" }; }
+    else if (k === "sheet") { v.sheet = ""; if (v.style === doc.style) doc.sheet = ""; }
+    else if (k === "rig") { v.rig = null; if (v.style === doc.style) doc.rig = null; }
+    else if (/^view(Front|Back|Top|Bottom|Side)(Silhouette|Depth)?$/.test(k)) {
+      const side = k.includes("Front") ? "front" : k.includes("Back") ? "back" : k.includes("Top") ? "top" : k.includes("Bottom") ? "bottom" : "side";
+      const field = meta.pose === "spread" ? "viewsSpread" : "views";
+      const e = v[field] && v[field][side];
+      if (e && typeof e === "object") {
+        if (k.endsWith("Silhouette")) e.silhouette = null;
+        else if (k.endsWith("Depth")) e.depth = "";
+        else { e.image = ""; if (casc) { e.silhouette = null; e.depth = ""; } }
+      } else if (typeof e === "string") {
+        v[field][side] = casc ? "" : { image: "", silhouette: null, depth: "" };
+      }
+    }
+  }
+}
+
+export function applyDeleteOrderToProjectDoc(doc, meta, randFn) {
+  const nowIso = new Date().toISOString();
+  if (meta.type === "刪除專案") return { action: "delete" };
+  if (meta.type === "移至回收筒") {
+    if (meta.scope === "project") {
+      doc.trashed = true;
+      doc.trash_id = meta.trash_id || randFn(8);
+      doc.deleted_at = meta.deleted_at || nowIso;
+    } else {
+      const list = Array.isArray(doc.trashed_assets) ? doc.trashed_assets : [];
+      const tid = meta.trash_id || randFn(8);
+      if (!list.some(t => t && t.trash_id === tid)) {
+        list.push({
+          trashed: true,
+          scope: meta.scope || "asset",
+          stage: meta.stage || "",
+          asset: meta.asset || "",
+          pose: meta.pose || "",
+          variant_style: meta.variant_style || "",
+          cascade: meta.cascade !== false,
+          orphan_downstream: !!meta.orphan_downstream,
+          trash_id: tid,
+          deleted_at: meta.deleted_at || nowIso,
+          ...(typeof meta.original_index === "number" ? { original_index: meta.original_index } : {}),
+          ...(meta.original_src_fingerprint ? { original_src_fingerprint: meta.original_src_fingerprint } : {}),
+          ...(meta.original_label ? { original_label: meta.original_label } : {}),
+        });
+      }
+      doc.trashed_assets = list;
+    }
+    doc.updated_at = nowIso;
+    return { action: "save" };
+  }
+  if (meta.type === "還原") {
+    if (meta.scope === "project") {
+      delete doc.trashed;
+      delete doc.trash_id;
+      delete doc.deleted_at;
+    } else if (Array.isArray(doc.trashed_assets)) {
+      doc.trashed_assets = doc.trashed_assets.filter(t => t && t.trash_id !== meta.trash_id);
+    }
+    doc.updated_at = nowIso;
+    return { action: "save" };
+  }
+  if (meta.type === "刪除產出") {
+    if (Array.isArray(doc.trashed_assets) && meta.trash_id) {
+      doc.trashed_assets = doc.trashed_assets.filter(t => t && t.trash_id !== meta.trash_id);
+    }
+    clearAssetInDoc(doc, meta);
+    doc.updated_at = nowIso;
+    return { action: "save" };
+  }
+  return { action: "none" };
+}
