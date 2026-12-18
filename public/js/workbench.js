@@ -3769,10 +3769,75 @@ renderOrigThumbs();
 /* ---------- 說明彈窗（i 圖示，hover / 點按） ---------- */
 const infoPop = document.getElementById("infoPop");
 window.__infoFor = null;
+function appendTipText(parent, str) {
+  const parts = str.split(/(「[^」]+」)/g);
+  parts.forEach(part => {
+    if (!part) return;
+    if (part.startsWith("「") && part.endsWith("」")) {
+      const sp = document.createElement("span");
+      sp.className = "tipHl";
+      sp.textContent = part;
+      parent.appendChild(sp);
+    } else {
+      parent.appendChild(document.createTextNode(part));
+    }
+  });
+}
+function renderInfoBody(container, raw) {
+  container.innerHTML = "";
+  const lines = String(raw || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) return;
+  const list = document.createElement("div");
+  list.className = "tipList";
+  lines.forEach(line => {
+    const numM = line.match(/^(\d+)\.\s*(.+)$/);
+    const bulM = line.match(/^•\s*(.+)$/);
+    if (numM || bulM) {
+      const row = document.createElement("div");
+      row.className = "tipRow";
+      const mark = document.createElement("span");
+      if (numM) { mark.className = "tipNum"; mark.textContent = numM[1]; }
+      else { mark.className = "tipBullet"; mark.textContent = "•"; }
+      row.appendChild(mark);
+      const body = numM ? numM[2] : bulM[1];
+      const textWrap = document.createElement("span");
+      textWrap.className = "tipText";
+      const tagM = body.match(/^([^：]{1,10})：(.+)$/);
+      if (tagM) {
+        if (/^(目前狀態|目前風格|狀態)$/.test(tagM[1])) row.classList.add("is-warn");
+        const tag = document.createElement("span");
+        tag.className = "tipTag";
+        tag.textContent = tagM[1];
+        textWrap.appendChild(tag);
+        appendTipText(textWrap, tagM[2]);
+      } else {
+        appendTipText(textWrap, body);
+      }
+      row.appendChild(textWrap);
+      list.appendChild(row);
+    } else {
+      const plain = document.createElement("div");
+      plain.className = "tipPlain";
+      const tagM = line.match(/^([^：]{1,10})：(.+)$/);
+      if (tagM) {
+        if (/^(目前狀態|目前風格|狀態)$/.test(tagM[1])) plain.classList.add("is-warn");
+        const tag = document.createElement("span");
+        tag.className = "tipTag";
+        tag.textContent = tagM[1];
+        plain.appendChild(tag);
+        appendTipText(plain, tagM[2]);
+      } else {
+        appendTipText(plain, line);
+      }
+      list.appendChild(plain);
+    }
+  });
+  container.appendChild(list);
+}
 function showInfo(btn) {
   window.__infoFor = btn;
   infoPop.querySelector("h3").textContent = btn.dataset.title || "說明";
-  infoPop.querySelector("p").textContent = btn.dataset.body || "";
+  renderInfoBody(infoPop.querySelector("p"), btn.dataset.body || "");
   infoPop.classList.add("show");
   btn.setAttribute("aria-expanded", "true");
   const r = btn.getBoundingClientRect();
