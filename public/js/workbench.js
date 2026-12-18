@@ -509,6 +509,7 @@ function updateSilhouette() {
   svg.setAttribute("viewBox", sil.viewBox);
   const path = document.getElementById("silPath");
   path.setAttribute("d", sil.path);
+  path.setAttribute("fill-rule", "evenodd"); /* 剪影含腳間等封閉空隙（hole） */
   if (silMode === "fill") {
     path.setAttribute("fill", silColor);
     path.setAttribute("stroke", "none");
@@ -558,7 +559,7 @@ document.getElementById("silDownload").onclick = () => {
   const stroke = silMode === "fill" ? "none" : silColor;
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + sil.viewBox +
     '" width="' + sil.width + '" height="' + sil.height + '">' +
-    '<path d="' + sil.path + '" fill="' + fill + '" stroke="' + stroke +
+    '<path d="' + sil.path + '" fill-rule="evenodd" fill="' + fill + '" stroke="' + stroke +
     '" stroke-width="3.5" stroke-linejoin="round"/></svg>';
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   const a = document.createElement("a");
@@ -2544,7 +2545,7 @@ function silhouetteRasterURL() {
   const stroke = silMode === "fill" ? "none" : silColor;
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + sil.viewBox +
     '" width="' + w + '" height="' + h + '"><rect width="100%" height="100%" fill="' + bg + '"/>' +
-    '<path d="' + sil.path + '" fill="' + fill + '" stroke="' + stroke +
+    '<path d="' + sil.path + '" fill-rule="evenodd" fill="' + fill + '" stroke="' + stroke +
     '" stroke-width="3.5" stroke-linejoin="round"/></svg>';
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
@@ -3750,7 +3751,7 @@ function downloadAsset(def) {
   if (def.kind === "svg") {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + val.viewBox +
       '" width="' + val.width + '" height="' + val.height + '">' +
-      '<path d="' + val.path + '" fill="#2e5a4c" stroke="none" stroke-linejoin="round"/></svg>';
+      '<path d="' + val.path + '" fill-rule="evenodd" fill="#2e5a4c" stroke="none" stroke-linejoin="round"/></svg>';
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     triggerDownload(url, base + ".svg");
     setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -3855,7 +3856,7 @@ function imageToPngBytes(src) {
 function silhouetteSvgBytes(sil) {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + sil.viewBox +
     '" width="' + sil.width + '" height="' + sil.height + '">' +
-    '<path d="' + sil.path + '" fill="#2e5a4c" stroke="none" stroke-linejoin="round"/></svg>';
+    '<path d="' + sil.path + '" fill-rule="evenodd" fill="#2e5a4c" stroke="none" stroke-linejoin="round"/></svg>';
   return new TextEncoder().encode(svg);
 }
 /* 全包清單：合翅三面＋展翅五面＋雙立繪，每項含圖/剪影/深度（有才入包，舊單張容錯） */

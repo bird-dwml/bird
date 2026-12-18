@@ -261,7 +261,7 @@ $("trashToastRestore").onclick=()=>{
 function makeSilThumbUrl(sil){
   if(!sil||!sil.path||!sil.viewBox)return"";
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+sil.viewBox+'">'+
-    '<path d="'+sil.path+'" fill="#23302b"/></svg>';
+    '<path d="'+sil.path+'" fill-rule="evenodd" fill="#23302b"/></svg>';
   return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 function resolveTrashThumb(cfg){
