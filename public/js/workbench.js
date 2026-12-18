@@ -1682,6 +1682,24 @@ function setAnnotating(on) {
     origAnnoBtn.classList.toggle("on", active);
     origAnnoBtn.setAttribute("aria-selected", active ? "true" : "false");
   }
+  const annoBarEl = document.querySelector(".annoBar");
+  const annoExitEl = document.getElementById("annoExit");
+  if (annoExitEl) annoExitEl.hidden = (stageId === "original");
+  if (annoBarEl && on) {
+    if (stageId === "original") {
+      const noteWrap = document.getElementById("origEditNoteWrap");
+      const editCard = document.getElementById("origEditCard");
+      if (editCard && noteWrap) editCard.insertBefore(annoBarEl, noteWrap);
+    } else if (stageId === "views" || assetKey === "depth" || assetKey === "silhouette") {
+      const noteWrap = document.getElementById("assetNoteWrap");
+      const actionCard = document.getElementById("assetActionCard");
+      if (actionCard && noteWrap) actionCard.insertBefore(annoBarEl, noteWrap);
+    } else {
+      const mainCard = document.getElementById("mainCard");
+      const noteField = mainCard && mainCard.querySelector(".noteField");
+      if (mainCard && noteField) mainCard.insertBefore(annoBarEl, noteField);
+    }
+  }
   if (on) { wasPlaying = playing; playing = false; playBtn.innerHTML = ICON_PLAY; }
   else { playing = wasPlaying; playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; }
   redrawAnno();

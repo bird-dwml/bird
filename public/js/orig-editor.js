@@ -231,7 +231,7 @@ function cancelTool(){
 window.__cancelOrigTool=cancelTool;
 document.querySelectorAll("[data-orig-tool]").forEach(b=>
   b.onclick=()=>startTool(b.dataset.origTool));
-$("origEditCancel").onclick=()=>{ cancelTool(); setStatus("已取消編輯，原圖未變更。","ok"); };
+$("origEditCancel").onclick=()=>{ cancelTool(); if(annotating) setAnnotating(false); setStatus("已取消編輯，原圖未變更。","ok"); };
 document.querySelectorAll("[data-crop-ratio]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("[data-crop-ratio]").forEach(x=>x.classList.toggle("on",x===b));
   crop.ratio=+b.dataset.cropRatio;
@@ -375,7 +375,16 @@ function ensureItem(e){
   return item;
 }
 async function applyEdit(){
-  const e=entry(); if(!e||!tool) return setStatus("先選裁切、旋轉或圈選主體工具。","err");
+  if(!tool){
+    if(annotating){
+      setAnnotating(false);
+      return setStatus(strokes.length
+        ?"已套用原圖批註（"+strokes.length+" 處），送單時會一併附上。"
+        :"已結束原圖批註。","ok");
+    }
+    return setStatus("先選裁切、旋轉、圈選主體或批註工具。","err");
+  }
+  const e=entry(); if(!e) return setStatus("請先上傳或選擇原圖。","err");
   if(tool==="mask"){
     if(!maskCanvas) await initMask();
     const coverage=maskCoverage();

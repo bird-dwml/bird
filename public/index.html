@@ -228,9 +228,6 @@
         <label class="field"><span>製作目標風格</span>
           <select class="styleStageSel" data-style-stage="original" aria-label="原圖階段製作目標風格" title="原圖階段獨立風格：按「製作立繪」以此風格製作"></select>
         </label>
-        <label class="field noteField"><span>批註說明（輔助說明原圖）</span>
-          <textarea id="origNote" placeholder="例：紅圈是辨識特徵，請保留"></textarea>
-        </label>
       </div>
       <div class="assetNoteWrap" id="assetNoteWrap" hidden>
         <label class="field noteField"><span id="assetNoteLabel">批註說明（圈選處要怎麼改）</span>
@@ -277,24 +274,26 @@
         <button type="button" class="text small" id="maskClear">清除</button>
         <span id="maskInfo">塗抹主體範圍</span>
       </div>
+      <div class="annoBar" role="toolbar" aria-label="畫筆工具">
+        <div class="annoBarRow">
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
+          <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5"></label>
+        </div>
+        <div class="annoBarFoot">
+          <button id="undo" class="text small" type="button">復原</button>
+          <button id="clear" class="text small" type="button">清除</button>
+          <span class="sp"></span>
+          <button id="annoExit" class="tonal small" type="button">完成圈選</button>
+        </div>
+      </div>
+      <label class="field noteField" id="origEditNoteWrap"><span>批註說明（輔助說明原圖）</span>
+        <textarea id="origNote" placeholder="例：紅圈是辨識特徵，請保留"></textarea>
+      </label>
       <div class="origEditFoot">
         <button type="button" class="outlined small" id="origEditRestore" hidden>還原原圖</button>
         <span class="sp"></span>
         <button type="button" class="text small" id="origEditCancel">取消</button>
         <button type="button" class="filled small" id="origEditApply">套用</button>
-      </div>
-    </section>
-
-    <section class="card annoBar" role="toolbar" aria-label="畫筆工具">
-      <div class="annoBarRow">
-        <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
-        <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5"></label>
-      </div>
-      <div class="annoBarFoot">
-        <button id="undo" class="text small" type="button">復原</button>
-        <button id="clear" class="text small" type="button">清除</button>
-        <span class="sp"></span>
-        <button id="annoExit" class="tonal small" type="button">完成圈選</button>
       </div>
     </section>
 
