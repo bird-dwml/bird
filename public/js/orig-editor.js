@@ -35,8 +35,14 @@ function syncUI(){
     if(el.id!=="origEditRestore") el.disabled=!has;
   });
   const restore=$("origEditRestore");
+  const cancelBtn=$("origEditCancel"), applyBtn=$("origEditApply");
+  const foot=card.querySelector(".origEditFoot");
   restore.hidden=!origMode||!(e&&((e.item&&(e.item.edited||e.item.backup))||savedMask(e)));
   restore.disabled=!e;
+  const imgToolActive=origMode&&Boolean(tool);
+  if(cancelBtn) cancelBtn.hidden=!imgToolActive;
+  if(applyBtn) applyBtn.hidden=!imgToolActive;
+  if(foot) foot.hidden=!imgToolActive&&restore.hidden;
   const noteLbl=$("origEditNoteLabel");
   if(noteLbl) noteLbl.textContent=origMode?"批註說明（輔助說明原圖）":"批註說明（圈選處要怎麼改）";
   if(e&&keyOf(e)!==entryKey){

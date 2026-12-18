@@ -2379,6 +2379,7 @@ body.annotating .inspector .annoBar { display: flex; }
 }
 .inspector .annoBar #brush { width: 52px; min-width: 40px; flex: 1 1 48px; max-width: 72px; }
 .inspector .annoBar button { padding: 3px 6px !important; min-height: 26px !important; font-size: 12px !important; flex: none; white-space: nowrap; }
+.origEditFoot[hidden], #origEditCancel[hidden], #origEditApply[hidden], #origEditRestore[hidden] { display: none !important; }
 #annoExit[hidden] { display: none !important; }
 
 /* 裁切／旋轉／圈選主體工具列也加上一致的外框 */
