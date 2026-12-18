@@ -20,8 +20,8 @@ export const config = { maxDuration: 60 };
 import { randomBytes } from 'node:crypto';
 import { ApiError, bad, unproc, upstreamError } from './_lib/errors.js';
 import { rateCheck, rateHit, clientIp, enforceRate, expectedAuth, issueToken, checkAuth, sha256hex, safeEqual } from './_lib/auth.js';
-import { gh } from './_lib/github.js';
-import { hasFirestore, fsFindProjectByName, fsSaveProject, fsDeleteProject, fsSaveJob, applyDeleteOrderToProjectDoc } from './_lib/firestore.js';
+import { gh, batchDeleteGitPaths } from './_lib/github.js';
+import { PURGE_THRESHOLD, hasFirestore, fsFindProjectByName, fsSaveProject, fsDeleteProject, fsSaveJob, fsGetPurgeQueue, fsSavePurgeQueue, applyDeleteOrderToProjectDoc } from './_lib/firestore.js';
 import { MODEL_MAX_BYTES, DRIVE_MODEL_MAX_BYTES, IMAGE_MAX_BYTES, CHUNK_B64_MAX, CHUNK_BYTES_MAX, INLINE_B64_MAX, IMAGE_EXTS, MODEL_EXTS, DELETE_TYPES, KNOWN_TYPES, BASELINE_PATH, isObj, rand, slugify, safeStamp, reqString, optString, checkBase64, b64Bytes, checkInboxPath, checkParts, checkDeep, validateMetadata, validateImages, validateModel } from './_lib/validate.js';
 
 export default async function handler(req, res) {
@@ -421,13 +421,38 @@ export default async function handler(req, res) {
       } catch (e) { throw upstreamError(e, "分段上傳失敗"); }
     }
 
-    /* 永久刪除本機未送單暫存圖：同步刪除 GitHub inbox/ 暫存檔 */
+    const enqueueOrPurgePaths = async newPaths => {
+      const clean = [...new Set((newPaths || []).filter(Boolean))];
+      if (!clean.length) return { purged: false, queued: 0, threshold: PURGE_THRESHOLD };
+      const cur = await fsGetPurgeQueue();
+      const merged = [...new Set([...cur, ...clean])];
+      if (merged.length < PURGE_THRESHOLD) {
+        await fsSavePurgeQueue(merged);
+        return { purged: false, queued: merged.length, threshold: PURGE_THRESHOLD };
+      }
+      const resAssets = await batchDeleteGitPaths(ghAssetsRepo, assetsBranch, token, merged);
+      let totalDeleted = resAssets.deleted.length;
+      if (ghAssetsRepo !== ghRepo && resAssets.skipped.length) {
+        const resMain = await batchDeleteGitPaths(ghRepo, branch, token, resAssets.skipped);
+        totalDeleted += resMain.deleted.length;
+      }
+      await fsSavePurgeQueue([]);
+      return { purged: true, deleted_count: totalDeleted, queued: 0, threshold: PURGE_THRESHOLD };
+    };
+
+    /* 永久刪除本機未送單暫存圖：Firestore 累積達 100 筆才整批用 Git Trees 砍 */
     if (body.delete_inbox_files) {
       enforceRate(req, "upload", 400, 10 * 60 * 1000);
       const dif = body.delete_inbox_files;
       if (!isObj(dif) || !Array.isArray(dif.paths) || !dif.paths.length || dif.paths.length > 40)
         throw bad("invalid_delete_paths", "delete_inbox_files.paths 不正確（1–40 筆）");
       const paths = [...new Set(dif.paths.map((p, i) => checkInboxPath(p, "paths[" + i + "]")))];
+      if (hasFirestore()) {
+        try {
+          const pq = await enqueueOrPurgePaths(paths);
+          return send(200, { ok: true, ...pq });
+        } catch (e) { throw upstreamError(e, "暫存檔刪除排程失敗"); }
+      }
       const delOne = async (repoBase, br, p) => {
         const enc = encodeURIComponent(p).replace(/%2F/g, "/");
         const cur = await gh(repoBase + "/contents/" + enc + "?ref=" + encodeURIComponent(br), token);
@@ -877,19 +902,10 @@ export default async function handler(req, res) {
             if (res.action === "delete") await fsDeleteProject(doc.__docId);
             else if (res.action === "save") await fsSaveProject(doc.__docId, doc);
             if (Array.isArray(res.deletePaths) && res.deletePaths.length) {
-              for (const dp of res.deletePaths) {
-                try {
-                  const enc = encodeURIComponent(dp).replace(/%2F/g, "/");
-                  const cur = await gh(ghAssetsRepo + "/contents/" + enc + "?ref=" + encodeURIComponent(assetsBranch), token);
-                  if (!Array.isArray(cur) && cur.sha) {
-                    await gh(ghAssetsRepo + "/contents/" + enc, token, {
-                      method: "DELETE",
-                      body: JSON.stringify({ message: "trash: 永久刪除 " + dp, sha: cur.sha, branch: assetsBranch }),
-                    });
-                  }
-                } catch (delErr) {
-                  if (delErr.status !== 404) warnings.push("清理資產檔失敗（" + dp + "）：" + delErr.message);
-                }
+              try {
+                await enqueueOrPurgePaths(res.deletePaths);
+              } catch (delErr) {
+                warnings.push("加入批次清理佇列失敗：" + delErr.message);
               }
             }
           }

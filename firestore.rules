@@ -34,6 +34,12 @@ rules_version = '2';
 // Fields:
 //   - Contains production orders, user notes, and pending inbox references.
 //
+// Collection: meta
+// Document ID: {docId} (e.g., purge_queue)
+// Access: Server/worker only (Admin SDK); all client reads & writes denied.
+// Fields:
+//   - meta/purge_queue: queued asset deletion paths awaiting batch Git Trees cleanup.
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -50,6 +56,12 @@ service cloud.firestore {
     // Production orders, user notes, and pending inbox references.
     // Strictly restricted to server/worker Admin SDK / Service Account.
     match /jobs/{jobId} {
+      allow read, write: if false;
+    }
+
+    // Internal server-only metadata (e.g., meta/purge_queue storing queued
+    // asset deletion paths before batch Git Trees cleanup).
+    match /meta/{docId} {
       allow read, write: if false;
     }
 

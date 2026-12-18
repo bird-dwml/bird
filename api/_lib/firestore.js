@@ -304,3 +304,30 @@ export function applyDeleteOrderToProjectDoc(doc, meta, randFn, assetsOwner = "b
   }
   return { action: "none" };
 }
+
+export const PURGE_THRESHOLD = 100;
+
+export async function fsGetPurgeQueue() {
+  try {
+    const doc = await fsFetch("/meta/purge_queue");
+    const obj = decodeDoc(doc);
+    return Array.isArray(obj.paths) ? obj.paths.filter(p => typeof p === "string" && p) : [];
+  } catch (e) {
+    if (String(e.message || "").includes("HTTP 404")) return [];
+    throw e;
+  }
+}
+
+export async function fsSavePurgeQueue(paths) {
+  const clean = [...new Set((paths || []).filter(p => typeof p === "string" && p))];
+  return fsFetch("/meta/purge_queue", {
+    method: "PATCH",
+    body: JSON.stringify({
+      fields: {
+        paths: encodeFsVal(clean),
+        count: encodeFsVal(clean.length),
+        updated_at: encodeFsVal(new Date().toISOString()),
+      },
+    }),
+  });
+}
