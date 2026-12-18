@@ -327,6 +327,46 @@ function viewEntry(side, variant, pose) {
   return { image:e.image || "", silhouette:e.silhouette || null, depth:e.depth || "" };
 }
 function viewFaceKey(side) { return "view" + side[0].toUpperCase() + side.slice(1); }
+/* 立繪雙圖規格（2026-12-18）：一次生成二張——展翅側面45°＋合翅正面45°。
+   資料模型 variant.portraits.{spreadSide45,foldedFront45}.{image,silhouette,depth}；
+   舊單張 variant.portrait/silhouette/depth 視為合翅正面45°相容別名（新回填同步寫別名）。 */
+const PORTRAIT_KINDS = [
+  { id:"spreadSide45", label:"展翅側面45°", file:"立繪-展翅側面45度",
+    spec:"展翅側面45度：鳥展翅飛行、身體側面朝向、相機在側前方45度，雙翼展開可見翼面與身體側面，尾沿身體軸線水平向後不下垂" },
+  { id:"foldedFront45", label:"合翅正面45°", file:"立繪-合翅正面45度",
+    spec:"合翅正面45度：鳥合翅站立、身體正面朝向、相機在正前方45度，雙翼收摺貼身，頭臉與胸腹正面可見、略帶側面立體感" } ];
+let portraitKind = "foldedFront45";
+function portraitKindDef(kind) { return PORTRAIT_KINDS.find(k => k.id === (kind || portraitKind)) || PORTRAIT_KINDS[1]; }
+function portraitAssetKey(kind) { const id = kind || portraitKind; return "portrait" + id[0].toUpperCase() + id.slice(1); }
+function portraitEntry(kind, variant) {
+  const v = variant || (typeof currentVariant === "function" ? currentVariant() : null) || {};
+  const e = (v.portraits || {})[kind];
+  if (e && typeof e === "object")
+    return { image:e.image || "", silhouette:e.silhouette || null, depth:e.depth || "" };
+  if (typeof e === "string" && e) return { image:e, silhouette:null, depth:"" };
+  if (kind === "foldedFront45")
+    return { image:v.portrait || "", silhouette:v.silhouette || null, depth:v.depth || "" };
+  return { image:"", silhouette:null, depth:"" };
+}
+function anyPortraitEntry(variant) {
+  for (const k of PORTRAIT_KINDS) { const e = portraitEntry(k.id, variant); if (e.image) return e; }
+  return { image:"", silhouette:null, depth:"" };
+}
+function ensurePortraitKind() {
+  if (pendingStyleId || !proj) return;
+  if (!portraitEntry(portraitKind).image) {
+    const other = PORTRAIT_KINDS.find(k => portraitEntry(k.id).image);
+    if (other) portraitKind = other.id;
+  }
+}
+function portraitLayoutMetadata(targetKind) {
+  return { count:2, target:targetKind || "both",
+    kinds:PORTRAIT_KINDS.map(k => ({ id:k.id, label:k.label, spec:k.spec,
+      crop_to:"variants[].portraits." + k.id + ".{image,silhouette,depth}" })),
+    derived:"每張立繪各自衍生剪影 SVG＋深度灰階圖",
+    legacy_alias:"variant.portrait/silhouette/depth 同步合翅正面45°（foldedFront45）相容舊版",
+    note:"立繪一次生成二張：展翅側面45度＋合翅正面45度，同風格同個體、形態特徵查 Wiki 鎖定一致；批註修改單張時只改 target 該張並重衍生其剪影/深度，另一張保留" };
+}
 function viewDerivedKey(side, kind) {
   return viewFaceKey(side) + (kind === "silhouette" ? "Silhouette" : kind === "depth" ? "Depth" : "");
 }
@@ -342,7 +382,7 @@ function stageStyleId(stage) {
   const id = stage || (typeof stageId !== "undefined" ? stageId : "portrait");
   return stageStyle[id] || "natural-history";
 }
-const VARIANT_ASSET_KEYS = ["portrait","silhouette","depth","viewFront","viewBack","viewTop","viewBottom","viewSide",
+const VARIANT_ASSET_KEYS = ["portrait","portraitSpreadSide45","portraitFoldedFront45","silhouette","depth","viewFront","viewBack","viewTop","viewBottom","viewSide",
   "viewFrontSilhouette","viewFrontDepth","viewBackSilhouette","viewBackDepth",
   "viewTopSilhouette","viewTopDepth","viewBottomSilhouette","viewBottomDepth","viewSideSilhouette","viewSideDepth",
   "viewSpreadFront","viewSpreadBack","viewSpreadTop","viewSpreadBottom","viewSpreadSide",
@@ -390,7 +430,7 @@ function strokeContextKey() {
   if (mode === "new") return "new";
   const key = stageId === "views" ? currentViewKey() : assetKey;
   return [proj ? proj.name : "", stageStyleId(stageId), key,
-          stageId === "views" ? viewPose : "",
+          stageId === "views" ? viewPose : stageId === "portrait" ? portraitKind : "",
           assetKey === "original" ? origIdx + ":" + annoOrigSrc : ""].join("|");
 }
 function saveStrokeContext() {
@@ -432,7 +472,8 @@ function strokesBelongHere() {
   if (assetKey === "sheet")
     return annoAssetKey === "sheet" || (!!targetAction && annoView === targetAction);
   if (assetKey === "portrait")
-    return (annoAssetKey === "" || annoAssetKey === "portrait") && annoView === "立繪";
+    return (annoAssetKey === "" || annoAssetKey === "portrait" ||
+            annoAssetKey === portraitAssetKey()) && annoView === "立繪";
   return annoAssetKey === assetKey;
 }
 function currentStrokeCount() { return strokesBelongHere() ? strokes.length : 0; }
@@ -454,7 +495,7 @@ function curSilhouette() {
   if (m) return viewEntry(m[1].toLowerCase(), v).silhouette;
   if (stageId === "views" && viewKind === "silhouette")
     return viewEntry(viewSide, v).silhouette;
-  return v.silhouette || proj.silhouette || null;
+  return portraitEntry(portraitKind, v).silhouette || null;
 }
 function updateSilhouette() {
   const wrap = document.getElementById("stageWrap");
@@ -523,7 +564,8 @@ document.getElementById("silDownload").onclick = () => {
   const a = document.createElement("a");
   a.href = url;
   a.download = proj.name + (stageId === "views"
-    ? "-視圖-" + viewPoseLabel().replace("・", "-") + "-" + viewFaceLabel(viewSide).replace(/\//g, "-") : "") +
+    ? "-視圖-" + viewPoseLabel().replace("・", "-") + "-" + viewFaceLabel(viewSide).replace(/\//g, "-")
+    : "-" + portraitKindDef().file) +
     (silMode === "fill" ? "-剪影.svg" : "-外框.svg");
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -573,7 +615,9 @@ const PRODUCT_TYPES = [
   { id: "anim-qr", label: "動畫 QR", needs: ["sheet", "rig", "qr"] }
 ];
 const ASSET_DEFS = [
-  { key: "portrait", label: "立繪", use: "商品主圖・UV 印刷彩圖", kind: "image", ext: "png" },
+  { key: "portrait", label: "立繪", use: "雙圖：展翅側面45°＋合翅正面45°・商品主圖・UV 印刷彩圖", kind: "image", ext: "png" },
+  { key: "portraitSpreadSide45", label: "立繪・展翅側面45°", tabLabel: "展翅側面45°", use: "展翅飛行側面45度立繪", kind: "image", ext: "png" },
+  { key: "portraitFoldedFront45", label: "立繪・合翅正面45°", tabLabel: "合翅正面45°", use: "合翅站立正面45度立繪", kind: "image", ext: "png" },
   { key: "silhouette", label: "剪影 SVG", tabLabel: "剪影", use: "雷切／3D 列印底板", kind: "svg", ext: "svg" },
   { key: "depth", label: "深度灰階圖", tabLabel: "深度圖", use: "UV 印刷立體浮雕高度", kind: "image", ext: "png",
     produceType: "製作深度灰階圖" },
@@ -668,9 +712,11 @@ function assetValueForStyle(key, styleId, pose) {
   if (idx < 0) return key === "original" ? assetValue(key) : "";
   const v = projectVariants(proj)[idx] || {};
   switch (key) {
-    case "portrait": return v.portrait || "";
-    case "silhouette": return v.silhouette || "";
-    case "depth": return v.depth || "";
+    case "portrait": return anyPortraitEntry(v).image;
+    case "portraitSpreadSide45": return portraitEntry("spreadSide45", v).image;
+    case "portraitFoldedFront45": return portraitEntry("foldedFront45", v).image;
+    case "silhouette": return anyPortraitEntry(v).silhouette || "";
+    case "depth": return anyPortraitEntry(v).depth || "";
     case "viewFront": return viewEntry("front", v, pose || "folded").image;
     case "viewBack": return viewEntry("back", v, pose || "folded").image;
     case "viewSide": return viewEntry("side", v, pose || "folded").image;
@@ -705,8 +751,11 @@ function stageState(id) {
   if (id === "portrait") {
     const sid = stageStyleId("portrait");
     if (!assetValueForStyle("portrait", sid)) return ["0", false];
-    const n = ["portrait","silhouette","depth"].filter(k => assetValueForStyle(k, sid)).length;
-    return [n + "/3", n === 3];
+    const idx = variantIndexForStyle(sid);
+    const v = idx >= 0 ? projectVariants(proj)[idx] : {};
+    const n = PORTRAIT_KINDS.reduce((sum,k) => { const e = portraitEntry(k.id, v);
+      return sum + [e.image, e.silhouette, e.depth].filter(Boolean).length; }, 0);
+    return [n + "/6", n === 6];
   }
   if (id === "views") {
     /* 徽章不依賴目前選的姿勢：合翅/展翅兩組都算，取較完整的一組，
@@ -917,7 +966,7 @@ function stageTabBtn(label, on, fn, has, derived) {
   const b = document.createElement("button");
   b.type = "button";
   b.innerHTML = '<span class="tabDot" aria-hidden="true"></span>' +
-    iconSpan({ "立繪":"portrait","剪影":"silhouette","深度圖":"depth","正圖":"viewFront",
+    iconSpan({ "立繪":"portrait","展翅側面45°":"portrait","合翅正面45°":"portrait","剪影":"silhouette","深度圖":"depth","正圖":"viewFront",
       "背圖":"viewBack","頂圖":"viewTop","底圖":"viewBottom",
       "左/右圖":"viewSide","抽幀動畫":"animation","綁骨 3D":"animation","QR 頁":"qr" }[label] || "portrait", true) + label +
     (derived ? '<span class="derived">自動衍生</span>' : "");
@@ -964,6 +1013,17 @@ document.querySelectorAll("#viewPoseSeg button").forEach(b => {
 });
 window.__setViewPose = pose => setViewPose(pose);
 window.__viewPose = () => viewPose;
+function setPortraitKind(kind) {
+  if (!PORTRAIT_KINDS.some(k => k.id === kind)) return;
+  saveStrokeContext();
+  if (annotating) setAnnotating(false);
+  portraitKind = kind; assetKey = "portrait"; assetType = "portrait";
+  clearStrokeContext(); restoreStrokeContext();
+  showAssetKey(); renderTabs(); renderAssetAction(); redrawAnno(); updateSilhouette();
+  setStatus(assetStatusText(), "ok");
+}
+window.__setPortraitKind = kind => setPortraitKind(kind);
+window.__portraitKind = () => portraitKind;
 /* 頁籤 = 目前階段的資產（預覽框外上方一列）；階段 1–4 各自獨立選風格；動作下拉在同列右側 */
 function renderTabs() {
   document.body.dataset.viewkind = stageId === "views" ? viewKind : "";
@@ -983,7 +1043,18 @@ function renderTabs() {
     });
     const sep = document.createElement("span"); sep.className = "tabSep"; tabs.appendChild(sep);
   }
-  const needs = productNeeds();
+  if (stageId === "portrait") {
+    ensurePortraitKind();
+    PORTRAIT_KINDS.forEach(k => {
+      stageTabBtn(k.label, assetKey === "portrait" && portraitKind === k.id,
+        () => setPortraitKind(k.id), !!portraitEntry(k.id).image && !pendingStyleId, false);
+    });
+    [["silhouette","剪影"],["depth","深度圖"]].forEach(([key,label]) => {
+      stageTabBtn(label, assetKey === key, () => setAssetKey(key),
+        !!assetValue(key), true);
+    });
+  }
+  const needs = stageId === "portrait" ? [] : productNeeds();
   if (needs.length > 1) needs.forEach(key => {
     stageTabBtn(assetTabLabel(key), key === assetKey,
       () => setAssetKey(key), assetKeyHas(key),
@@ -1004,11 +1075,11 @@ function activateStageStyle(id) {
   if (idx >= 0) {
     pendingStyleId = null; variantIdx = idx;
     const v = projectVariants(proj)[idx];
-    if (v && v.portrait) portraitImg.src = v.portrait;
+    ensurePortraitKind(); if (portraitEntry(portraitKind, v).image) portraitImg.src = portraitEntry(portraitKind, v).image;
   } else {
     pendingStyleId = sid;
     const v = projectVariants(proj)[Math.min(variantIdx, projectVariants(proj).length - 1)] || {};
-    if (v.portrait || proj.portrait) portraitImg.src = v.portrait || proj.portrait;
+    if (anyPortraitEntry(v).image || proj.portrait) portraitImg.src = anyPortraitEntry(v).image || proj.portrait;
   }
   const reqEl = document.getElementById("reqType");
   if (reqEl && id === "portrait")
@@ -1185,7 +1256,9 @@ function assetStatusText() {
   if (assetKey === "depth") return assetValue("depth")
     ? "目前是「" + name + "・" + style + "」深度灰階圖：可按右欄「批註編輯」在深度圖上圈選修改，或下載深度圖。"
     : "深度灰階圖尚未製作：按下方「送出製作」將送出「製作深度灰階圖」單。";
-  if (assetKey === "portrait") return "目前是「" + name + "・" + style + "」立繪：按「批註編輯」圈選修改，寫批註後按「送出製作」。";
+  if (assetKey === "portrait") return portraitEntry(portraitKind).image
+    ? "目前是「" + name + "・" + style + "」" + portraitKindDef().label + "立繪（雙圖之一）：上方頁籤切換展翅側面45°／合翅正面45°，按「批註編輯」圈選修改此張，寫批註後按「送出製作」。"
+    : "「" + portraitKindDef().label + "」立繪尚未製作：立繪一次生成二張（展翅側面45°＋合翅正面45°），送出製作單補齊雙圖。";
   if (isViewFaceKey(assetKey)) {
     const curKey = currentViewKey(), entry = currentViewEntry(viewSide);
     if (viewKind !== "image") return assetValue(curKey)
@@ -1376,13 +1449,17 @@ function showAssetKey() {
     else { origIdx = Math.min(origIdx, origs.length - 1); originalImg.src = origs[origIdx].src; } }
   else if (key === "portrait") {
     closeAssetPreview(); view = "立繪";
-    portraitImg.src = v.portrait || proj.portrait;
-    document.getElementById("loadForEditLabel").textContent = "批註編輯・立繪";
+    ensurePortraitKind();
+    portraitImg.src = portraitEntry(portraitKind, v).image || anyPortraitEntry(v).image || proj.portrait;
+    document.getElementById("loadForEditLabel").textContent = "批註編輯・" + portraitKindDef().label;
     if (pendingStyleId) showEmptyAsset(
       "「" + styleLabelSafe(pendingStyleId) + "」立繪・尚未製作",
       stageId === "output"
         ? "此風格尚無資產，右欄各卡皆為未製作；點「去製作」會帶目標風格跳回立繪階段換風格重製。"
         : "需求類型已切換為「換風格重製」。可按「批註編輯」在現有立繪上圈選要保留／強調的特徵，寫批註說明後按右下「送出製作」，完成後會新增這個風格變體。");
+    else if (!portraitEntry(portraitKind, v).image) showEmptyAsset(
+      portraitKindDef().label + "立繪・尚未製作",
+      "立繪規格為一次二張（展翅側面45°＋合翅正面45°），此張尚未製作（舊專案單張相容顯示）。按右下「送出製作」送出立繪單補齊雙圖，各自衍生剪影與深度圖。");
   }
   else if (key === "silhouette") { closeAssetPreview(); view = "剪影";
     if (!curSilhouette()) showEmptyAsset("剪影 SVG・尚未製作",
@@ -1549,6 +1626,7 @@ function renderAssetAction() {
           ? "尚未衍生：製作端會由該面視圖自動描繪剪影補產。"
           : "視圖完成後將自動衍生此面剪影；請先送出「製作視圖」單。";
       if (entry.silhouette) mk("下載 SVG", "filled", () => document.getElementById("silDownload").click());
+      if (!pendingStyleId && allPackEntries().length) mk("打包下載全部（視圖＋立繪）", "tonal", () => downloadViewsZip());
     } else if (viewKind === "depth") {
       desc.textContent = entry.depth
         ? "此面視圖自動衍生的浮雕高度圖（UV 印刷用）。可點「批註編輯」圈選調整。"
@@ -1556,6 +1634,7 @@ function renderAssetAction() {
           ? "尚未衍生：製作端會由該面視圖自動產生深度圖補產。"
           : "視圖完成後將自動衍生此面深度圖；請先送出「製作視圖」單。";
       if (entry.depth) mk("下載深度圖", "filled", () => downloadAsset(def));
+      if (!pendingStyleId && allPackEntries().length) mk("打包下載全部（視圖＋立繪）", "tonal", () => downloadViewsZip());
     } else {
       desc.textContent = entry.image
         ? (viewPose === "spread"
@@ -1565,10 +1644,9 @@ function renderAssetAction() {
           ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，完成後再產製視圖。"
           : "尚未製作。點「批註編輯」於立繪圈選形態重點後按「送出製作」（" +
             viewFaces().map(f => f.label).join("／") + "共 " + viewFaces().length + " 面）。";
-      /* 預覽已有單張下載，右欄改打包整組（合翅三張／展翅五張）一次下載 */
-      const totalFaces = viewFaces().length;
-      const madeFaces = pendingStyleId ? 0 : viewFaces().filter(f => viewEntry(f.side).image).length;
-      if (madeFaces) mk("打包下載視圖（" + viewPoseLabel() + "）" + (madeFaces < totalFaces ? "（" + madeFaces + "/" + totalFaces + "）" : ""),
+      /* 打包下載不分合翅/展翅：合翅三面＋展翅五面＋雙立繪（含各自剪影/深度）全部一起 */
+      const packCount = pendingStyleId ? 0 : allPackEntries().length;
+      if (packCount) mk("打包下載全部（視圖＋立繪 " + packCount + " 檔）",
         "filled", () => downloadViewsZip());
     }
   } else if (assetType === "qr") {
@@ -2577,7 +2655,7 @@ document.getElementById("note").addEventListener("input", e => {
 function loadPortraitForEdit(type) {
   if (!proj) return;
   if (img && baseProject === proj.name && !targetAction &&
-      (annoAssetKey === "" || annoAssetKey === "portrait") && annoView === "立繪" &&
+      (annoAssetKey === "" || annoAssetKey === portraitAssetKey()) && annoView === "立繪" &&
       annoStyleId === stageStyleId("portrait")) {
     /* 已載入同一張立繪：保留筆跡，只更新類型後重開批註 */
     view = "立繪"; hideEmptyAsset(); renderTabs();
@@ -2594,17 +2672,18 @@ function loadPortraitForEdit(type) {
     baseProject = proj.name; targetAction = "";
     view = "立繪"; hideEmptyAsset(); renderTabs();
     setEditorImage(im, true, "立繪");
-    annoAssetKey = "portrait"; annoBaseExists = true;
+    annoAssetKey = portraitAssetKey(); annoBaseExists = true;
     document.getElementById("reqType").value = type;
     syncRestyleType();
     setActionChecks(ACTIONS);
     updateActionsLabel();
     setStatus(type === "換風格重製"
       ? "已載入「" + proj.name + "」立繪，將以「" + currentStyle().label + "」重製，可圈選保留/強調的特徵，寫批註後按「送出製作」。"
-      : "已載入「" + proj.name + "」立繪到左側舞台，直接在圖上圈出要改的地方，寫批註後送出。", "ok");
+      : "已載入「" + proj.name + "」" + portraitKindDef().label + "立繪到左側舞台，直接在圖上圈出要改的地方，寫批註後送出（只改此張）。", "ok");
   };
   const cv = projectVariants(proj)[Math.min(variantIdx, projectVariants(proj).length - 1)] || {};
-  im.src = cv.portrait || proj.portrait;
+  ensurePortraitKind();
+  im.src = portraitEntry(portraitKind, cv).image || anyPortraitEntry(cv).image || proj.portrait;
 }
 document.getElementById("loadForEdit").onclick = () => {
   if (annotating) return;
@@ -2892,12 +2971,16 @@ function buildSubmitMetadata() {
     ).includes(curAssetKey) && assetValue(curAssetKey)) ? curAssetKey : "";
   const variantStyle = derivedKind
     ? ((currentVariant() || {}).style || proj.style) : undefined;
+  const isPortraitOrder = ["製作手繪立繪","換風格重製"].includes(reqType) ||
+    (reqType === "批註修改" && stageId === "portrait" && assetKey === "portrait");
+  const portraitTarget = reqType === "批註修改" && stageId === "portrait" ? portraitKind : "both";
   return {
     project,
     base_project: (mode === "edit" ? (baseProject || project) : baseProject) || undefined,
     target_action: targetAction || undefined,
     type: derivedKind ? "批註修改" : reqType,
-    asset: derivedKind || undefined,
+    asset: derivedKind || (isPortraitOrder && portraitTarget !== "both" ? portraitAssetKey(portraitTarget) : undefined),
+    portrait_layout: isPortraitOrder ? portraitLayoutMetadata(portraitTarget) : undefined,
     variant_style: variantStyle,
     annotation_base: derivedKind ? "asset" : undefined,
     derived_adjustment: isSilhouetteKey(derivedKind)
@@ -2915,6 +2998,8 @@ function buildSubmitMetadata() {
     views_reference: (stageId === "animation" && assetKey === "sheet")
       ? viewsReferenceMetadata() : undefined,
     note: document.getElementById("note").value.trim() +
+      (isPortraitOrder ? "\n立繪雙圖規格：一次生成二張——展翅側面45度＋合翅正面45度，同風格同個體、形態查 Wiki 鎖定一致，每張各自衍生剪影 SVG＋深度灰階圖；回填 variants[].portraits.spreadSide45／foldedFront45 的 {image,silhouette,depth}，並同步 variant.portrait/silhouette/depth 為合翅正面45°相容別名。" +
+        (portraitTarget !== "both" ? "本次批註只修改「" + portraitKindDef(portraitTarget).label + "」一張並重衍生其剪影/深度，另一張保留不動。" : "") : "") +
       (stageId === "views" ? "\n視圖姿勢：" + viewPoseLabel() + "（pose=" + viewPose +
         "，資產欄位 " + viewsField() + "；修改後該面剪影與深度圖同步重新衍生）" : "") +
       ((stageId === "animation" && assetKey === "sheet") ? viewsReferenceNote() : ""),
@@ -3396,7 +3481,7 @@ function projectVariants(p) {
   if (!p) return [];
   if (Array.isArray(p.variants) && p.variants.length) return p.variants;
   /* 相容舊單風格欄位 */
-  return [{ style: p.style || "natural-history", portrait: p.portrait,
+  return [{ style: p.style || "natural-history", portrait: p.portrait, portraits: p.portraits || {},
             silhouette: p.silhouette, depth: p.depth || "",
             views: p.views || { front: "", back: "", side: "" },
             viewsSpread: p.viewsSpread || { front: "", back: "", top: "", bottom: "", side: "" } }];
@@ -3410,9 +3495,11 @@ function assetValue(key) {
   if (pendingStyleId && VARIANT_ASSET_KEYS.includes(key)) return "";
   const v = currentVariant() || {};
   switch (key) {
-    case "portrait": return v.portrait || proj.portrait || "";
-    case "silhouette": return v.silhouette || proj.silhouette || "";
-    case "depth": return v.depth || "";
+    case "portrait": return portraitEntry(portraitKind, v).image || anyPortraitEntry(v).image || proj.portrait || "";
+    case "portraitSpreadSide45": return portraitEntry("spreadSide45", v).image;
+    case "portraitFoldedFront45": return portraitEntry("foldedFront45", v).image;
+    case "silhouette": return portraitEntry(portraitKind, v).silhouette || "";
+    case "depth": return portraitEntry(portraitKind, v).depth || "";
     case "viewFront": return viewEntry("front", v, stageId === "output" ? "folded" : viewPose).image;
     case "viewBack": return viewEntry("back", v, stageId === "output" ? "folded" : viewPose).image;
     case "viewSide": return viewEntry("side", v, stageId === "output" ? "folded" : viewPose).image;
@@ -3654,7 +3741,9 @@ function triggerDownload(href, name) {
 function downloadAsset(def) {
   const val = assetValue(def.key);
   if (!val) { setStatus("目前風格尚無「" + def.label + "」，無法下載。", "err"); return; }
-  const base = proj.name + "-" + assetKeyLabel(def.key).replace(/[・／/]/g, "-") +
+  const base = proj.name + "-" + (def.key === "portrait" ? portraitKindDef().file
+      : def.key === "depth" ? portraitKindDef().file + "-深度圖"
+      : assetKeyLabel(def.key).replace(/[・／/]/g, "-")) +
     (stageId === "views" && def.key.startsWith("view") ? "-" + viewPoseLabel().replace("・", "-") : "");
   if (def.kind === "svg") {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + val.viewBox +
@@ -3761,26 +3850,54 @@ function imageToPngBytes(src) {
     im.src = src;
   });
 }
+function silhouetteSvgBytes(sil) {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + sil.viewBox +
+    '" width="' + sil.width + '" height="' + sil.height + '">' +
+    '<path d="' + sil.path + '" fill="#2e5a4c" stroke="none" stroke-linejoin="round"/></svg>';
+  return new TextEncoder().encode(svg);
+}
+/* 全包清單：合翅三面＋展翅五面＋雙立繪，每項含圖/剪影/深度（有才入包，舊單張容錯） */
+function allPackEntries() {
+  if (!proj || pendingStyleId) return [];
+  const v = currentVariant() || {};
+  const out = [];
+  PORTRAIT_KINDS.forEach(k => {
+    const e = portraitEntry(k.id, v);
+    if (e.image) out.push({ path:"立繪/" + k.file + ".png", image:e.image });
+    if (e.silhouette) out.push({ path:"立繪/" + k.file + "-剪影.svg", silhouette:e.silhouette });
+    if (e.depth) out.push({ path:"立繪/" + k.file + "-深度圖.png", image:e.depth });
+  });
+  [["folded","合翅"],["spread","展翅"]].forEach(([pose, poseLabel]) => {
+    viewFaces(pose).forEach(f => {
+      const e = viewEntry(f.side, v, pose);
+      const base = poseLabel + "/" + poseLabel + "-" + f.label.replace(/\//g, "-");
+      if (e.image) out.push({ path:base + ".png", image:e.image });
+      if (e.silhouette) out.push({ path:base + "-剪影.svg", silhouette:e.silhouette });
+      if (e.depth) out.push({ path:base + "-深度圖.png", image:e.depth });
+    });
+  });
+  return out;
+}
+window.__allPackEntries = () => allPackEntries().map(e => e.path);
 async function downloadViewsZip() {
-  if (!proj || pendingStyleId) { setStatus("目前風格尚未製作，沒有視圖可打包下載。", "err"); return; }
-  const faces = viewFaces()
-    .map(f => ({ side: f.side, label: f.label, image: viewEntry(f.side).image }))
-    .filter(f => f.image);
-  if (!faces.length) return;
+  if (!proj || pendingStyleId) { setStatus("目前風格尚未製作，沒有資產可打包下載。", "err"); return; }
+  const entries = allPackEntries();
+  if (!entries.length) { setStatus("尚無視圖或立繪可打包下載。", "err"); return; }
   const style = styleLabel((currentVariant() || {}).style || proj.style)
     .replace(/[（(]預設[）)]/g, "").trim();
-  const base = proj.name + "-" + style + "-視圖-" + viewPoseLabel().replace("・", "-");
+  const base = proj.name + "-" + style + "-視圖立繪全包";
   try {
     const files = [];
-    for (const f of faces)
-      files.push({ name: base + "-" + f.label.replace(/\//g, "-") + ".png",
-                   bytes: await imageToPngBytes(f.image) });
+    for (const e of entries)
+      files.push({ name: base + "/" + e.path,
+                   bytes: e.silhouette ? silhouetteSvgBytes(e.silhouette)
+                                        : await imageToPngBytes(e.image) });
     const url = URL.createObjectURL(makeZipBlob(files));
     triggerDownload(url, base + ".zip");
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    setStatus("已打包下載「" + base + ".zip」（" + files.length + " 張）。", "ok");
+    setStatus("已打包下載「" + base + ".zip」（合翅＋展翅＋雙立繪含剪影/深度，共 " + files.length + " 檔）。", "ok");
   } catch (e) {
-    setStatus("視圖打包失敗，請改用預覽單張下載。", "err");
+    setStatus("打包失敗，請改用預覽單張下載。", "err");
   }
 }
 /* 產製送單（深度灰階圖／視圖／動畫） */

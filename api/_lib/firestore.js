@@ -230,12 +230,14 @@ function clearAssetInDoc(doc, meta) {
   };
   if (scope === "variant") {
     if (casc) {
-      v.portrait = ""; v.silhouette = null; v.depth = "";
+      v.portrait = ""; v.portraits = {}; v.silhouette = null; v.depth = "";
       clearViews(true, "folded"); clearViews(true, "spread");
       v.sheet = ""; v.rig = null; v.qr = { url: "", status: "規劃中" };
       if (v.style === doc.style) { doc.sheet = ""; doc.rig = null; doc.qr = { url: "", status: "規劃中" }; }
     } else {
       v.portrait = "";
+      if (v.portraits && v.portraits.foldedFront45)
+        v.portraits.foldedFront45 = { image: "", silhouette: null, depth: "" };
     }
     if (variants[0] === v && !v.portrait) { doc.portrait = ""; if (casc) doc.silhouette = null; }
   } else if (scope === "views") {
@@ -249,8 +251,16 @@ function clearAssetInDoc(doc, meta) {
     }
   } else if (scope === "asset" && v) {
     const k = meta.asset || "";
-    if (k === "silhouette") { v.silhouette = null; if (variants[0] === v) doc.silhouette = null; }
-    else if (k === "depth") v.depth = "";
+    if (k === "portraitSpreadSide45" || k === "portraitFoldedFront45") {
+      const kind = k === "portraitSpreadSide45" ? "spreadSide45" : "foldedFront45";
+      if (!v.portraits) v.portraits = {};
+      const e = v.portraits[kind] || {}; e.image = "";
+      if (casc) { e.silhouette = null; e.depth = ""; }
+      v.portraits[kind] = e;
+      if (kind === "foldedFront45") { v.portrait = ""; if (casc) { v.silhouette = null; v.depth = ""; } }
+    }
+    else if (k === "silhouette") { v.silhouette = null; if (v.portraits && v.portraits.foldedFront45) v.portraits.foldedFront45.silhouette = null; if (variants[0] === v) doc.silhouette = null; }
+    else if (k === "depth") { v.depth = ""; if (v.portraits && v.portraits.foldedFront45) v.portraits.foldedFront45.depth = ""; }
     else if (k === "qr") { v.qr = { url: "", status: "規劃中" }; if (v.style === doc.style) doc.qr = { url: "", status: "規劃中" }; }
     else if (k === "sheet") { v.sheet = ""; if (v.style === doc.style) doc.sheet = ""; }
     else if (k === "rig") { v.rig = null; if (v.style === doc.style) doc.rig = null; }

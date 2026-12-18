@@ -976,6 +976,11 @@ export default async function handler(req, res) {
       metadata.note || "（無批註說明）",
       "",
       "立繪風格：" + (metadata.style.label || metadata.style.id),
+      ...(metadata.portrait_layout
+        ? ["立繪雙圖規格：一次生成二張——展翅側面45度（spreadSide45）＋合翅正面45度（foldedFront45），同風格同個體、形態查 Wiki 鎖定一致，每張各自衍生剪影 SVG＋深度灰階圖；回填 variants[].portraits.{spreadSide45,foldedFront45}.{image,silhouette,depth}，同步 variant.portrait/silhouette/depth 為合翅正面45°相容別名。" +
+           (metadata.portrait_layout.target && metadata.portrait_layout.target !== "both"
+             ? "本次只修改 target=" + metadata.portrait_layout.target + " 一張，另一張保留。" : "")]
+        : []),
       ...(metadata.type === "換風格重製" && metadata.from_style
         ? ["風格變更：" + (metadata.from_style.label || metadata.from_style.id) +
            " → " + (metadata.style.label || metadata.style.id) +

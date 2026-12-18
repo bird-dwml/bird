@@ -174,10 +174,10 @@ function clearAssetLocal(p,item){
     if(typeof e==="string"){if(!derivedToo)v[field][sd]={image:"",silhouette:null,depth:""};else v[field][sd]="";}
     else if(e){e.image="";if(derivedToo){e.silhouette=null;e.depth="";}}});};
   if(item.scope==="variant"){
-    if(casc){v.portrait="";v.silhouette=null;v.depth="";clearViews(true,"folded");clearViews(true,"spread");
+    if(casc){v.portrait="";v.portraits={};v.silhouette=null;v.depth="";clearViews(true,"folded");clearViews(true,"spread");
       v.sheet="";v.rig=null;v.qr={url:"",status:"規劃中"};
       if(v.style===p.style){p.sheet="";p.rig=null;p.qr={url:"",status:"規劃中"};}}
-    else v.portrait="";
+    else {v.portrait=""; if(v.portraits&&v.portraits.foldedFront45)v.portraits.foldedFront45={image:"",silhouette:null,depth:""};}
     if(p.portrait&&projectVariants(p)[0]===v&&!v.portrait)p.portrait="";
     if(p.silhouette&&projectVariants(p)[0]===v&&!v.silhouette)p.silhouette=null;
   }else if(item.scope==="views"){clearViews(casc,item.pose||"folded");}
@@ -187,8 +187,15 @@ function clearAssetLocal(p,item){
       if(v.style===p.style)p.qr={url:"",status:"規劃中"};}}
   else if(item.scope==="asset"){
     const k=item.asset;
-    if(k==="silhouette"){v.silhouette=null;if(projectVariants(p)[0]===v)p.silhouette=null;}
-    else if(k==="depth")v.depth="";
+    if(k==="portraitSpreadSide45"||k==="portraitFoldedFront45"){
+      const kind=k==="portraitSpreadSide45"?"spreadSide45":"foldedFront45";
+      if(!v.portraits)v.portraits={};
+      const e=v.portraits[kind]||{}; e.image=""; if(casc){e.silhouette=null;e.depth="";}
+      v.portraits[kind]=e;
+      if(kind==="foldedFront45"){v.portrait="";if(casc){v.silhouette=null;v.depth="";}}
+    }
+    else if(k==="silhouette"){v.silhouette=null;if(v.portraits&&v.portraits.foldedFront45)v.portraits.foldedFront45.silhouette=null;if(projectVariants(p)[0]===v)p.silhouette=null;}
+    else if(k==="depth"){v.depth="";if(v.portraits&&v.portraits.foldedFront45)v.portraits.foldedFront45.depth="";}
     else if(k==="qr"){v.qr={url:"",status:"規劃中"};
       if(v.style===p.style)p.qr={url:"",status:"規劃中"};}
     else if(k==="sheet"){v.sheet="";if(v.style===p.style)p.sheet="";}
@@ -339,13 +346,15 @@ function assetExistsForVariant(p,v,cfg){
   if(!p||!v)return false;
   const pose=cfg.pose||"folded";
   if(cfg.kind==="project"||cfg.scope==="original")return true;
-  if(cfg.scope==="variant")return !!v.portrait;
+  if(cfg.scope==="variant")return !!anyPortraitEntry(v).image;
   if(cfg.scope==="views")return viewFaces(pose).some(f=>viewEntry(f.side,v,pose).image);
   if(cfg.scope==="animation")return !!(variantSheet(p,v)||(variantRig(p,v)||{}).glb);
   const k=cfg.asset;
-  if(k==="portrait")return !!v.portrait;
-  if(k==="silhouette")return !!v.silhouette;
-  if(k==="depth")return !!v.depth;
+  if(k==="portrait")return !!anyPortraitEntry(v).image;
+  if(k==="portraitSpreadSide45")return !!portraitEntry("spreadSide45",v).image;
+  if(k==="portraitFoldedFront45")return !!portraitEntry("foldedFront45",v).image;
+  if(k==="silhouette")return !!anyPortraitEntry(v).silhouette;
+  if(k==="depth")return !!anyPortraitEntry(v).depth;
   if(k==="sheet")return !!variantSheet(p,v);
   if(k==="rig")return !!(variantRig(p,v)||{}).glb;
   if(k==="qr")return !!variantQr(p,v).url;
@@ -370,9 +379,8 @@ function deleteKindDefs(cfg){
   const K=(id,label,scope,asset,extra)=>Object.assign({id,label,scope,asset,cascade:false},extra||{});
   if(cfg.scope==="original")return[K("original","原圖","original","original")];
   if(cfg.kind==="project")return[
-    K("portrait","立繪","variant","portrait"),
-    K("silhouette","剪影","asset","silhouette"),
-    K("depth","深度圖","asset","depth"),
+    K("portraitSpreadSide45","立繪・展翅側面45°","asset","portraitSpreadSide45",{cascade:true}),
+    K("portraitFoldedFront45","立繪・合翅正面45°","asset","portraitFoldedFront45",{cascade:true}),
     K("viewsFolded","合翅視圖","views","views",{pose:"folded",cascade:true}),
     K("viewsSpread","展翅視圖","views","views",{pose:"spread",cascade:true}),
     K("sheet","抽幀動畫","asset","sheet"),
@@ -383,9 +391,8 @@ function deleteKindDefs(cfg){
     K("rig","綁骨 3D","asset","rig"),
     K("qr","QR 頁","asset","qr")];
   if(cfg.stage==="portrait")return[
-    K("portrait","立繪","variant","portrait"),
-    K("silhouette","剪影","asset","silhouette"),
-    K("depth","深度圖","asset","depth")];
+    K("portraitSpreadSide45","立繪・展翅側面45°","asset","portraitSpreadSide45",{cascade:true}),
+    K("portraitFoldedFront45","立繪・合翅正面45°","asset","portraitFoldedFront45",{cascade:true})];
   if(cfg.stage==="views"){
     const defs=[];
     [["folded","合翅"],["spread","展翅"]].forEach(([pose,pl])=>{

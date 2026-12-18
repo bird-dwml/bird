@@ -32,6 +32,16 @@
   function normalizeProjectUrls(p) {
     if (!p || typeof p !== "object") return p;
     if (p.portrait) p.portrait = resolveAssetUrl(p.portrait);
+    if (p.depth) p.depth = resolveAssetUrl(p.depth);
+    const normPortraits = portraits => {
+      if (!portraits || typeof portraits !== "object") return;
+      Object.values(portraits).forEach(e => {
+        if (!e || typeof e !== "object") return;
+        if (e.image) e.image = resolveAssetUrl(e.image);
+        if (e.depth) e.depth = resolveAssetUrl(e.depth);
+      });
+    };
+    normPortraits(p.portraits);
     if (p.original) p.original = resolveAssetUrl(p.original);
     if (p.sheet) p.sheet = resolveAssetUrl(p.sheet);
     if (Array.isArray(p.originals)) {
@@ -50,6 +60,7 @@
       p.variants.forEach(v => {
         if (!v) return;
         if (v.portrait) v.portrait = resolveAssetUrl(v.portrait);
+        normPortraits(v.portraits);
         if (v.depth) v.depth = resolveAssetUrl(v.depth);
         if (v.sheet) v.sheet = resolveAssetUrl(v.sheet);
         normRig(v.rig);
