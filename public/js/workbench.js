@@ -829,20 +829,17 @@ function renderTypeNav() {
     b.onclick = () => setStage(st.id);
     const row = document.createElement("div");
     row.className = "stageRow";
-    const dots = document.createElement("button");
-    dots.type = "button"; dots.className = "stageDots";
-    dots.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-    if (st.id === "output") {
-      dots.style.visibility = "hidden";
-      dots.tabIndex = -1;
-      dots.setAttribute("aria-hidden", "true");
-    } else {
+    row.appendChild(b);
+    if (st.id !== "output") {
+      const dots = document.createElement("button");
+      dots.type = "button"; dots.className = "stageDots";
+      dots.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+      dots.dataset.tip = "刪除";
       dots.setAttribute("aria-label", "刪除" + st.label + "產出");
-      dots.title = "刪除" + st.label + "產出（選擇細項）";
       dots.onclick = ev => { ev.preventDefault(); ev.stopPropagation();
         if (window.__openStageMenu) window.__openStageMenu(st.id, st.label, dots); };
+      row.appendChild(dots);
     }
-    row.appendChild(b); row.appendChild(dots);
     box.appendChild(row);
   });
 }
@@ -1430,6 +1427,7 @@ function showAssetKey() {
       document.getElementById("assetPreview").classList.remove("show");
       document.getElementById("assetBarLabel").textContent = proj.name + "・QR 觀看頁（右邊開啟）";
       document.getElementById("assetDownload").style.display = "none";
+      document.getElementById("assetClose").hidden = (stageId !== "output");
       document.getElementById("assetBar").classList.add("show");
       previewDef = null;
     } else showEmptyAsset("QR 觀看頁・規劃中",
@@ -1456,12 +1454,16 @@ function renderAssetAction() {
   btns.innerHTML = "";
   const annoBtn = document.getElementById("assetAnnoEdit");
   const noteWrap = document.getElementById("assetNoteWrap");
-  /* 可批註資產：剪影（已有）／深度圖／視圖（未製作以立繪為底圖，已製作直接圈該視圖） */
-  const annoKind = (!pendingStyleId && hasCurrentPortrait() &&
-    ((assetType === "silhouette" && !!assetValue("silhouette")) ||
-     assetType === "depth" ||
-     (assetType === "views" && (viewKind === "image" || !!assetValue(currentViewKey())))))
-    ? (assetType === "views" ? currentViewKey() : assetKey) : "";
+  /* 可批註資產：已有資產（剪影／深度圖／視圖與其衍生）可直接圈選；未製作深度圖／視圖則以立繪為底圖 */
+  const curViewK = assetType === "views" ? currentViewKey() : "";
+  const canAnnoExisting =
+    (assetType === "silhouette" && !!assetValue("silhouette")) ||
+    (assetType === "depth" && !!assetValue("depth")) ||
+    (assetType === "views" && !!assetValue(curViewK));
+  const canAnnoFromPortrait = hasCurrentPortrait() &&
+    (assetType === "depth" || (assetType === "views" && viewKind === "image"));
+  const annoKind = (!pendingStyleId && (canAnnoExisting || canAnnoFromPortrait))
+    ? (curViewK || assetKey) : "";
   if (annoBtn) annoBtn.hidden = !annoKind;
   if (noteWrap) {
     noteWrap.hidden = !annoKind;
@@ -1711,6 +1713,7 @@ document.getElementById("annoExit").onclick = () => {
       (stageId === "views" ? assetKeyLabel(currentViewKey()) : assetKeyLabel(assetKey)) +
       "（圈選 " + strokes.length + " 處）";
     document.getElementById("assetDownload").style.display = "";
+    document.getElementById("assetClose").hidden = (stageId !== "output");
     document.getElementById("assetBar").classList.add("show");
   }
   /* 無筆跡離開批註：回到該資產原本預覽（未製作顯示空狀態，不留立繪底圖） */
@@ -2352,14 +2355,14 @@ function silhouetteRasterURL() {
 /* 資產批註編輯：剪影／深度圖／視圖／動畫。
    已製作資產直接在該資產上圈選；未製作資產（深度圖／視圖／動畫）以目前風格立繪為底圖圈選說明需求。 */
 function annotateAsset(key) {
-  if (!proj || pendingStyleId || !assetValue("portrait"))
+  const exists = !!assetValue(key);
+  if (!proj || pendingStyleId || (!exists && !assetValue("portrait")))
     return setStatus("目前風格尚無立繪，無法批註；請先製作立繪。", "err");
   const def = ASSET_DEFS.find(a => a.key === key);
   const label = key === "silhouette" ? "剪影" : key === "depth" ? "深度圖"
     : key === "sheet" ? "動畫"
     : (isViewFaceKey(key) || isViewDerivedKey(key)) ? assetKeyLabel(key)
     : (def ? def.label : key);
-  const exists = !!assetValue(key);
   if (isSilhouetteKey(key) && !exists)
     return setStatus("剪影尚未製作，無法批註；立繪定稿後會自動衍生。", "err");
   const baseHint = exists ? "" : "以立繪為底圖圈選，";
@@ -3494,6 +3497,7 @@ function previewAsset(def) {
   document.getElementById("assetBarLabel").textContent =
     proj.name + "・" + assetKeyLabel(def.key) + "（" +
     currentStyle().label.replace(/[（(]預設[）)]/g, "") + "）";
+  document.getElementById("assetClose").hidden = (stageId !== "output");
   document.getElementById("assetBar").classList.add("show");
 }
 function closeAssetPreview() {

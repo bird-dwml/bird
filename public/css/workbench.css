@@ -2316,3 +2316,24 @@ button.outlined:hover, #trashBtn:hover, #refreshBtn:hover, #lockBtn:hover, .bran
   width: 13px !important; height: 13px !important; min-height: 13px !important;
   margin: 0 !important; accent-color: var(--accent); cursor: pointer;
 }
+
+/* 商品輸出列無三點按鈕：補齊右側圓角邊框並拉滿寬度 */
+.stageRow .stageItem:only-child {
+  border-radius: 16px !important;
+  border-right: 1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;
+}
+.stageRow .stageItem.on:only-child {
+  border-color: var(--st) !important;
+}
+
+/* 流程三點按鈕 hover 顯示「刪除」tooltip */
+.stageDots { position: relative; }
+.stageDots[data-tip]:hover::after,
+.stageDots[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  padding: 3px 9px; border-radius: 8px;
+  background: var(--ink, #23302b); color: #fff;
+  font-size: 12px; font-weight: 700; line-height: 1.4; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,.18); pointer-events: none; z-index: 80;
+}
