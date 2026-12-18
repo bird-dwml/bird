@@ -2344,7 +2344,8 @@ body.driveRig #mainCard .noteField, body.driveRig #origEditCard, body.driveRig .
   flex-direction: column; gap: 9px;
 }
 body[data-stage="output"] #origEditCard,
-body[data-asset="qr"] #origEditCard { display: none !important; }
+body[data-asset="qr"] #origEditCard,
+body[data-asset="rig"] #origEditCard { display: none !important; }
 body:not([data-stage="original"]) #origEditCard [data-orig-tool],
 body:not([data-stage="original"]) #origEditCard .origToolPanel,
 body:not([data-stage="original"]) #origEditCard #origEditRestore { display: none !important; }
