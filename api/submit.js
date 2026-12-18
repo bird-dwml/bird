@@ -201,7 +201,15 @@ export default async function handler(req, res) {
     if (failRetry) throw new ApiError(429, "rate_limited",
       "授權失敗次數太多，請稍後再試（約 " + failRetry + " 秒）",
       { retry_after: failRetry });
-    if (!checkAuth(req, expected)) {
+    /* 製作端 drive 取檔：drive_list_models/drive_delete_model 亦接受
+       x-maker-secret（MAKER_API_SECRET），drive_fetch.py 不需工作台密碼。 */
+    const makerDriveOps = ["drive_list_models", "drive_delete_model"];
+    const makerSecretEnv = String(process.env.MAKER_API_SECRET || "");
+    const isMakerDrive = makerSecretEnv.length >= 16 &&
+      Object.keys(body).length === 1 && makerDriveOps.includes(Object.keys(body)[0]) &&
+      safeEqual(sha256hex(String(req.headers["x-maker-secret"] || "")),
+        sha256hex(makerSecretEnv));
+    if (!isMakerDrive && !checkAuth(req, expected)) {
       rateHit(failKey);
       throw new ApiError(401, "unauthorized",
         "unauthorized：請先在工作台輸入密碼登入" +
