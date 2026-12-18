@@ -2358,18 +2358,39 @@ body.annotating .inspector .annoBar { display: flex; }
 }
 
 /* 原圖縮圖：縮小編號與叉叉並貼齊左右上角，僅第一張顯示「主圖」 */
+#origThumbs {
+  padding: 8px 6px 4px !important;
+  gap: 10px !important;
+}
+.origThumb {
+  overflow: visible !important;
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+.origThumb img {
+  border-radius: 8px;
+}
+.origThumb.dragging {
+  opacity: .94 !important;
+  z-index: 20;
+  box-shadow: 0 8px 20px rgba(0,0,0,.22) !important;
+  cursor: grabbing !important;
+}
 .origThumb .origNum {
-  top: 2px !important; left: 2px !important;
-  min-width: 14px; height: 14px; line-height: 14px;
-  padding: 0 3.5px; font-size: 9.5px; border-radius: 5px;
+  top: -6px !important; left: -6px !important;
+  min-width: 15px; height: 15px; line-height: 13px;
+  padding: 0 4px; font-size: 9.5px; border-radius: 999px;
+  border: 1.5px solid var(--card-hi, #fff);
+  z-index: 3;
 }
 .origThumb .del {
-  top: 2px !important; right: 2px !important;
-  width: 15px !important; height: 15px !important; min-height: 15px !important;
-  font-size: 11px !important; line-height: 15px !important;
+  top: -6px !important; right: -6px !important;
+  width: 16px !important; height: 16px !important; min-height: 16px !important;
+  font-size: 11px !important; line-height: 14px !important;
+  border: 1.5px solid var(--card-hi, #fff);
   display: grid; place-items: center;
+  z-index: 3;
 }
 .origThumb .role {
-  left: 2px !important; bottom: 2px !important;
+  left: 3px !important; bottom: 3px !important;
   font-size: 9px !important; padding: 2px 5px !important;
 }

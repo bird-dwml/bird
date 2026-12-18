@@ -2248,63 +2248,90 @@ function renderOrigThumbs() {
       b.appendChild(badge);
     }
     b.onclick = () => { if (!b.dataset.justDragged) selectOriginal(i); };
-    /* 滑鼠／觸控拖動調整順序（支援已上傳專案原圖與新上傳原圖） */
-    let pStart = null;
+    /* 滑鼠／觸控拖動調整順序（跟隨游標、含遲滯防抖與邊緣自動捲動） */
     b.addEventListener("pointerdown", e => {
       if (e.button !== 0 || e.target.closest(".del,.upBadge")) return;
-      pStart = { x: e.clientX, y: e.clientY, idx: Number(b.dataset.origIdx), active: false };
-    });
-    b.addEventListener("pointermove", e => {
-      if (!pStart) return;
-      if (!pStart.active && Math.hypot(e.clientX - pStart.x, e.clientY - pStart.y) > 8) {
-        pStart.active = true;
-        b.classList.add("dragging");
-        try { b.setPointerCapture(e.pointerId); } catch (err) {}
-      }
-      if (!pStart.active) return;
-      e.preventDefault();
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      const over = el && el.closest ? el.closest(".origThumb") : null;
-      if (over && over !== b && over.dataset.origIdx !== undefined) {
-        const to = Number(over.dataset.origIdx);
-        const from = pStart.idx;
-        if (to !== from && reorderAnyOriginal(from, to, true)) {
-          pStart.idx = to;
-          const box2 = document.getElementById("origThumbs");
-          box2.insertBefore(b, to > from ? over.nextSibling : over);
-          const all = [...box2.querySelectorAll(".origThumb")];
-          const cur = currentOriginals();
-          all.forEach((x, j) => {
-            x.dataset.origIdx = String(j);
-            const num = x.querySelector(".origNum");
-            if (num) num.textContent = String(j + 1);
-            let role = x.querySelector(".role");
-            if (j === 0) {
-              if (!role) {
-                role = document.createElement("span");
-                role.className = "role";
-                x.appendChild(role);
-              }
-              role.textContent = "主圖";
-            } else if (role) {
-              role.remove();
-            }
-          });
+      const startX = e.clientX, startY = e.clientY;
+      let idx = Number(b.dataset.origIdx);
+      let active = false, lastX = startX, anchorLeft = b.offsetLeft;
+      const onMove = ev => {
+        if (!active) {
+          if (Math.hypot(ev.clientX - startX, ev.clientY - startY) <= 6) return;
+          active = true;
+          b.classList.add("dragging");
+          anchorLeft = b.offsetLeft;
+          lastX = ev.clientX;
         }
-      }
+        ev.preventDefault();
+        const box2 = document.getElementById("origThumbs");
+        if (!box2) return;
+        /* 靠近容器左右邊緣時自動捲動 */
+        const boxRect = box2.getBoundingClientRect();
+        if (ev.clientX < boxRect.left + 36) box2.scrollLeft -= 6;
+        else if (ev.clientX > boxRect.right - 36) box2.scrollLeft += 6;
+        const dx = ev.clientX - lastX;
+        b.style.transform = "translateX(" + dx + "px) scale(1.06)";
+        const prev = b.previousElementSibling && b.previousElementSibling.classList.contains("origThumb")
+          ? b.previousElementSibling : null;
+        const next = b.nextElementSibling && b.nextElementSibling.classList.contains("origThumb")
+          ? b.nextElementSibling : null;
+        let targetEl = null;
+        if (prev) {
+          const pr = prev.getBoundingClientRect();
+          if (ev.clientX < pr.left + pr.width * 0.45) targetEl = prev;
+        }
+        if (!targetEl && next) {
+          const nr = next.getBoundingClientRect();
+          if (ev.clientX > nr.left + nr.width * 0.55) targetEl = next;
+        }
+        if (targetEl && targetEl.dataset.origIdx !== undefined) {
+          const to = Number(targetEl.dataset.origIdx);
+          const from = idx;
+          if (to !== from && reorderAnyOriginal(from, to, true)) {
+            idx = to;
+            const beforeLeft = b.offsetLeft;
+            box2.insertBefore(b, to > from ? targetEl.nextSibling : targetEl);
+            const afterLeft = b.offsetLeft;
+            lastX += (afterLeft - beforeLeft);
+            b.style.transform = "translateX(" + (ev.clientX - lastX) + "px) scale(1.06)";
+            const all = [...box2.querySelectorAll(".origThumb")];
+            const cur = currentOriginals();
+            all.forEach((x, j) => {
+              x.dataset.origIdx = String(j);
+              const num = x.querySelector(".origNum");
+              if (num) num.textContent = String(j + 1);
+              let role = x.querySelector(".role");
+              if (j === 0) {
+                if (!role) {
+                  role = document.createElement("span");
+                  role.className = "role";
+                  x.appendChild(role);
+                }
+                role.textContent = "主圖";
+              } else if (role) {
+                role.remove();
+              }
+            });
+          }
+        }
+      };
+      const onEnd = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onEnd);
+        window.removeEventListener("pointercancel", onEnd);
+        b.style.transform = "";
+        if (active) {
+          b.dataset.justDragged = "1";
+          setTimeout(() => { delete b.dataset.justDragged; }, 250);
+          document.querySelectorAll(".origThumb").forEach(x =>
+            x.classList.remove("dragging", "dragOver"));
+          renderOrigThumbs();
+        }
+      };
+      window.addEventListener("pointermove", onMove, { passive: false });
+      window.addEventListener("pointerup", onEnd);
+      window.addEventListener("pointercancel", onEnd);
     });
-    const pEnd = () => {
-      if (pStart && pStart.active) {
-        b.dataset.justDragged = "1";
-        setTimeout(() => { delete b.dataset.justDragged; }, 250);
-        document.querySelectorAll(".origThumb").forEach(x =>
-          x.classList.remove("dragging", "dragOver"));
-        renderOrigThumbs();
-      }
-      pStart = null;
-    };
-    b.addEventListener("pointerup", pEnd);
-    b.addEventListener("pointercancel", pEnd);
     const del = document.createElement("span");
     del.className = "del"; del.textContent = "×"; del.title = "刪除這張";
     del.onclick = ev => { ev.stopPropagation(); deleteOriginal(Number(b.dataset.origIdx)); };
