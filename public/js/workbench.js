@@ -957,14 +957,7 @@ function renderTabs() {
     if (bar) bar.classList.add("empty");
     updateSilhouette(); return;
   }
-  const needs = productNeeds();
-  if (needs.length > 1) needs.forEach(key => {
-    stageTabBtn(assetTabLabel(key), key === assetKey,
-      () => setAssetKey(key), assetKeyHas(key),
-      key === "silhouette" || key === "depth");
-  });
   if (stageId === "views") {
-    const sep = document.createElement("span"); sep.className = "tabSep"; tabs.appendChild(sep);
     const entry = currentViewEntry(viewSide);
     [["image","視圖",!!entry.image,false],
      ["silhouette","剪影",!!entry.silhouette,true],
@@ -972,7 +965,14 @@ function renderTabs() {
       const b = stageTabBtn(label, viewKind === kind, () => setViewKind(kind), has, derived);
       b.classList.add("subTab");
     });
+    const sep = document.createElement("span"); sep.className = "tabSep"; tabs.appendChild(sep);
   }
+  const needs = productNeeds();
+  if (needs.length > 1) needs.forEach(key => {
+    stageTabBtn(assetTabLabel(key), key === assetKey,
+      () => setAssetKey(key), assetKeyHas(key),
+      key === "silhouette" || key === "depth");
+  });
   if (bar) bar.classList.toggle("empty", tabs.children.length === 0 && assetKey !== "sheet");
   const as = document.getElementById("actionSel");
   if (as) as.value = ACTIONS[action];
