@@ -27,15 +27,18 @@ function allMasks(){
   return out;
 }
 function syncUI(){
-  const e=isOrigStage()?entry():null;
+  const origMode=isOrigStage();
+  const e=origMode?entry():null;
   zoomBtn.hidden=!e;
-  const has=!!e;
+  const has=origMode?!!e:!!(typeof proj!=="undefined"&&proj);
   card.querySelectorAll("button,input").forEach(el=>{
     if(el.id!=="origEditRestore") el.disabled=!has;
   });
   const restore=$("origEditRestore");
-  restore.hidden=!(e&&((e.item&&(e.item.edited||e.item.backup))||savedMask(e)));
-  restore.disabled=!has;
+  restore.hidden=!origMode||!(e&&((e.item&&(e.item.edited||e.item.backup))||savedMask(e)));
+  restore.disabled=!e;
+  const noteLbl=$("origEditNoteLabel");
+  if(noteLbl) noteLbl.textContent=origMode?"批註說明（輔助說明原圖）":"批註說明（圈選處要怎麼改）";
   if(e&&keyOf(e)!==entryKey){
     entryKey=keyOf(e); curEntry=e; curImg=null;
     loadImage(e.src).then(im=>{ if(keyOf(entry())===entryKey){curImg=im;drawEdit();syncState();} }).catch(()=>{});
