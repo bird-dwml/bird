@@ -2456,3 +2456,13 @@ body.annotating .inspector .annoBar { display: flex; }
   left: 3px !important; bottom: 3px !important;
   font-size: 9px !important; padding: 2px 5px !important;
 }
+
+/* 完成通知：鈴鐺鈕比照 refreshBtn 幾何；job toast 比照 trashToast */
+#notifyBtn{flex:none;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:var(--card-hi);color:var(--ink-soft);cursor:pointer}
+#notifyBtn:hover{color:var(--mint-deep,#2e6b4f);border-color:var(--mint,#9fd3ae)}
+#notifyBtn.on{color:#fff;background:var(--pink-deep,#2e5a4c);border-color:transparent}
+#jobToast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);z-index:310;display:flex;gap:14px;align-items:center;background:var(--pink-deep,#2e5a4c);color:#fff;border-radius:999px;padding:11px 18px;box-shadow:0 14px 36px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.22s;max-width:min(92vw,560px);font-weight:700}
+#jobToast.err{background:#b3261e}
+#jobToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#jobToast button{background:none;border:0;color:#ffd9a8;font-weight:700;cursor:pointer;padding:2px 4px;flex:none}
+@media(max-width:900px){#notifyBtn{width:38px;height:38px;min-height:38px}}

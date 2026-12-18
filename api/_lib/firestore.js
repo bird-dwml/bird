@@ -385,3 +385,29 @@ export async function fsSavePurgeQueue(paths) {
     }),
   });
 }
+
+/* 完成通知：依 jobId 讀單一 job；不存在回 null */
+export async function fsGetJob(jobId) {
+  try {
+    const doc = await fsFetch("/jobs/" + encodeURIComponent(jobId));
+    return decodeDoc(doc);
+  } catch (e) {
+    if (String(e.message || "").includes("HTTP 404")) return null;
+    throw e;
+  }
+}
+
+/* Partial patch job（updateMask 只寫有給欄位） */
+export async function fsPatchJob(jobId, obj) {
+  const fields = {};
+  for (const [k, val] of Object.entries(obj)) {
+    if (k === "__docId" || val === undefined) continue;
+    fields[k] = encodeFsVal(val);
+  }
+  const mask = Object.keys(fields)
+    .map(k => "updateMask.fieldPaths=" + encodeURIComponent(k)).join("&");
+  return fsFetch("/jobs/" + encodeURIComponent(jobId) + (mask ? "?" + mask : ""), {
+    method: "PATCH",
+    body: JSON.stringify({ fields }),
+  });
+}

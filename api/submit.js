@@ -30,7 +30,7 @@ import { createHmac } from 'node:crypto';
 import { ApiError, bad, unproc, upstreamError } from './_lib/errors.js';
 import { rateCheck, rateHit, clientIp, enforceRate, expectedAuth, issueToken, checkAuth, sha256hex, safeEqual } from './_lib/auth.js';
 import { gh, batchDeleteGitPaths } from './_lib/github.js';
-import { PURGE_THRESHOLD, hasFirestore, fsFindProjectByName, fsGetProjectById, fsListProjects, fsListJobs, fsSaveProject, fsPatchProject, fsDeleteProject, fsSaveJob, fsGetPurgeQueue, fsSavePurgeQueue, applyDeleteOrderToProjectDoc } from './_lib/firestore.js';
+import { PURGE_THRESHOLD, hasFirestore, fsFindProjectByName, fsGetProjectById, fsListProjects, fsListJobs, fsSaveProject, fsPatchProject, fsDeleteProject, fsSaveJob, fsGetJob, fsPatchJob, fsGetPurgeQueue, fsSavePurgeQueue, applyDeleteOrderToProjectDoc } from './_lib/firestore.js';
 import { MODEL_MAX_BYTES, DRIVE_MODEL_MAX_BYTES, IMAGE_MAX_BYTES, CHUNK_B64_MAX, CHUNK_BYTES_MAX, INLINE_B64_MAX, IMAGE_EXTS, MODEL_EXTS, DELETE_TYPES, KNOWN_TYPES, BASELINE_PATH, isObj, rand, slugify, safeStamp, reqString, optString, checkBase64, b64Bytes, checkInboxPath, checkParts, checkDeep, validateMetadata, validateImages, validateModel, validateMakerProject } from './_lib/validate.js';
 
 export default async function handler(req, res) {
@@ -63,7 +63,7 @@ export default async function handler(req, res) {
        checkAuth 前分流：獨立 MAKER_API_SECRET，不需工作台密碼、不需 GITHUB env。
        未設定 secret 只讓 maker 回 501，其他功能照常。 */
     if (body.maker_get !== undefined || body.maker_upsert !== undefined ||
-        body.maker_delete !== undefined) {
+        body.maker_job !== undefined || body.maker_delete !== undefined) {
       enforceRate(req, "maker", 240, 10 * 60 * 1000);
       const makerSecret = String(process.env.MAKER_API_SECRET || "");
       if (makerSecret.length < 16)
@@ -82,12 +82,12 @@ export default async function handler(req, res) {
       if (body.maker_delete !== undefined)
         throw new ApiError(403, "maker_delete_forbidden",
           "maker 不可刪除專案（刪除/回收走工作台刪除單）");
-      const makerOps = ["maker_get", "maker_upsert"]
+      const makerOps = ["maker_get", "maker_upsert", "maker_job"]
         .filter(k => body[k] !== undefined);
       const extraKeys = Object.keys(body).filter(k => !makerOps.includes(k));
       if (makerOps.length !== 1 || extraKeys.length)
         throw bad("ambiguous_request",
-          "maker 請求只能包含一種操作（maker_get 或 maker_upsert）");
+          "maker 請求只能包含一種操作（maker_get、maker_upsert 或 maker_job）");
       if (!hasFirestore())
         throw new ApiError(501, "firestore_not_configured",
           "Firestore 尚未設定（缺 FIREBASE_SERVICE_ACCOUNT），maker 無法讀寫專案");
@@ -130,6 +130,49 @@ export default async function handler(req, res) {
             updated_at: d.updated_at || null, trashed: !!d.trashed,
           }));
           return send(200, { ok: true, projects });
+        }
+        /* maker_job：製作完成/失敗事件（通知去重）。
+           {maker_job:{issue_number|job_id, status:"done"|"error", summary?, project?}}
+           已是同一終態回 deduped:true，製作端據此決定是否寄 email，避免重掃重複通知。 */
+        if (body.maker_job !== undefined) {
+          const j = body.maker_job;
+          if (!isObj(j)) throw bad("invalid_maker_job", "maker_job 必須是物件");
+          const status = reqString(j.status, "maker_job.status", 10);
+          if (!["done", "error"].includes(status))
+            throw unproc("invalid_maker_job", "maker_job.status 須為 done 或 error");
+          const summary = j.summary === undefined || j.summary === null
+            ? "" : reqString(String(j.summary), "maker_job.summary", 300);
+          let job = null;
+          if (j.job_id !== undefined && j.job_id !== null) {
+            job = await fsGetJob(reqString(String(j.job_id), "maker_job.job_id", 200));
+          } else if (j.issue_number !== undefined && j.issue_number !== null) {
+            const num = Number(j.issue_number);
+            if (!Number.isInteger(num) || num < 1)
+              throw unproc("invalid_maker_job", "maker_job.issue_number 須為正整數");
+            job = (await fsListJobs(100)).find(x => Number(x.issue_number) === num) || null;
+          } else {
+            throw unproc("invalid_maker_job", "maker_job 須帶 issue_number 或 job_id");
+          }
+          const nowIso = new Date().toISOString();
+          if (!job) {
+            /* 無對應 job（舊單/同步失敗）：建一筆完成事件，前端與 email 照常通知 */
+            const jobId = "evt-" + nowIso.replace(/[:.]/g, "-") + "-" +
+              (j.issue_number ? "issue" + Number(j.issue_number) : "job") + "-" +
+              Math.random().toString(36).slice(2, 8);
+            await fsSaveJob(jobId, {
+              job_id: jobId, issue_number: Number(j.issue_number) || null,
+              issue_url: typeof j.issue_url === "string" ? j.issue_url.slice(0, 300) : "",
+              status, summary,
+              metadata: { project: typeof j.project === "string" ? j.project.slice(0, 80) : "",
+                          type: typeof j.type === "string" ? j.type.slice(0, 40) : "" },
+              created_at: nowIso, finished_at: nowIso,
+            });
+            return send(200, { ok: true, job_id: jobId, status, deduped: false, created: true });
+          }
+          if (job.status === status && job.finished_at)
+            return send(200, { ok: true, job_id: job.__docId, status, deduped: true });
+          await fsPatchJob(job.__docId, { status, summary, finished_at: nowIso });
+          return send(200, { ok: true, job_id: job.__docId, status, deduped: false });
         }
         /* maker_upsert：partial patch，未給欄位保留；新專案須帶 name */
         const u = body.maker_upsert;
@@ -215,6 +258,30 @@ export default async function handler(req, res) {
         "unauthorized：請先在工作台輸入密碼登入" +
         (expected.mode === "env"
           ? "（server 已改用 env 密碼，若剛換密碼請重新登入）" : ""));
+    }
+
+    /* 完成通知輪詢：前端登入後查最近 jobs 終態（不需 GitHub env） */
+    if (body.job_status !== undefined) {
+      enforceRate(req, "jobpoll", 180, 10 * 60 * 1000);
+      if (!hasFirestore())
+        return send(200, { ok: true, jobs: [] });
+      const since = isObj(body.job_status) && typeof body.job_status.since === "string"
+        ? body.job_status.since : "";
+      try {
+        const jobs = (await fsListJobs(30))
+          .filter(x => ["done", "error"].includes(x.status) && x.finished_at &&
+                       (!since || x.finished_at > since))
+          .map(x => ({
+            job_id: x.__docId, issue_number: x.issue_number || null,
+            issue_url: x.issue_url || "", status: x.status,
+            summary: x.summary || "", finished_at: x.finished_at,
+            project: (x.metadata && x.metadata.project) || "",
+            type: (x.metadata && x.metadata.type) || "",
+          }));
+        return send(200, { ok: true, jobs });
+      } catch (e) {
+        throw upstreamError(e, "job 狀態查詢失敗");
+      }
     }
 
     const token = process.env.GITHUB_TOKEN;
