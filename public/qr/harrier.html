@@ -30,7 +30,7 @@
 <div id="actions"></div>
 <script src="../js/firebase-store.js"></script>
 <script>
-  const ACTIONS = ["拍翅", "飛行"];
+  let ACTIONS = ["拍翅", "飛行"];
   const CDN = "https://cdn.jsdelivr.net/gh/bird-dwml/bird-assets@main/";
   const VERSIONS = { spread: CDN + "projects/harrier/variants/natural-history/animation/rig-spread.glb" };
   const mv = document.getElementById("mv");
@@ -82,31 +82,30 @@
   customElements.whenDefined("model-viewer").then(async () => {
     const MV = customElements.get("model-viewer");
     if (MV) MV.dracoDecoderLocation = "../assets/draco/";
-    let loadedFromFs = false;
+    /* 動作挑選唯一來源 = Firestore 專案文件 rig.actionSelection
+       （工作台 rig_selection 寫同一份）；不再讀 rig-selections.json 影子檔。
+       頂層 rig 與 variant rig 取 updated_at 較新者，避免任一邊寫入後另一邊 stale。 */
     try {
       if (window.__birdStore && window.__birdStore.fetchFirestoreProject) {
         const doc = await window.__birdStore.fetchFirestoreProject("harrier");
-        const rig = doc && doc.rig;
+        const rigs = [doc && doc.rig,
+          ...((doc && doc.variants) || []).map(v => v && v.rig)]
+          .filter(r => r && typeof r === "object");
+        rigs.sort((a, b) =>
+          Date.parse(b.updated_at || 0) - Date.parse(a.updated_at || 0));
+        const rig = rigs[0] || null;
         if (rig && Array.isArray(rig.versions)) {
           rig.versions.forEach(v => { if (v && v.id && v.glb) VERSIONS[v.id] = v.glb; });
         }
+        if (rig && Array.isArray(rig.actions) && rig.actions.length) {
+          ACTIONS = rig.actions;
+          selection = {};
+          ACTIONS.forEach(a => selection[a] = { version: "spread", enabled: true });
+        }
         const saved = rig && rig.actionSelection;
-        if (saved) {
-          ACTIONS.forEach(a => { if (saved[a]) selection[a] = saved[a]; });
-          loadedFromFs = true;
-        }
+        if (saved) ACTIONS.forEach(a => { if (saved[a]) selection[a] = saved[a]; });
       }
-    } catch (e) { /* fallback json */ }
-    if (!loadedFromFs) {
-      try {
-        const r = await fetch("../assets/rig-selections.json", { cache: "no-cache" });
-        if (r.ok) {
-          const all = await r.json();
-          const saved = all["東方澤鵟|natural-history"];
-          if (saved) ACTIONS.forEach(a => { if (saved[a]) selection[a] = saved[a]; });
-        }
-      } catch (e) { /* 無挑選設定時用預設 */ }
-    }
+    } catch (e) { /* Firestore 讀不到時用預設動作，不讀影子檔 */ }
     render();
   });
 </script>

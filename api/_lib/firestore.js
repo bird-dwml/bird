@@ -124,6 +124,50 @@ export async function fsFindProjectByName(name) {
   return null;
 }
 
+/* 依 docId 直接讀專案；不存在回 null（與讀取失敗 throw 區分） */
+export async function fsGetProjectById(docId) {
+  try {
+    const doc = await fsFetch("/projects/" + encodeURIComponent(docId));
+    return decodeDoc(doc);
+  } catch (e) {
+    if (String(e.message || "").includes("HTTP 404")) return null;
+    throw e;
+  }
+}
+
+export async function fsListProjects() {
+  const res = await fsFetch("/projects?pageSize=100");
+  return ((res && res.documents) || []).map(decodeDoc)
+    .sort((a, b) => Date.parse(b.updated_at || 0) - Date.parse(a.updated_at || 0));
+}
+
+/* 製作端讀製作單：jobs 僅 server 可讀，經 maker endpoint 轉交。
+   status 有給時前端過濾（量小，不建 composite index），新到舊排序。 */
+export async function fsListJobs(limit = 50, status = "") {
+  const n = Math.min(100, Math.max(1, Number(limit) || 50));
+  const res = await fsFetch("/jobs?pageSize=100");
+  let list = ((res && res.documents) || []).map(decodeDoc);
+  if (status) list = list.filter(j => j.status === status);
+  list.sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0));
+  return list.slice(0, n);
+}
+
+/* Partial patch：updateMask 只寫有給的頂層欄位，未給欄位保留原值。
+   值為 null 的欄位會寫成 Firestore null（例如 rig 清空），不是刪欄位。 */
+export async function fsPatchProject(docId, obj) {
+  const fields = {};
+  for (const [k, val] of Object.entries(obj)) {
+    if (k === "__docId" || val === undefined) continue;
+    fields[k] = encodeFsVal(val);
+  }
+  const mask = Object.keys(fields)
+    .map(k => "updateMask.fieldPaths=" + encodeURIComponent(k)).join("&");
+  return fsFetch("/projects/" + encodeURIComponent(docId) + (mask ? "?" + mask : ""), {
+    method: "PATCH",
+    body: JSON.stringify({ fields }),
+  });
+}
+
 export async function fsSaveProject(docId, obj) {
   const fields = {};
   for (const [k, val] of Object.entries(obj)) {

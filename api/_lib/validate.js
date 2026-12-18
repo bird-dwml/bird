@@ -314,3 +314,104 @@ export function validateModel(mf) {
   return { kind: "content", name: name || ("model." + ext), ext,
     claimedSize, bytes, content_base64: mf.content_base64 };
 }
+
+/* ---------- Maker endpoint 專案文件驗證 ----------
+   製作端經 MAKER_API_SECRET 寫 Firestore projects；validator 是最後防線：
+   頂層欄位 allowlist、資產 URL 只准 jsDelivr bird-assets 或 assets/ 相對路徑、
+   文件 ≤900KB（Firestore 單文件上限 1MiB，留餘裕）、禁止刪專案/移回收筒。
+   name 一致與 expected_updated_at 樂觀鎖由呼叫端對照現有文件檢查。 */
+export const MAKER_PROJECT_FIELDS = new Set([
+  "name", "style", "portrait", "original", "originals", "silhouette",
+  "depth", "sheet", "actions", "variants", "species", "qr", "rig",
+  "animation_method", "actionSelection", "trashed", "trash_id",
+  "deleted_at", "trashed_assets", "created_at", "updated_at",
+]);
+export const MAKER_DOC_MAX_BYTES = 900 * 1024;
+const ASSET_URL_KEYS = new Set([
+  "portrait", "original", "src", "glb", "image", "depth", "sheet", "silhouette",
+]);
+const JSDELIVR_ASSETS_RE =
+  /^https:\/\/cdn\.jsdelivr\.net\/gh\/bird-dwml\/bird-assets@[A-Za-z0-9._-]+\/[A-Za-z0-9._~/-]+$/;
+function checkMakerAssetUrl(v, field) {
+  if (v === "") return; /* 空字串 = 資產已清除 */
+  if (JSDELIVR_ASSETS_RE.test(v) && !v.includes("..")) return;
+  if (/^assets\/[A-Za-z0-9._~/-]+$/.test(v) && !v.includes("..") &&
+      !v.endsWith("/")) return;
+  throw unproc("invalid_asset_url",
+    field + " 資產 URL 不允許（只准 jsDelivr bird-assets 或 assets/ 相對路徑）：" +
+    v.slice(0, 120));
+}
+function checkMakerDeep(v, field, key, depth) {
+  if (depth > 10) throw unproc("invalid_field", field + " 巢狀太深");
+  if (typeof v === "string") {
+    if (v.length > 400000)
+      throw unproc("invalid_field", field + " 字串太長");
+    if (ASSET_URL_KEYS.has(key)) checkMakerAssetUrl(v, field);
+    else if (key === "url") {
+      /* qr.url 只准自家 QR 頁；其他 url 欄位不准外連 */
+      if (v !== "" && !/^https:\/\/bird-dwml\.vercel\.app\/qr\/[A-Za-z0-9._~/?=&-]+$/.test(v))
+        throw unproc("invalid_asset_url", field + " url 不允許：" + v.slice(0, 120));
+    } else if (key === "wiki") {
+      if (v !== "" && !/^https:\/\/[a-z-]+\.wikipedia\.org\/[^\s"'<>]+$/.test(v))
+        throw unproc("invalid_asset_url", field + " wiki 連結不允許");
+    } else if (/^(https?:|data:|blob:|javascript:)/i.test(v)) {
+      throw unproc("invalid_asset_url",
+        field + " 不允許的 URL 內容：" + v.slice(0, 120));
+    }
+    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v))
+      throw unproc("invalid_field", field + " 含控制字元");
+  } else if (Array.isArray(v)) {
+    if (v.length > 200) throw unproc("invalid_field", field + " 陣列太長");
+    v.forEach((x, i) => checkMakerDeep(x, field + "[" + i + "]", key, depth + 1));
+  } else if (isObj(v)) {
+    const keys = Object.keys(v);
+    if (keys.length > 80) throw unproc("invalid_field", field + " 欄位太多");
+    for (const k of keys) {
+      if (k.startsWith("__") || k === "constructor" || k === "prototype")
+        throw unproc("invalid_field", field + "." + k + " 欄位不允許");
+      checkMakerDeep(v[k], field + "." + k, k, depth + 1);
+    }
+  } else if (v !== null && v !== undefined &&
+             !["number", "boolean"].includes(typeof v)) {
+    throw unproc("invalid_field", field + " 型別不正確");
+  } else if (typeof v === "number" && !Number.isFinite(v)) {
+    throw unproc("invalid_field", field + " 數值不正確");
+  }
+}
+export function validateMakerProject(raw) {
+  if (!isObj(raw)) throw unproc("invalid_project", "maker_upsert.project 必須是物件");
+  const keys = Object.keys(raw);
+  if (!keys.length) throw unproc("invalid_project", "maker_upsert.project 不可為空");
+  for (const k of keys) {
+    if (!MAKER_PROJECT_FIELDS.has(k))
+      throw unproc("invalid_project_field",
+        "maker_upsert.project." + k + " 不在允許欄位清單");
+  }
+  if (raw._delete !== undefined || raw.delete !== undefined)
+    throw unproc("maker_delete_forbidden", "maker 不可刪除專案");
+  if (raw.trashed === true)
+    throw unproc("maker_delete_forbidden",
+      "maker 不可把專案移至回收筒（刪除/回收走工作台刪除單）");
+  if (raw.name !== undefined) {
+    reqString(raw.name, "maker_upsert.project.name", 80);
+    if (/[/\\]/.test(raw.name))
+      throw unproc("invalid_field", "maker_upsert.project.name 不可含路徑字元");
+  }
+  if (raw.style !== undefined && raw.style !== null && raw.style !== "" &&
+      !/^[a-z0-9][a-z0-9-]{0,59}$/.test(String(raw.style)))
+    throw unproc("invalid_field", "maker_upsert.project.style 不正確");
+  if (raw.actions !== undefined &&
+      (!Array.isArray(raw.actions) || raw.actions.length > 24 ||
+       raw.actions.some(a => typeof a !== "string" || !a || a.length > 20)))
+    throw unproc("invalid_field", "maker_upsert.project.actions 不正確");
+  if (raw.variants !== undefined && !Array.isArray(raw.variants))
+    throw unproc("invalid_field", "maker_upsert.project.variants 必須是陣列");
+  if (raw.originals !== undefined && !Array.isArray(raw.originals))
+    throw unproc("invalid_field", "maker_upsert.project.originals 必須是陣列");
+  checkMakerDeep(raw, "maker_upsert.project", "", 0);
+  const bytes = Buffer.byteLength(JSON.stringify(raw), "utf8");
+  if (bytes > MAKER_DOC_MAX_BYTES)
+    throw new ApiError(413, "payload_too_large",
+      "專案文件太大（" + bytes + " bytes，上限 900 KB）");
+  return raw;
+}

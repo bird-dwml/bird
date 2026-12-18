@@ -26,10 +26,12 @@ function loadProjectAssets() {
   originalImg.src = proj.original || "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 }
 loadProjectAssets();
-/* 背景向 Firestore 同步最新專案（新製作／回填／動作挑選／軟刪皆免部署即更新） */
+/* 背景向 Firestore 同步最新專案（新製作／回填／動作挑選／軟刪皆免部署即更新）。
+   種子復活修正：fetch 回 [] = Firestore 成功但已清空，信任清空（種子專案
+   不可復活）；回 null = 讀取失敗，才保留 projects-data.js 種子當 fallback。 */
 if (window.__birdStore && window.__birdStore.fetchFirestoreProjects) {
   window.__birdStore.fetchFirestoreProjects().then(liveList => {
-    if (!Array.isArray(liveList) || !liveList.length) return;
+    if (!Array.isArray(liveList)) return;
     const prevName = proj ? proj.name : "";
     PROJECTS.length = 0;
     liveList.forEach(p => PROJECTS.push(p));
@@ -43,6 +45,7 @@ if (window.__birdStore && window.__birdStore.fetchFirestoreProjects) {
     const nextIdx = idx >= 0 ? idx : 0;
     proj = PROJECTS[nextIdx] || null;
     if (window.__syncServerTrash) window.__syncServerTrash();
+    if (!proj) sel.value = "";
     if (mode === "edit" && proj) {
       sel.value = String(nextIdx);
       loadProjectAssets();
@@ -1212,8 +1215,8 @@ function assetStatusText() {
 
 /* ===== 綁骨多版本：每動作挑來源版本＋啟用開關 =====
    rig.versions[] 保留多份 GLB；rig.actionSelection 為預設挑選，
-   使用者調整存 localStorage 並經 /api/submit 寫回 assets/rig-selections.json，
-   QR 頁讀同一份設定同步（部署後生效）。 */
+   使用者調整存 localStorage 並經 /api/submit 寫回 Firestore 專案文件
+   （rig.actionSelection），QR 頁讀 Firestore 同一份設定（免部署生效）。 */
 function rigVersions(rig){
   if(rig&&Array.isArray(rig.versions)&&rig.versions.length)return rig.versions;
   return rig&&rig.glb?[{id:"default",label:"預設版",glb:rig.glb,actions:rig.actions||ACTIONS}]:[];

@@ -1,6 +1,15 @@
 // Vercel serverless function: POST /api/submit
 // 把標註圖 commit 到 repo 的 inbox/，再開 GitHub issue 當製作單。
 // 需要環境變數：GITHUB_TOKEN、GITHUB_OWNER、GITHUB_REPO（可選 GITHUB_BRANCH，預設 main）
+// Maker endpoint（製作端直寫 Firestore，不經 GitHub）：
+//   env MAKER_API_SECRET（獨立密鑰，至少 16 字元；未設定時 maker 回 501，
+//   不影響工作台其他功能）。請求帶 header x-maker-secret，body 二選一：
+//   {maker_get:{project_id}} / {maker_get:{name}} / {maker_get:{list:true}} /
+//   {maker_get:{jobs:true, job_limit?, job_status?}}
+//   {maker_upsert:{project_id, project:{...欄位}, expected_updated_at?}}
+//   upsert 為 partial patch（只寫有給的頂層欄位；新專案須帶 name），
+//   expected_updated_at 與現有文件不符回 409（null=預期新建）；
+//   server 蓋 updated_at；maker 不可刪專案/移回收筒。
 // 大檔防 413＋顧免費版用量：Vercel 單次請求約 4.5 MB 上限。能合併就單次送完；
 // 超限時 image_batch 把多張圖打包成接近上限的批次上傳，file_chunk 分段上傳
 // （每段約 2.8 MB binary，GLB/FBX 模型與過大圖片共用，model_chunk 為舊名相容），
@@ -17,12 +26,12 @@
 // 前端、仍可重放——真正修復需「Vercel 設 env 新密碼＋前端移除內嵌 hash 改
 // auth_login」兩步都完成；只設與舊密碼相同的 env 不增加安全性。
 export const config = { maxDuration: 60 };
-import { randomBytes } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { ApiError, bad, unproc, upstreamError } from './_lib/errors.js';
 import { rateCheck, rateHit, clientIp, enforceRate, expectedAuth, issueToken, checkAuth, sha256hex, safeEqual } from './_lib/auth.js';
 import { gh, batchDeleteGitPaths } from './_lib/github.js';
-import { PURGE_THRESHOLD, hasFirestore, fsFindProjectByName, fsSaveProject, fsDeleteProject, fsSaveJob, fsGetPurgeQueue, fsSavePurgeQueue, applyDeleteOrderToProjectDoc } from './_lib/firestore.js';
-import { MODEL_MAX_BYTES, DRIVE_MODEL_MAX_BYTES, IMAGE_MAX_BYTES, CHUNK_B64_MAX, CHUNK_BYTES_MAX, INLINE_B64_MAX, IMAGE_EXTS, MODEL_EXTS, DELETE_TYPES, KNOWN_TYPES, BASELINE_PATH, isObj, rand, slugify, safeStamp, reqString, optString, checkBase64, b64Bytes, checkInboxPath, checkParts, checkDeep, validateMetadata, validateImages, validateModel } from './_lib/validate.js';
+import { PURGE_THRESHOLD, hasFirestore, fsFindProjectByName, fsGetProjectById, fsListProjects, fsListJobs, fsSaveProject, fsPatchProject, fsDeleteProject, fsSaveJob, fsGetPurgeQueue, fsSavePurgeQueue, applyDeleteOrderToProjectDoc } from './_lib/firestore.js';
+import { MODEL_MAX_BYTES, DRIVE_MODEL_MAX_BYTES, IMAGE_MAX_BYTES, CHUNK_B64_MAX, CHUNK_BYTES_MAX, INLINE_B64_MAX, IMAGE_EXTS, MODEL_EXTS, DELETE_TYPES, KNOWN_TYPES, BASELINE_PATH, isObj, rand, slugify, safeStamp, reqString, optString, checkBase64, b64Bytes, checkInboxPath, checkParts, checkDeep, validateMetadata, validateImages, validateModel, validateMakerProject } from './_lib/validate.js';
 
 export default async function handler(req, res) {
   const send = (status, obj) => res.status(status).json(obj);
@@ -49,6 +58,118 @@ export default async function handler(req, res) {
       catch (e) { throw bad("invalid_json", "請求內容不是合法 JSON"); }
     } else body = req.body || {};
     if (!isObj(body)) throw bad("invalid_body", "請求內容必須是 JSON 物件");
+
+    /* ---------- Maker endpoint（製作端直寫 Firestore） ----------
+       checkAuth 前分流：獨立 MAKER_API_SECRET，不需工作台密碼、不需 GITHUB env。
+       未設定 secret 只讓 maker 回 501，其他功能照常。 */
+    if (body.maker_get !== undefined || body.maker_upsert !== undefined ||
+        body.maker_delete !== undefined) {
+      enforceRate(req, "maker", 240, 10 * 60 * 1000);
+      const makerSecret = String(process.env.MAKER_API_SECRET || "");
+      if (makerSecret.length < 16)
+        throw new ApiError(501, "maker_not_configured",
+          "maker endpoint 尚未設定（Vercel env 缺 MAKER_API_SECRET 或太短，至少 16 字元）");
+      const makerFailKey = "makerfail:" + clientIp(req);
+      const makerRetry = rateCheck(makerFailKey, 15, 10 * 60 * 1000);
+      if (makerRetry) throw new ApiError(429, "rate_limited",
+        "maker 授權失敗次數太多，請稍後再試（約 " + makerRetry + " 秒）",
+        { retry_after: makerRetry });
+      const givenSecret = String(req.headers["x-maker-secret"] || "");
+      if (!safeEqual(sha256hex(givenSecret), sha256hex(makerSecret))) {
+        rateHit(makerFailKey);
+        throw new ApiError(401, "unauthorized", "maker secret 不正確");
+      }
+      if (body.maker_delete !== undefined)
+        throw new ApiError(403, "maker_delete_forbidden",
+          "maker 不可刪除專案（刪除/回收走工作台刪除單）");
+      const makerOps = ["maker_get", "maker_upsert"]
+        .filter(k => body[k] !== undefined);
+      const extraKeys = Object.keys(body).filter(k => !makerOps.includes(k));
+      if (makerOps.length !== 1 || extraKeys.length)
+        throw bad("ambiguous_request",
+          "maker 請求只能包含一種操作（maker_get 或 maker_upsert）");
+      if (!hasFirestore())
+        throw new ApiError(501, "firestore_not_configured",
+          "Firestore 尚未設定（缺 FIREBASE_SERVICE_ACCOUNT），maker 無法讀寫專案");
+      const checkProjectId = v => {
+        const id = reqString(v, "project_id", 80);
+        if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(id))
+          throw unproc("invalid_project_id",
+            "project_id 只准英數、-、_（例：harrier）");
+        return id;
+      };
+      try {
+        if (body.maker_get !== undefined) {
+          const g = body.maker_get === true ? {} : body.maker_get;
+          if (!isObj(g)) throw bad("invalid_maker_get", "maker_get 必須是物件");
+          if (g.jobs) {
+            const limit = g.job_limit === undefined ? 50 : Number(g.job_limit);
+            if (!Number.isInteger(limit) || limit < 1 || limit > 100)
+              throw unproc("invalid_maker_get", "maker_get.job_limit 須為 1–100");
+            const status = g.job_status === undefined || g.job_status === null
+              ? "" : reqString(String(g.job_status), "maker_get.job_status", 30);
+            const jobs = await fsListJobs(limit, status);
+            return send(200, { ok: true, jobs });
+          }
+          if (g.project_id !== undefined && g.project_id !== null) {
+            const id = checkProjectId(g.project_id);
+            const doc = await fsGetProjectById(id);
+            if (!doc) throw new ApiError(404, "project_not_found",
+              "Firestore 找不到專案文件：" + id);
+            return send(200, { ok: true, project_id: id, project: doc });
+          }
+          if (g.name !== undefined && g.name !== null) {
+            const name = reqString(g.name, "maker_get.name", 80);
+            const doc = await fsFindProjectByName(name);
+            if (!doc) throw new ApiError(404, "project_not_found",
+              "Firestore 找不到專案：" + name);
+            return send(200, { ok: true, project_id: doc.__docId, project: doc });
+          }
+          const projects = (await fsListProjects()).map(d => ({
+            project_id: d.__docId, name: d.name || "",
+            updated_at: d.updated_at || null, trashed: !!d.trashed,
+          }));
+          return send(200, { ok: true, projects });
+        }
+        /* maker_upsert：partial patch，未給欄位保留；新專案須帶 name */
+        const u = body.maker_upsert;
+        if (!isObj(u)) throw bad("invalid_maker_upsert", "maker_upsert 必須是物件");
+        const id = checkProjectId(u.project_id);
+        const project = validateMakerProject(u.project);
+        const existing = await fsGetProjectById(id);
+        if (u.expected_updated_at !== undefined) {
+          const expectedAt = u.expected_updated_at;
+          if (expectedAt !== null && typeof expectedAt !== "string")
+            throw unproc("invalid_maker_upsert",
+              "expected_updated_at 須為字串或 null");
+          const currentAt = existing ? (existing.updated_at || null) : null;
+          if (expectedAt !== currentAt)
+            throw new ApiError(409, "version_conflict",
+              "專案已被更新（現有 updated_at=" + currentAt +
+              "，預期 " + expectedAt + "），請重新 maker_get 後再寫",
+              { current_updated_at: currentAt });
+        }
+        if (existing) {
+          if (project.name !== undefined && project.name !== existing.name)
+            throw unproc("name_mismatch",
+              "project.name（" + project.name + "）與現有文件 name（" +
+              existing.name + "）不一致，maker 不可改名");
+        } else if (!project.name) {
+          throw unproc("invalid_project",
+            "新建專案 maker_upsert.project 必須帶 name");
+        }
+        const nowIso = new Date().toISOString();
+        const fields = { ...project, updated_at: nowIso };
+        if (!existing && !fields.created_at) fields.created_at = nowIso;
+        await fsPatchProject(id, fields);
+        return send(200, { ok: true, project_id: id,
+          created: !existing, updated_at: nowIso,
+          fields: Object.keys(fields) });
+      } catch (e) {
+        if (e instanceof ApiError) throw e;
+        throw upstreamError(e, "maker Firestore 讀寫失敗");
+      }
+    }
 
     const expected = expectedAuth();
 
@@ -285,7 +406,9 @@ export default async function handler(req, res) {
         verified: true, remaining_matches: after.length });
     }
 
-    /* 動作版本挑選同步：寫回 public/assets/rig-selections.json，QR 頁讀同一份。
+    /* 動作版本挑選同步：寫回 Firestore 專案文件 rig.actionSelection，
+       QR 頁讀 Firestore 同一份（rig-selections.json 影子檔已退役，
+       僅 Firestore 未設定時才 fallback 寫該檔）。
        M6：既有檔解析失敗絕不覆寫清空；並發衝突（409/422）重讀合併重試。 */
     if (body.rig_selection) {
       enforceRate(req, "rig_selection", 120, 10 * 60 * 1000);
@@ -320,7 +443,9 @@ export default async function handler(req, res) {
             doc.rig.actionSelection = clean;
             doc.rig.updated_at = nowIso;
             if (Array.isArray(doc.variants)) {
-              const v = doc.variants.find(x => x && x.style === style) || doc.variants[0];
+              const v = style
+                ? doc.variants.find(x => x && x.style === style)
+                : doc.variants[0];
               if (v) {
                 if (!v.rig) v.rig = {};
                 v.rig.actionSelection = clean;
@@ -331,7 +456,12 @@ export default async function handler(req, res) {
             await fsSaveProject(doc.__docId, doc);
             return send(200, { ok: true, selection: clean, store: "firestore" });
           }
+          /* Firestore 已設定但找不到專案：不寫 rig-selections.json 影子檔
+             （QR 頁只讀 Firestore，寫了也看不到），明確回報。 */
+          throw new ApiError(404, "project_not_found",
+            "Firestore 找不到專案「" + project + "」，動作挑選未儲存");
         } catch (e) {
+          if (e instanceof ApiError) throw e;
           throw upstreamError(e, "儲存動作版本挑選至 Firestore 失敗");
         }
       }
@@ -570,6 +700,46 @@ export default async function handler(req, res) {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     const warnings = [];
 
+    /* Firestore 同步（一般單與刪除單共用）：寫 jobs、刪除單套用到專案文件
+       （移回收筒/還原/刪產出/刪專案）並把資產路徑排入 purge。
+       P1：刪除單以前 early return 繞過這段，Firestore 文件不更新、種子復活；
+       現在刪除分支 return 前也呼叫。失敗降級 warning，不把已建單變 500。 */
+    const syncFirestore = async (fullMeta, issue, imagePaths) => {
+      if (!hasFirestore()) return;
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: imagePaths,
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            const res = applyDeleteOrderToProjectDoc(doc, metadata, rand, assetsOwner, assetsRepo);
+            if (res.action === "delete") await fsDeleteProject(doc.__docId);
+            else if (res.action === "save") await fsSaveProject(doc.__docId, doc);
+            if (Array.isArray(res.deletePaths) && res.deletePaths.length) {
+              try {
+                await enqueueOrPurgePaths(res.deletePaths);
+              } catch (delErr) {
+                warnings.push("加入批次清理佇列失敗：" + delErr.message);
+              }
+            }
+          } else {
+            warnings.push("Firestore 找不到專案「" + metadata.project +
+              "」，刪除單未套用到專案文件（jobs 已記錄）");
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
+    };
+
     /* 刪除/回收筒單：無附圖，commit inbox 標記觸發自動接單，再開 issue。
        標記已 commit 但 issue 失敗時明確回報 marker_path（接單端可能已處理）。 */
     if (isDeleteOrder && !images.length) {
@@ -604,9 +774,11 @@ export default async function handler(req, res) {
           "，自動接單可能已處理，請勿重複送出，先確認回收筒狀態）";
         throw e;
       }
+      await syncFirestore(fullMeta, issue, [markerPath]);
     return send(200, { ok: true, issue_url: issue.html_url,
         issue_number: issue.number, image_path: markerPath,
-        image_paths: [markerPath], marker_ok: true });
+        image_paths: [markerPath], marker_ok: true,
+        ...(warnings.length ? { warning: warnings.join("；"), warnings } : {}) });
     }
 
     /* 已上傳路徑存在性＋大小核對（圖片與模型分段，commit 前） */
@@ -883,37 +1055,7 @@ export default async function handler(req, res) {
         "本次靠前端紀錄判斷，請人工檢查 " + BASELINE_PATH);
     }
 
-    if (hasFirestore()) {
-      try {
-        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
-        await fsSaveJob(jobId, {
-          job_id: jobId,
-          issue_number: issue.number,
-          issue_url: issue.html_url,
-          status: "pending",
-          metadata: fullMeta,
-          images: committed.map(c => c.path),
-          created_at: new Date().toISOString(),
-        });
-        if (isDeleteOrder) {
-          const doc = await fsFindProjectByName(metadata.project);
-          if (doc && doc.__docId) {
-            const res = applyDeleteOrderToProjectDoc(doc, metadata, rand, assetsOwner, assetsRepo);
-            if (res.action === "delete") await fsDeleteProject(doc.__docId);
-            else if (res.action === "save") await fsSaveProject(doc.__docId, doc);
-            if (Array.isArray(res.deletePaths) && res.deletePaths.length) {
-              try {
-                await enqueueOrPurgePaths(res.deletePaths);
-              } catch (delErr) {
-                warnings.push("加入批次清理佇列失敗：" + delErr.message);
-              }
-            }
-          }
-        }
-      } catch (e) {
-        warnings.push("Firestore 同步寫入失敗：" + e.message);
-      }
-    }
+    await syncFirestore(fullMeta, issue, committed.map(c => c.path));
 
     return send(200, {
       ok: true,

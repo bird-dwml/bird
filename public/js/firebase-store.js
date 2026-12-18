@@ -83,6 +83,8 @@
     return dbPromise;
   }
 
+  /* 回傳約定：陣列（含空陣列）= 讀取成功，呼叫端信任結果（清空就是清空）；
+     null = 讀取失敗，呼叫端才可用種子 fallback。 */
   async function fetchFirestoreProjects() {
     const ctx = await getDb();
     if (!ctx) return null;

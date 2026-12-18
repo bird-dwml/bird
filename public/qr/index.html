@@ -88,7 +88,11 @@
         if (doc.species && doc.species.scientific) {
           document.getElementById("sub").innerHTML = "<i>" + doc.species.scientific.replace(/[<>&]/g, "") + "</i>・拖曳旋轉、雙指縮放";
         }
-        const rig = doc.rig || {};
+        /* rig 取頂層/variant 中 updated_at 較新者（與 harrier 頁一致） */
+        const rig = [doc.rig, ...((doc.variants) || []).map(v => v && v.rig)]
+          .filter(r => r && typeof r === "object")
+          .sort((a, b) => Date.parse(b.updated_at || 0) -
+            Date.parse(a.updated_at || 0))[0] || {};
         if (Array.isArray(rig.actions) && rig.actions.length) ACTIONS = rig.actions;
         if (Array.isArray(rig.versions)) rig.versions.forEach(v => { if (v && v.id && v.glb) VERSIONS[v.id] = v.glb; });
         if (!Object.keys(VERSIONS).length && rig.glb) VERSIONS.default = rig.glb;
