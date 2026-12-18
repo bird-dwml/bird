@@ -748,7 +748,39 @@ export default async function handler(req, res) {
       }
     };
 
-    /* 刪除/回收筒單：無附圖，commit inbox 標記觸發自動接單，再開 issue。
+    /* 移至回收筒/還原：只同步 Firestore，不建 issue、不寫 inbox 標記
+       （2026-12-18 使用者同意；狀態同步本來就在後端完成，製作單屬冗餘）。
+       無製作單當後備，Firestore 失敗必須明確報錯，不可假成功。
+       永久刪除（刪除專案/刪除產出）維持下方建單流程。 */
+    if ((metadata.type === "移至回收筒" || metadata.type === "還原") &&
+        !images.length) {
+      if (!hasFirestore())
+        throw new ApiError(503, "firestore_unavailable",
+          "Firestore 未設定，" + metadata.type + "未同步，請稍後再試");
+      let doc;
+      try {
+        doc = await fsFindProjectByName(metadata.project);
+      } catch (e) {
+        throw new ApiError(502, "firestore_sync_failed",
+          metadata.type + "同步失敗：" + e.message);
+      }
+      if (!doc || !doc.__docId)
+        throw unproc("project_not_found",
+          "Firestore 找不到專案「" + metadata.project + "」，" +
+          metadata.type + "未同步");
+      const res = applyDeleteOrderToProjectDoc(
+        doc, metadata, rand, assetsOwner, assetsRepo);
+      try {
+        if (res.action === "save") await fsSaveProject(doc.__docId, doc);
+      } catch (e) {
+        throw new ApiError(502, "firestore_sync_failed",
+          metadata.type + "同步失敗：" + e.message);
+      }
+      return send(200, { ok: true, synced: true, type: metadata.type,
+        project: metadata.project });
+    }
+
+    /* 永久刪除單：無附圖，commit inbox 標記觸發自動接單，再開 issue。
        標記已 commit 但 issue 失敗時明確回報 marker_path（接單端可能已處理）。 */
     if (isDeleteOrder && !images.length) {
       const markerPath = "inbox/" + stamp + "-" + slugify(metadata.project) +

@@ -322,7 +322,7 @@ async function softDelete(cfg,quiet){
     original_label:cfg.original_label};
   try{
     const data=await sendOrder("移至回收筒",item,
-      {note:"軟刪除移至回收筒："+item.label+"。製作端只標記 trashed，不刪檔；還原單到達時取消標記。"});
+      {note:"軟刪除移至回收筒："+item.label+"。後端只同步 Firestore trashed 標記，不建單、不刪檔。"});
     trash.unshift(item);persist();
     cfg.apply&&cfg.apply(item);
     if(!quiet){showTrashToast(item.label);
@@ -746,7 +746,7 @@ document.addEventListener("click",e=>{
 /* 回收筒清單 */
 function fmtTime(iso){try{return new Date(iso).toLocaleString("zh-TW",{hour12:false})}catch(e){return iso}}
 async function restoreItem(item){
-  await sendOrder("還原",item,{note:"自回收筒還原："+item.label+"。製作端取消 trashed 標記，不刪檔。"});
+  await sendOrder("還原",item,{note:"自回收筒還原："+item.label+"。後端只同步 Firestore 取消 trashed 標記，不建單、不刪檔。"});
   if(item.scope==="original"){
     const p=PROJECTS.find(x=>x.name===item.project);
     if(p&&p.__hiddenOriginals){
