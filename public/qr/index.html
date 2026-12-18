@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 動物動畫・QR 觀看頁</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232e5a4c'/%3E%3Cpath d='M20 4c-6 0-12 5-13 13 8-1 13-7 13-13Z' fill='%23f6efe3'/%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:"Noto Sans TC",system-ui,sans-serif;background:linear-gradient(160deg,#f6efe3,#e9f0e4);color:#33402f}
+  body{display:flex;flex-direction:column}
+  header{padding:18px 20px 6px;text-align:center}
+  h1{margin:0;font-size:26px;letter-spacing:.08em}
+  p{margin:6px 0 0;font-size:14px;color:#6b7a63}
+  model-viewer{flex:1;width:100%;min-height:0;--poster-color:transparent}
+  #actions{display:flex;gap:10px;justify-content:center;padding:14px 16px 22px;flex-wrap:wrap}
+  #actions button{min-height:44px;padding:10px 28px;border-radius:999px;border:1.5px solid #b9c8ad;background:#fff;color:#43513c;font-size:17px;font-weight:700;cursor:pointer}
+  #actions button.on{background:#5d7a4e;border-color:#5d7a4e;color:#fff}
+</style>
+<script type="module" src="../assets/model-viewer.min.js"></script>
+</head>
+<body>
+<header>
+  <h1 id="title">載入中…</h1>
+  <p id="sub">拖曳旋轉、雙指縮放</p>
+</header>
+<model-viewer id="mv" alt="3D 綁骨動畫" camera-controls auto-rotate autoplay shadow-intensity="0.6" exposure="1.05"></model-viewer>
+<div id="actions"></div>
+<script src="../js/firebase-store.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const docId = (params.get("id") || "harrier").replace(/[^a-zA-Z0-9_-]/g, "");
+  const mv = document.getElementById("mv");
+  const bar = document.getElementById("actions");
+  let ACTIONS = ["拍翅", "飛行"];
+  let VERSIONS = {};
+  let selection = {};
+  let pendingLoad = null;
+
+  function applyAction(name) {
+    mv.setAttribute("animation-name", name);
+    mv.animationName = name;
+    mv.currentTime = 0;
+    if (mv.play) mv.play();
+  }
+  function play(name) {
+    const v = selection[name] || {};
+    const glb = VERSIONS[v.version] || Object.values(VERSIONS)[0] || "";
+    bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.action === name));
+    if (glb && mv.getAttribute("src") !== glb) {
+      if (pendingLoad) mv.removeEventListener("load", pendingLoad);
+      pendingLoad = () => { pendingLoad = null; applyAction(name); };
+      mv.addEventListener("load", pendingLoad, { once: true });
+      mv.setAttribute("src", glb);
+    } else {
+      applyAction(name);
+    }
+  }
+  function render() {
+    bar.innerHTML = "";
+    const enabled = ACTIONS.filter(a => !selection[a] || selection[a].enabled !== false);
+    enabled.forEach(name => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = name; b.dataset.action = name;
+      b.onclick = () => play(name);
+      bar.appendChild(b);
+    });
+    if (enabled.length) {
+      mv.setAttribute("autoplay", ""); mv.setAttribute("auto-rotate", "");
+      play(enabled.includes("飛行") ? "飛行" : enabled[0]);
+    } else {
+      mv.removeAttribute("autoplay"); mv.removeAttribute("auto-rotate");
+      if (mv.pause) mv.pause();
+      const msg = document.createElement("p");
+      msg.textContent = "所有動作已停用";
+      msg.style.cssText = "color:#6b7a63;font-size:15px;margin:0";
+      bar.appendChild(msg);
+    }
+  }
+  customElements.whenDefined("model-viewer").then(async () => {
+    const MV = customElements.get("model-viewer");
+    if (MV) MV.dracoDecoderLocation = "../assets/draco/";
+    try {
+      const doc = window.__birdStore && await window.__birdStore.fetchFirestoreProject(docId);
+      if (doc) {
+        document.title = (doc.name || docId) + "・3D 動畫";
+        document.getElementById("title").textContent = doc.name || docId;
+        if (doc.species && doc.species.scientific) {
+          document.getElementById("sub").innerHTML = "<i>" + doc.species.scientific.replace(/[<>&]/g, "") + "</i>・拖曳旋轉、雙指縮放";
+        }
+        const rig = doc.rig || {};
+        if (Array.isArray(rig.actions) && rig.actions.length) ACTIONS = rig.actions;
+        if (Array.isArray(rig.versions)) rig.versions.forEach(v => { if (v && v.id && v.glb) VERSIONS[v.id] = v.glb; });
+        if (!Object.keys(VERSIONS).length && rig.glb) VERSIONS.default = rig.glb;
+        ACTIONS.forEach(a => selection[a] = (rig.actionSelection && rig.actionSelection[a]) || { version: Object.keys(VERSIONS)[0] || "default", enabled: true });
+      } else {
+        document.getElementById("title").textContent = "找不到專案：" + docId;
+      }
+    } catch (e) {
+      document.getElementById("title").textContent = "載入失敗";
+    }
+    render();
+  });
+</script>
+</body>
+</html>

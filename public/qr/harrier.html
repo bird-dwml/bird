@@ -24,13 +24,15 @@
   <h1>東方澤鵟</h1>
   <p><i>Circus spilonotus</i>・拖曳旋轉、雙指縮放</p>
 </header>
-<model-viewer id="mv" src="../assets/harrier-rig-spread.glb" alt="東方澤鵟 3D 綁骨動畫"
+<model-viewer id="mv" src="https://cdn.jsdelivr.net/gh/bird-dwml/bird-assets@main/harrier/rig-spread.glb" alt="東方澤鵟 3D 綁骨動畫"
   camera-controls auto-rotate autoplay animation-name="飛行"
   shadow-intensity="0.6" exposure="1.05"></model-viewer>
 <div id="actions"></div>
+<script src="../js/firebase-store.js"></script>
 <script>
   const ACTIONS = ["拍翅", "飛行"];
-  const VERSIONS = { spread: "../assets/harrier-rig-spread.glb" };
+  const CDN = "https://cdn.jsdelivr.net/gh/bird-dwml/bird-assets@main/";
+  const VERSIONS = { spread: CDN + "harrier/rig-spread.glb" };
   const mv = document.getElementById("mv");
   const bar = document.getElementById("actions");
   let selection = {};
@@ -80,14 +82,31 @@
   customElements.whenDefined("model-viewer").then(async () => {
     const MV = customElements.get("model-viewer");
     if (MV) MV.dracoDecoderLocation = "../assets/draco/";
+    let loadedFromFs = false;
     try {
-      const r = await fetch("../assets/rig-selections.json", { cache: "no-cache" });
-      if (r.ok) {
-        const all = await r.json();
-        const saved = all["東方澤鵟|natural-history"];
-        if (saved) ACTIONS.forEach(a => { if (saved[a]) selection[a] = saved[a]; });
+      if (window.__birdStore && window.__birdStore.fetchFirestoreProject) {
+        const doc = await window.__birdStore.fetchFirestoreProject("harrier");
+        const rig = doc && doc.rig;
+        if (rig && Array.isArray(rig.versions)) {
+          rig.versions.forEach(v => { if (v && v.id && v.glb) VERSIONS[v.id] = v.glb; });
+        }
+        const saved = rig && rig.actionSelection;
+        if (saved) {
+          ACTIONS.forEach(a => { if (saved[a]) selection[a] = saved[a]; });
+          loadedFromFs = true;
+        }
       }
-    } catch (e) { /* 無挑選設定時用預設 */ }
+    } catch (e) { /* fallback json */ }
+    if (!loadedFromFs) {
+      try {
+        const r = await fetch("../assets/rig-selections.json", { cache: "no-cache" });
+        if (r.ok) {
+          const all = await r.json();
+          const saved = all["東方澤鵟|natural-history"];
+          if (saved) ACTIONS.forEach(a => { if (saved[a]) selection[a] = saved[a]; });
+        }
+      } catch (e) { /* 無挑選設定時用預設 */ }
+    }
     render();
   });
 </script>

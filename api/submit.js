@@ -21,6 +21,7 @@ import { randomBytes } from 'node:crypto';
 import { ApiError, bad, unproc, upstreamError } from './_lib/errors.js';
 import { rateCheck, rateHit, clientIp, enforceRate, expectedAuth, issueToken, checkAuth, sha256hex, safeEqual } from './_lib/auth.js';
 import { gh } from './_lib/github.js';
+import { hasFirestore, fsFindProjectByName, fsSaveProject, fsSaveJob } from './_lib/firestore.js';
 import { MODEL_MAX_BYTES, DRIVE_MODEL_MAX_BYTES, IMAGE_MAX_BYTES, CHUNK_B64_MAX, CHUNK_BYTES_MAX, INLINE_B64_MAX, IMAGE_EXTS, MODEL_EXTS, DELETE_TYPES, KNOWN_TYPES, BASELINE_PATH, isObj, rand, slugify, safeStamp, reqString, optString, checkBase64, b64Bytes, checkInboxPath, checkParts, checkDeep, validateMetadata, validateImages, validateModel } from './_lib/validate.js';
 
 export default async function handler(req, res) {
@@ -68,7 +69,42 @@ export default async function handler(req, res) {
         throw new ApiError(401, "unauthorized", "密碼錯誤，請再試一次");
       }
       const { token, exp } = issueToken(expected);
-      return send(200, { ok: true, token, exp, auth_mode: expected.mode,
+      if (hasFirestore()) {
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: committed.map(c => c.path),
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            if (metadata.scope === "project") {
+              if (metadata.type === "移至回收筒") {
+                doc.trashed = true;
+                doc.trash_id = metadata.trash_id || rand(8);
+                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
+              } else {
+                delete doc.trashed;
+                delete doc.trash_id;
+                delete doc.deleted_at;
+                doc.updated_at = new Date().toISOString();
+              }
+              await fsSaveProject(doc.__docId, doc);
+            }
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
+    }
+
+    return send(200, { ok: true, token, exp, auth_mode: expected.mode,
         ...(expected.mode !== "env" ? { warning:
           "server 尚未設定 WORKBENCH_PASSWORD，仍使用舊密碼門 fallback" } : {}) });
     }
@@ -110,6 +146,10 @@ export default async function handler(req, res) {
       throw bad("empty_request", "請求缺少操作內容");
 
     const ghRepo = "/repos/" + owner + "/" + repo;
+    const assetsOwner = process.env.GITHUB_ASSETS_OWNER || owner;
+    const assetsRepo = process.env.GITHUB_ASSETS_REPO || repo;
+    const assetsBranch = process.env.GITHUB_ASSETS_BRANCH || branch;
+    const ghAssetsRepo = "/repos/" + assetsOwner + "/" + assetsRepo;
     const commitFile = async (path, message, contentB64, sha) => {
       const put = await gh(ghRepo + "/contents/" +
         encodeURIComponent(path).replace(/%2F/g, "/"), token,
@@ -119,12 +159,21 @@ export default async function handler(req, res) {
         "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" +
         branch + "/" + path;
     };
+    const commitAssetFile = async (path, message, contentB64, sha) => {
+      const put = await gh(ghAssetsRepo + "/contents/" +
+        encodeURIComponent(path).replace(/%2F/g, "/"), token,
+        { method: "PUT", body: JSON.stringify({
+          message, content: contentB64, branch: assetsBranch, ...(sha ? { sha } : {}) }) });
+      return (put.content && put.content.download_url) ||
+        "https://raw.githubusercontent.com/" + assetsOwner + "/" + assetsRepo + "/" +
+        assetsBranch + "/" + path;
+    };
     /* 已上傳路徑存在性＋大小核對（commit/建單前）：404→422，其他上游錯誤→502 */
     const repoFileSize = async path => {
       try {
-        const cur = await gh(ghRepo + "/contents/" +
+        const cur = await gh(ghAssetsRepo + "/contents/" +
           encodeURIComponent(path).replace(/%2F/g, "/") +
-          "?ref=" + encodeURIComponent(branch), token);
+          "?ref=" + encodeURIComponent(assetsBranch), token);
         if (Array.isArray(cur) || typeof cur.size !== "number")
           throw unproc("invalid_path", "路徑不是檔案：" + path);
         return cur.size;
@@ -207,7 +256,42 @@ export default async function handler(req, res) {
           "Drive 大檔直傳尚未設定（缺 DRIVE_UPLOAD_URL / DRIVE_UPLOAD_SECRET），請先完成 Apps Script 部署授權");
       const exp = Date.now() + 2 * 3600 * 1000;
       const sig = createHmac("sha256", secret).update(String(exp)).digest("hex");
-      return send(200, { ok: true, url, token: exp + "." + sig, exp });
+      if (hasFirestore()) {
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: committed.map(c => c.path),
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            if (metadata.scope === "project") {
+              if (metadata.type === "移至回收筒") {
+                doc.trashed = true;
+                doc.trash_id = metadata.trash_id || rand(8);
+                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
+              } else {
+                delete doc.trashed;
+                delete doc.trash_id;
+                delete doc.deleted_at;
+                doc.updated_at = new Date().toISOString();
+              }
+              await fsSaveProject(doc.__docId, doc);
+            }
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
+    }
+
+    return send(200, { ok: true, url, token: exp + "." + sig, exp });
     }
     if (body.drive_folder_url) {
       enforceRate(req, "drive", 60, 10 * 60 * 1000);
@@ -215,12 +299,82 @@ export default async function handler(req, res) {
       if (!d.url)
         throw new ApiError(502, "drive_failed",
           "腳本未回傳資料夾網址，請更新 Apps Script 部署版本");
-      return send(200, { ok: true, url: d.url });
+      if (hasFirestore()) {
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: committed.map(c => c.path),
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            if (metadata.scope === "project") {
+              if (metadata.type === "移至回收筒") {
+                doc.trashed = true;
+                doc.trash_id = metadata.trash_id || rand(8);
+                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
+              } else {
+                delete doc.trashed;
+                delete doc.trash_id;
+                delete doc.deleted_at;
+                doc.updated_at = new Date().toISOString();
+              }
+              await fsSaveProject(doc.__docId, doc);
+            }
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
+    }
+
+    return send(200, { ok: true, url: d.url });
     }
     if (body.drive_list_models) {
       enforceRate(req, "drive", 60, 10 * 60 * 1000);
       const files = await listDriveModels();
-      return send(200, { ok: true, files });
+      if (hasFirestore()) {
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: committed.map(c => c.path),
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            if (metadata.scope === "project") {
+              if (metadata.type === "移至回收筒") {
+                doc.trashed = true;
+                doc.trash_id = metadata.trash_id || rand(8);
+                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
+              } else {
+                delete doc.trashed;
+                delete doc.trash_id;
+                delete doc.deleted_at;
+                doc.updated_at = new Date().toISOString();
+              }
+              await fsSaveProject(doc.__docId, doc);
+            }
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
+    }
+
+    return send(200, { ok: true, files });
     }
     /* L5 drive_delete 比對加強：先 list 核對恰一筆完全吻合（name+size，
        有給 updated/id 須一併吻合；多筆同名同大小但 updated 不同→409 拒刪），
@@ -267,7 +421,42 @@ export default async function handler(req, res) {
         throw new ApiError(502, "drive_delete_unverified",
           "已要求刪除 Drive 原始檔，但複查仍存在（" + name +
           "），請人工確認 Drive 資料夾", { deleted: false });
-      return send(200, { ok: true, deleted: d.deleted !== false,
+      if (hasFirestore()) {
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: committed.map(c => c.path),
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            if (metadata.scope === "project") {
+              if (metadata.type === "移至回收筒") {
+                doc.trashed = true;
+                doc.trash_id = metadata.trash_id || rand(8);
+                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
+              } else {
+                delete doc.trashed;
+                delete doc.trash_id;
+                delete doc.deleted_at;
+                doc.updated_at = new Date().toISOString();
+              }
+              await fsSaveProject(doc.__docId, doc);
+            }
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
+    }
+
+    return send(200, { ok: true, deleted: d.deleted !== false,
         verified: true, remaining_matches: after.length });
     }
 
@@ -296,6 +485,30 @@ export default async function handler(req, res) {
         if (v.enabled !== undefined && typeof v.enabled !== "boolean")
           throw unproc("invalid_rig_selection", "rig_selection.enabled 必須是布林值");
         clean[action] = { version, enabled: v.enabled !== false };
+      }
+      if (hasFirestore()) {
+        try {
+          const doc = await fsFindProjectByName(project);
+          if (doc && doc.__docId) {
+            const nowIso = new Date().toISOString();
+            if (!doc.rig) doc.rig = {};
+            doc.rig.actionSelection = clean;
+            doc.rig.updated_at = nowIso;
+            if (Array.isArray(doc.variants)) {
+              const v = doc.variants.find(x => x && x.style === style) || doc.variants[0];
+              if (v) {
+                if (!v.rig) v.rig = {};
+                v.rig.actionSelection = clean;
+                v.rig.updated_at = nowIso;
+              }
+            }
+            doc.updated_at = nowIso;
+            await fsSaveProject(doc.__docId, doc);
+            return send(200, { ok: true, selection: clean, store: "firestore" });
+          }
+        } catch (e) {
+          throw upstreamError(e, "儲存動作版本挑選至 Firestore 失敗");
+        }
       }
       const path = "public/assets/rig-selections.json";
       let lastErr = null;
@@ -326,7 +539,42 @@ export default async function handler(req, res) {
           await commitFile(path, "rig: 動作版本挑選 " + project,
             Buffer.from(JSON.stringify(existing, null, 2) + "\n", "utf8")
               .toString("base64"), sha);
-          return send(200, { ok: true, selection: clean });
+          if (hasFirestore()) {
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: committed.map(c => c.path),
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            if (metadata.scope === "project") {
+              if (metadata.type === "移至回收筒") {
+                doc.trashed = true;
+                doc.trash_id = metadata.trash_id || rand(8);
+                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
+              } else {
+                delete doc.trashed;
+                delete doc.trash_id;
+                delete doc.deleted_at;
+                doc.updated_at = new Date().toISOString();
+              }
+              await fsSaveProject(doc.__docId, doc);
+            }
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
+    }
+
+    return send(200, { ok: true, selection: clean });
         } catch (e) {
           lastErr = e;
           if (e.status === 409 || e.status === 422) continue; /* 並發衝突重試 */
@@ -376,10 +624,45 @@ export default async function handler(req, res) {
       const path = "inbox/" + stamp + "-" + slugify(project) + "-" + group +
         "-" + rand(8) + "." + ext + ".part" + part;
       try {
-        const url = await commitFile(path,
+        const url = await commitAssetFile(path,
           "upload: " + group + " " + project + " (" + (index + 1) + "/" + total + ")",
           mc.content_base64);
-        return send(200, { ok: true, path, url, index, total, bytes });
+        if (hasFirestore()) {
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: committed.map(c => c.path),
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            if (metadata.scope === "project") {
+              if (metadata.type === "移至回收筒") {
+                doc.trashed = true;
+                doc.trash_id = metadata.trash_id || rand(8);
+                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
+              } else {
+                delete doc.trashed;
+                delete doc.trash_id;
+                delete doc.deleted_at;
+                doc.updated_at = new Date().toISOString();
+              }
+              await fsSaveProject(doc.__docId, doc);
+            }
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
+    }
+
+    return send(200, { ok: true, path, url, index, total, bytes });
       } catch (e) { throw upstreamError(e, "分段上傳失敗"); }
     }
 
@@ -401,10 +684,45 @@ export default async function handler(req, res) {
       const path = "inbox/" + safeStamp(iu.stamp) + "-" + slugify(project) +
         "-orig-" + rand(8) + "." + ext;
       try {
-        const url = await commitFile(path,
+        const url = await commitAssetFile(path,
           "upload: 圖片 " + project + " (" + (index + 1) + "/" + total + ")",
           iu.content_base64);
-        return send(200, { ok: true, path, url, index, total,
+        if (hasFirestore()) {
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: committed.map(c => c.path),
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            if (metadata.scope === "project") {
+              if (metadata.type === "移至回收筒") {
+                doc.trashed = true;
+                doc.trash_id = metadata.trash_id || rand(8);
+                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
+              } else {
+                delete doc.trashed;
+                delete doc.trash_id;
+                delete doc.deleted_at;
+                doc.updated_at = new Date().toISOString();
+              }
+              await fsSaveProject(doc.__docId, doc);
+            }
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
+    }
+
+    return send(200, { ok: true, path, url, index, total,
           bytes: b64Bytes(iu.content_base64) });
       } catch (e) { throw upstreamError(e, "圖片上傳失敗"); }
     }
@@ -439,7 +757,7 @@ export default async function handler(req, res) {
         const path = "inbox/" + stamp + "-" + slugify(project) +
           "-" + (i + 1) + "-" + rand(8) + "." + list[i].ext;
         try {
-          const url = await commitFile(path,
+          const url = await commitAssetFile(path,
             "upload: 圖片批次 " + project + " (" + (i + 1) + "/" + list.length + ")",
             list[i].content_base64);
           out.push({ path, url });
@@ -484,7 +802,7 @@ export default async function handler(req, res) {
         image_paths: [markerPath], images: [] };
       delete fullMeta.model_file;
       try {
-        await commitFile(markerPath,
+        await commitAssetFile(markerPath,
           "inbox: " + metadata.type + " " + metadata.project,
           Buffer.from(JSON.stringify({ metadata: fullMeta }, null, 2))
             .toString("base64"));
@@ -509,7 +827,42 @@ export default async function handler(req, res) {
           "，自動接單可能已處理，請勿重複送出，先確認回收筒狀態）";
         throw e;
       }
-      return send(200, { ok: true, issue_url: issue.html_url,
+      if (hasFirestore()) {
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: committed.map(c => c.path),
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            if (metadata.scope === "project") {
+              if (metadata.type === "移至回收筒") {
+                doc.trashed = true;
+                doc.trash_id = metadata.trash_id || rand(8);
+                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
+              } else {
+                delete doc.trashed;
+                delete doc.trash_id;
+                delete doc.deleted_at;
+                doc.updated_at = new Date().toISOString();
+              }
+              await fsSaveProject(doc.__docId, doc);
+            }
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
+    }
+
+    return send(200, { ok: true, issue_url: issue.html_url,
         issue_number: issue.number, image_path: markerPath,
         image_paths: [markerPath], marker_ok: true });
     }
@@ -632,7 +985,7 @@ export default async function handler(req, res) {
           const suffix = images.length > 1 ? "-" + (i + 1) : "";
           const path = "inbox/" + stamp + "-" + slugify(metadata.project) +
             suffix + "-" + rand(8) + "." + im.ext;
-          const url = await commitFile(path,
+          const url = await commitAssetFile(path,
             "inbox: " + metadata.type + " " + metadata.project +
               (images.length > 1 ? " (" + (i + 1) + "/" + images.length + ")" : ""),
             im.image_base64);
@@ -642,7 +995,7 @@ export default async function handler(req, res) {
       if (modelInfo && modelInfo._content) {
         const modelPath = "inbox/" + stamp + "-" + slugify(metadata.project) +
           "-model-" + rand(8) + "." + modelInfo.format;
-        const url = await commitFile(modelPath,
+        const url = await commitAssetFile(modelPath,
           "inbox: " + metadata.type + " " + metadata.project + " 模型檔",
           modelInfo._content);
         delete modelInfo._content;
@@ -739,7 +1092,7 @@ export default async function handler(req, res) {
       try {
         const markerPath = "inbox/" + stamp + "-" + slugify(metadata.project) +
           "-order-" + rand(8) + ".json";
-        await commitFile(markerPath,
+        await commitAssetFile(markerPath,
           "inbox: " + metadata.type + " " + metadata.project,
           Buffer.from(JSON.stringify({ metadata: fullMeta,
             issue_number: issue.number, issue_url: issue.html_url }, null, 2))
@@ -786,6 +1139,41 @@ export default async function handler(req, res) {
     } else if (drivePicked && baselineState && baselineState.corrupt) {
       warnings.push("Drive baseline 現有內容無法解析，未覆寫；" +
         "本次靠前端紀錄判斷，請人工檢查 " + BASELINE_PATH);
+    }
+
+    if (hasFirestore()) {
+      try {
+        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
+        await fsSaveJob(jobId, {
+          job_id: jobId,
+          issue_number: issue.number,
+          issue_url: issue.html_url,
+          status: "pending",
+          metadata: fullMeta,
+          images: committed.map(c => c.path),
+          created_at: new Date().toISOString(),
+        });
+        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
+          const doc = await fsFindProjectByName(metadata.project);
+          if (doc && doc.__docId) {
+            if (metadata.scope === "project") {
+              if (metadata.type === "移至回收筒") {
+                doc.trashed = true;
+                doc.trash_id = metadata.trash_id || rand(8);
+                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
+              } else {
+                delete doc.trashed;
+                delete doc.trash_id;
+                delete doc.deleted_at;
+                doc.updated_at = new Date().toISOString();
+              }
+              await fsSaveProject(doc.__docId, doc);
+            }
+          }
+        }
+      } catch (e) {
+        warnings.push("Firestore 同步寫入失敗：" + e.message);
+      }
     }
 
     return send(200, {

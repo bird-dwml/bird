@@ -12,7 +12,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const isOrigStage=()=>stageId==="original";
 function entry(){ const o=currentOriginals(); return o[Math.min(origIdx,o.length-1)]||null; }
 function keyOf(e){ return e ? [mode,origIdx,e.baseSrc||"",e.src.slice(0,80),e.src.length].join("|") : ""; }
-function loadImage(src){ return new Promise((res,rej)=>{ const im=new Image();
+function loadImage(src){ return new Promise((res,rej)=>{ const im=new Image(); im.crossOrigin="anonymous";
   im.onload=()=>res(im); im.onerror=rej; im.src=src; }); }
 function savedMask(e){
   if(!e) return null;

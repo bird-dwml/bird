@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Project: bird-dwml-studio)
+// ===============================================================
+//
+// Security Architecture: Server-Side-Write Model
+// All mutations are performed exclusively by trusted server/worker
+// processes (/api/submit on Vercel and listener/listen.py locally)
+// using Firebase Admin SDK / Service Account credentials, which
+// bypass Firestore Security Rules. Direct client writes are denied.
+//
+// Collection: projects
+// Document ID: {projectId} (animal project slug/ID)
+// Access: Public read-only (get, list); no direct client writes.
+// Fields:
+//   - name: string - display name of the animal project
+//   - style: string - primary illustration/render style
+//   - updated_at: string/timestamp - last update timestamp
+//   - portrait: string - primary portrait CDN URL
+//   - original: string - primary original image CDN URL
+//   - originals: list<map> - original reference images
+//   - silhouette: map - vector silhouette metadata
+//   - actions: list<string> - available animation actions
+//   - variants: list<map> - style variants, views, viewsSpread, depth, rig, etc.
+//   - species: map - species verification & wiki metadata
+//   - qr: map - public QR 3D viewer status & URL
+//   - actionSelection: map/list - selected actions for animation/export
+//   - trashed_assets: list<map> - soft-delete markers for workbench trash
+//
+// Collection: jobs
+// Document ID: {jobId}
+// Access: Server/worker only (Admin SDK); all client reads & writes denied.
+// Fields:
+//   - Contains production orders, user notes, and pending inbox references.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public read-only access for workbench and QR 3D viewer pages
+    // without requiring Firebase Auth. All writes must go through
+    // server-side Admin SDK (/api/submit or listener/listen.py).
+    match /projects/{projectId} {
+      allow get, list: if true;
+      allow write: if false;
+    }
+
+    // Production orders, user notes, and pending inbox references.
+    // Strictly restricted to server/worker Admin SDK / Service Account.
+    match /jobs/{jobId} {
+      allow read, write: if false;
+    }
+
+    // Default deny-all fallback for any other collection or subcollection.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

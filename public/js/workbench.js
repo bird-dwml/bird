@@ -16,6 +16,9 @@ PROJECTS.forEach((p, i) => {
 let proj = PROJECTS[0] || null;
 if (proj) sel.value = "0";
 const sheet = new Image(), portraitImg = new Image(), originalImg = new Image();
+sheet.crossOrigin = "anonymous"; portraitImg.crossOrigin = "anonymous"; originalImg.crossOrigin = "anonymous";
+const _previewImgEl = document.getElementById("assetPreviewImg");
+if (_previewImgEl) _previewImgEl.crossOrigin = "anonymous";
 function loadProjectAssets() {
   if (!proj) return;
   sheet.src = currentSheet() || "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
@@ -23,6 +26,33 @@ function loadProjectAssets() {
   originalImg.src = proj.original || "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 }
 loadProjectAssets();
+/* 背景向 Firestore 同步最新專案（新製作／回填／動作挑選／軟刪皆免部署即更新） */
+if (window.__birdStore && window.__birdStore.fetchFirestoreProjects) {
+  window.__birdStore.fetchFirestoreProjects().then(liveList => {
+    if (!Array.isArray(liveList) || !liveList.length) return;
+    const prevName = proj ? proj.name : "";
+    PROJECTS.length = 0;
+    liveList.forEach(p => PROJECTS.push(p));
+    while (sel.options.length > 1) sel.remove(1);
+    PROJECTS.forEach((p, i) => {
+      const o = document.createElement("option");
+      o.value = i; o.textContent = p.name;
+      sel.appendChild(o);
+    });
+    const idx = prevName ? PROJECTS.findIndex(p => p.name === prevName) : 0;
+    const nextIdx = idx >= 0 ? idx : 0;
+    proj = PROJECTS[nextIdx] || null;
+    if (mode === "edit" && proj) {
+      sel.value = String(nextIdx);
+      loadProjectAssets();
+      try {
+        refreshStyleOptions(); renderTabs(); renderTypeNav();
+        renderAssetAction(); renderProduct(); showAssetKey();
+        renderOrigThumbs(); updateSummary(); updateSteps();
+      } catch (e) {}
+    }
+  });
+}
 /* 原圖多圖：proj.originals[]（{src,label,role} 或字串）相容舊 original 單圖 */
 let origIdx = 0, annoOrigIdx = -1; /* 筆跡所屬原圖索引 */
 let sessionOriginals = []; /* 本次上傳/新增 {name,role,dataUrl,source} */
@@ -1071,7 +1101,7 @@ function enterNew() {
   document.getElementById("loadForEditLabel").textContent = "批註編輯";
   refreshStyleOptions(); renderTabs(); renderTypeNav(); renderOrigThumbs(); redrawAnno(); updateSummary(); updateSteps();
   if (sessionOriginals.length) {
-    const im = new Image();
+    const im = new Image(); im.crossOrigin = "anonymous";
     im.onload = () => { img = im; syncStageUpload(); redrawAnno(); renderOrigThumbs(); };
     im.src = sessionOriginals[0].dataUrl;
     setStatus("新製作：已還原先前背景上傳的 " + sessionOriginals.length +
@@ -2028,7 +2058,7 @@ async function loadFiles(files) {
     sessionOriginals = sessionOriginals.concat(items);
     items.forEach(bgEnqueue);
     origIdx = base;
-    const im = new Image();
+    const im = new Image(); im.crossOrigin = "anonymous";
     im.onload = () => { baseProject = ""; targetAction = "";
       setEditorImage(im, false, ""); renderOrigThumbs(); renderTypeNav();
       setStatus("已選 " + sessionOriginals.length + " 張（第一張主圖、其餘參考圖），原檔背景逐張上傳中（縮圖看進度），圈選特徵後填名稱送出。" + (submitBlockReason ? "另有圖未加入：" + submitBlockReason : ""), submitBlockReason ? "err" : "ok"); };
@@ -2229,13 +2259,13 @@ function selectOriginal(i) {
     view = "原圖"; originalImg.src = origs[i].src;
     hideEmptyAsset();
     if (annotating || annoView === "原圖") {
-      const im = new Image();
+      const im = new Image(); im.crossOrigin = "anonymous";
       im.onload = () => { img = im; strokes = []; annoView = "原圖"; annoOrigIdx = i;
         annoOrigSrc = srcFingerprint(origs[i].baseSrc || origs[i].src); editPaper = false; redrawAnno(); };
       im.src = origs[i].src;
     }
   } else {
-    const im = new Image();
+    const im = new Image(); im.crossOrigin = "anonymous";
     im.onload = () => { img = im; strokes = []; annoView = ""; syncStageUpload(); redrawAnno(); };
     im.src = origs[i].src;
   }
@@ -2327,7 +2357,7 @@ function annotateAsset(key) {
   const src = !exists ? assetValue("portrait")
     : isSilhouetteKey(key) ? silhouetteRasterURL() : assetValue(key);
   if (!src) return setStatus(label + "載入失敗，請重新整理。", "err");
-  const im = new Image();
+  const im = new Image(); im.crossOrigin = "anonymous";
   im.onload = () => {
     baseProject = proj.name; targetAction = "";
     view = label; closeAssetPreview(); hideEmptyAsset();
@@ -2368,7 +2398,7 @@ function annotateOriginal() {
       ? "筆跡保留中（" + strokes.length + " 處），可繼續在原圖上圈選說明。"
       : "直接在原圖上圈出要說明的特徵，寫批註後按「製作立繪」。", "ok");
   }
-  const im = new Image();
+  const im = new Image(); im.crossOrigin = "anonymous";
   im.onload = () => {
     baseProject = ""; targetAction = ""; annoOrigIdx = origIdx;
     view = "原圖";
@@ -2403,7 +2433,7 @@ function loadPortraitForEdit(type) {
       : "直接在圖上圈出要改的地方，寫批註後送出。", "ok");
     return;
   }
-  const im = new Image();
+  const im = new Image(); im.crossOrigin = "anonymous";
   im.onload = () => {
     baseProject = proj.name; targetAction = "";
     view = "立繪"; hideEmptyAsset(); renderTabs();
@@ -2458,7 +2488,7 @@ function loadActionForEdit() {
   const x = c.getContext("2d");
   x.fillStyle = "#f3ecd9"; x.fillRect(0, 0, c.width, c.height);
   x.drawImage(sheet, f * CW + 1, action * CH + 1, CW - 2, CH - 2, 0, 0, c.width, c.height);
-  const im = new Image();
+  const im = new Image(); im.crossOrigin = "anonymous";
   im.onload = () => {
     baseProject = proj.name; targetAction = view;
     setEditorImage(im, true, view);
@@ -2744,7 +2774,7 @@ function srcToDataURL(src) {
   if (!src) return Promise.resolve("");
   if (src.startsWith("data:")) return Promise.resolve(src);
   return new Promise(res => {
-    const im = new Image();
+    const im = new Image(); im.crossOrigin = "anonymous";
     im.onload = () => {
       const c = document.createElement("canvas");
       c.width = im.naturalWidth; c.height = im.naturalHeight;
@@ -2815,7 +2845,7 @@ document.getElementById("submit").onclick = async () => {
       isViewDerivedKey(metadata.asset)) {
     if (currentStrokeCount()) dataUrl = compositeDataURL();
     else if (isSilhouetteKey(metadata.asset)) {
-      const im = new Image();
+      const im = new Image(); im.crossOrigin = "anonymous";
       await new Promise(res => { im.onload = res; im.onerror = res; im.src = silhouetteRasterURL(); });
       if (im.naturalWidth) {
         const c = document.createElement("canvas");
@@ -2854,7 +2884,7 @@ function compressDataURL(du, maxEdge, quality) {
   maxEdge = maxEdge || 1600; quality = quality || 0.85;
   if (!du || !du.startsWith("data:image/")) return Promise.resolve(du || "");
   return new Promise(res => {
-    const im = new Image();
+    const im = new Image(); im.crossOrigin = "anonymous";
     im.onload = () => {
       try {
         const scale = Math.min(1, maxEdge / Math.max(im.naturalWidth, im.naturalHeight, 1));
@@ -3480,7 +3510,7 @@ function downloadAsset(def) {
   }
   if (def.ext === "png") {
     /* 統一轉 PNG 下載（印刷／建模工具相容） */
-    const im = new Image();
+    const im = new Image(); im.crossOrigin = "anonymous";
     im.onload = () => {
       const c = document.createElement("canvas");
       c.width = im.naturalWidth; c.height = im.naturalHeight;
@@ -3562,7 +3592,7 @@ function makeZipBlob(files) { /* files: [{name, bytes:Uint8Array}] */
 }
 function imageToPngBytes(src) {
   return new Promise((resolve, reject) => {
-    const im = new Image();
+    const im = new Image(); im.crossOrigin = "anonymous";
     im.onload = () => {
       const c = document.createElement("canvas");
       c.width = im.naturalWidth; c.height = im.naturalHeight;
@@ -3685,7 +3715,7 @@ async function produceAsset(def, btn) {
   if (!proj) return;
   const metadata = buildProduceMetadata(def);
   /* 附圖：有立繪底圖圈選時，第一張圈選合成、第二張乾淨立繪；無圈選只附乾淨立繪 */
-  const im = new Image();
+  const im = new Image(); im.crossOrigin = "anonymous";
   await new Promise(res => { im.onload = res; im.onerror = res;
     im.src = assetValue("portrait"); });
   let cleanUrl = "";

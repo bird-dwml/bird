@@ -91,12 +91,17 @@ def process_issue(issue, owner, repo, token, jobs_dir):
     os.makedirs(job_dir, exist_ok=True)
 
     saved = []
-    # 優先用 metadata 的 image_path 經 Contents API 抓（private repo 也行）
+    # 優先用 metadata 的 image_path 經 Contents API 抓（支援 bird-assets 倉庫或主倉庫）
     image_path = metadata.get("image_path")
     if image_path:
         dest = os.path.join(job_dir, os.path.basename(image_path))
-        raw = gh(f"/repos/{owner}/{repo}/contents/{image_path}", token,
-                 accept="application/vnd.github.raw+json")
+        assets_repo = os.environ.get("GITHUB_ASSETS_REPO") or repo
+        try:
+            raw = gh(f"/repos/{owner}/{assets_repo}/contents/{image_path}", token,
+                     accept="application/vnd.github.raw+json")
+        except urllib.error.HTTPError:
+            raw = gh(f"/repos/{owner}/{repo}/contents/{image_path}", token,
+                     accept="application/vnd.github.raw+json")
         with open(dest, "wb") as f:
             f.write(raw)
         saved.append(dest)
