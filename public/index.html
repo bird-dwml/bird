@@ -328,6 +328,29 @@
   </div>
 </div>
 <div id="jobToast" role="status"><span id="jobToastText"></span><button type="button" id="jobToastClose" aria-label="關閉通知">✕</button></div>
+<div class="delModal" id="notifyModal" role="dialog" aria-modal="true" aria-labelledby="notifyTitle">
+  <div class="delBox notifyBox">
+    <button type="button" class="delCloseX" id="notifyCloseX" aria-label="關閉通知設定">×</button>
+    <h2 id="notifyTitle">完成通知設定</h2>
+    <p class="notifyIntro">製作單完成或失敗時，工作台會跳出提示並響鈴；允許瀏覽器通知後，切到其他分頁也會跳系統通知。</p>
+    <div class="notifyState" id="notifyState"></div>
+    <div class="notifyBlocked" id="notifyBlocked" hidden>
+      <b>通知已被瀏覽器封鎖，請手動開啟：</b>
+      <ol>
+        <li>點網址列左邊的鎖頭／網站設定圖示</li>
+        <li>找到「通知」，改成「允許」</li>
+        <li>重新整理頁面，再按鈴鐺確認狀態</li>
+      </ol>
+    </div>
+    <label class="notifySoundRow"><span>提示聲音</span><input type="checkbox" id="notifySoundToggle" checked></label>
+    <div class="row notifyRow">
+      <button type="button" class="outlined" id="notifyTestSound">測試聲音</button>
+      <button type="button" class="outlined" id="notifyTest">測試通知</button>
+      <button type="button" class="filled" id="notifyAllow">允許瀏覽器通知</button>
+      <button type="button" class="outlined" id="notifyClose">關閉</button>
+    </div>
+  </div>
+</div>
 <div id="trashToast" role="status"><span id="trashToastText"></span><button type="button" id="trashToastRestore">還原</button></div>
 <div class="delModal" id="trashModal" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
   <div class="delBox">

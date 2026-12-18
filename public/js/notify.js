@@ -30,8 +30,12 @@
   document.getElementById("jobToastClose").onclick = function () {
     document.getElementById("jobToast").classList.remove("show");
   };
+  var SOUND_KEY = "handdrawn-notify-sound";
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUND_KEY) !== "off"; } catch (e) {}
   var audioCtx = null;
-  function beep(isError) {
+  function beep(isError, force) {
+    if (!soundOn && !force) return;
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
@@ -65,19 +69,62 @@
       : "開啟完成通知（製作完成跳 toast＋聲音＋瀏覽器通知）";
     btn.setAttribute("aria-label", btn.title);
   }
-  if (btn) btn.addEventListener("click", function () {
-    beep(false); /* 同時解鎖 AudioContext，之後提示音才播得出 */
-    if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().then(function () {
-        refreshBtn();
-        toast(Notification.permission === "granted"
-          ? "完成通知已開啟：製作完成會跳提示並響鈴"
-          : "未允許瀏覽器通知，仍會以 toast＋聲音提示", false);
-      });
-    } else {
-      refreshBtn();
-      toast(btn.title, false);
+  /* 鈴鐺彈窗：說明用途、權限狀態、允許按鈕、聲音開關與測試 */
+  var modal = document.getElementById("notifyModal");
+  var stateEl = document.getElementById("notifyState");
+  var blockedEl = document.getElementById("notifyBlocked");
+  var allowBtn = document.getElementById("notifyAllow");
+  var soundToggle = document.getElementById("notifySoundToggle");
+  function perm() { return ("Notification" in window) ? Notification.permission : "unsupported"; }
+  function refreshModal() {
+    var p = perm();
+    if (stateEl) {
+      stateEl.className = "notifyState" + (p === "granted" ? " ok" : p === "denied" ? " bad" : "");
+      stateEl.textContent = p === "granted" ? "目前狀態：已允許瀏覽器通知 ✓"
+        : p === "denied" ? "目前狀態：已被瀏覽器封鎖"
+        : p === "unsupported" ? "目前狀態：此瀏覽器不支援系統通知（toast＋聲音仍會提示）"
+        : "目前狀態：尚未授權，按下方「允許瀏覽器通知」";
     }
+    if (blockedEl) blockedEl.hidden = p !== "denied";
+    if (allowBtn) {
+      allowBtn.disabled = p !== "default";
+      allowBtn.textContent = p === "granted" ? "已允許 ✓" : "允許瀏覽器通知";
+    }
+    if (soundToggle) soundToggle.checked = soundOn;
+    refreshBtn();
+  }
+  function openModal() { if (modal) { refreshModal(); modal.classList.add("open"); } }
+  function closeModal() { if (modal) modal.classList.remove("open"); }
+  if (btn) btn.addEventListener("click", openModal);
+  ["notifyClose", "notifyCloseX"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("click", closeModal);
+  });
+  if (modal) modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+  if (allowBtn) allowBtn.addEventListener("click", function () {
+    beep(false, true); /* 同時解鎖 AudioContext，之後提示音才播得出 */
+    if (perm() !== "default") { refreshModal(); return; }
+    Notification.requestPermission().then(function () {
+      refreshModal();
+      toast(perm() === "granted"
+        ? "完成通知已開啟：製作完成會跳提示並響鈴"
+        : "未允許瀏覽器通知，仍會以 toast＋聲音提示", false);
+    }).catch(function () { refreshModal(); });
+  });
+  if (soundToggle) soundToggle.addEventListener("change", function () {
+    soundOn = soundToggle.checked;
+    try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (e) {}
+    if (soundOn) beep(false, true);
+  });
+  var testSoundBtn = document.getElementById("notifyTestSound");
+  if (testSoundBtn) testSoundBtn.addEventListener("click", function () { beep(false, true); });
+  var testBtn = document.getElementById("notifyTest");
+  if (testBtn) testBtn.addEventListener("click", function () {
+    toast("測試通知：製作完成會像這樣跳提示", false);
+    beep(false);
+    if (perm() === "granted") sysNotify("測試通知・手繪動物動畫工作台", "製作完成會像這樣跳系統通知");
+    else toast("尚未允許瀏覽器通知，先按「允許瀏覽器通知」", false);
   });
   refreshBtn();
 

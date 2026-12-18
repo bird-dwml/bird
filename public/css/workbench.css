@@ -2466,3 +2466,15 @@ body.annotating .inspector .annoBar { display: flex; }
 #jobToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #jobToast button{background:none;border:0;color:#ffd9a8;font-weight:700;cursor:pointer;padding:2px 4px;flex:none}
 @media(max-width:900px){#notifyBtn{width:38px;height:38px;min-height:38px}}
+.notifyBox{max-width:480px}
+.notifyBox h2{color:var(--title)}
+.notifyIntro{line-height:1.7;color:var(--ink);margin:0 0 14px}
+.notifyState{border:1px solid var(--line);border-radius:12px;background:var(--container-low);padding:12px 14px;line-height:1.65;font-weight:700}
+.notifyState.ok{color:var(--mint-deep,#2e6b4f)}
+.notifyState.bad{color:#9c1f16}
+.notifyBlocked{margin-top:12px;border:1px solid #e5a49e;border-radius:12px;background:#fdf0ee;padding:12px 14px;line-height:1.65}
+.notifyBlocked ol{margin:6px 0 0;padding-left:22px}
+.notifySoundRow{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0!important;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--container-low);font-weight:700;cursor:pointer}
+.notifySoundRow input{width:20px;height:20px;accent-color:var(--pink-deep,#2e5a4c);cursor:pointer}
+.notifyRow{justify-content:flex-start!important}
+.notifyRow button{white-space:nowrap}
