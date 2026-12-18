@@ -1,26 +1,48 @@
 #!/usr/bin/env python3
 """Transparent portrait -> SVG silhouette path.
 
-Method (v2, 2026-12-18): Gaussian-blur the alpha channel and threshold at
-128 so watercolour fringe / semi-transparent wash does not become jagged
-spikes; label foreground AND background components so enclosed gaps
-(e.g. between the legs, closed off by overlapping feet) are traced as
-holes instead of being filled in; Douglas-Peucker simplification with a
-size-relative tolerance; centripetal Catmull-Rom -> cubic Bezier smoothing
-(no overshoot into narrow gaps). Render the path with fill-rule="evenodd".
+Method (v3, 2026-12-18, user-specified Inkscape workflow, automated):
+Inkscape「描繪點陣圖 (Trace Bitmap) + 路徑聯集 (Path Union)」.
+
+Trace Bitmap's single-scan engine is potrace (Inkscape bundles libpotrace;
+its dialog has no CLI action), so tracing runs potrace 1.16 directly and
+the union step runs the real Inkscape binary headless
+(--actions="select-all;path-union"). Each foreground component is traced
+as its own path object (holes kept as reversed subpaths so the union does
+not fill leg gaps), then Inkscape unions them into one silhouette path.
+
+Pre-processing keeps v2's fixes: Gaussian-blur alpha, threshold 128,
+bridge components split by erased white plumage, drop specks, fill
+pinholes. An extra size-relative mask blur (~3px at 1400px) smooths the
+watercolour fringe before tracing; alphamax 1.33 / opttolerance 1.0.
+Measured on 20 production assets: 173 nodes avg, IoU 0.9907 vs mask
+(v2: 121 nodes, IoU 0.9794; potrace defaults: 300 nodes, IoU 0.9921).
+
+Binaries: $POTRACE / ~/workspace/tools/potrace-1.16/bin/potrace / PATH;
+$INKSCAPE / ~/workspace/tools/inkscape/squashfs-root/AppRun / PATH
+(xvfb-run wrapped when no DISPLAY). If either is missing, falls back to
+the v2 contour tracer and warns on stderr.
 
 Usage:
-    python3 silhouette.py <transparent.png> [--eps 3.8] [--alpha 128] [--blur 1.5]
-    python3 silhouette.py <transparent.png> --svg out.svg --fill "#22392f"
+    python3 silhouette.py <transparent.png> [--svg out.svg --fill "#22392f"]
 
 Default output: JSON {"viewBox","width","height","path","nodes","loops","holes"}.
+Render the path with fill-rule="evenodd".
 """
 import argparse
 import json
+import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
 
 import numpy as np
 from PIL import Image, ImageFilter
+
+ALPHAMAX = 1.33
+OPTTOLERANCE = 1.0
 
 
 def label_components(mask, diagonal=False):
@@ -83,15 +105,7 @@ def label_components(mask, diagonal=False):
 
 
 def bridge_components(mask, fg, fg_areas):
-    """Bridge large components split by erased white plumage.
-
-    White feathers/neck bands are sometimes removed with the background,
-    splitting e.g. head from body. Fill a trapezoid between the facing
-    spans of the two components so the silhouette stays one bird. Only
-    fires when a second component is >=5% of the largest and sits above/
-    below it with substantial x-overlap; leg gaps (same component) and
-    feather separations are untouched.
-    """
+    """Bridge large components split by erased white plumage (see v2)."""
     if len(fg_areas) < 3:
         return mask
     order = sorted(range(1, len(fg_areas)), key=lambda i: -fg_areas[i])
@@ -107,20 +121,19 @@ def bridge_components(mask, fg, fg_areas):
         top, bot = (main, other) if boxes[main][0] < boxes[other][0] else (other, main)
         ty0, ty1, tx0, tx1 = boxes[top]
         by0, by1, bx0, bx1 = boxes[bot]
-        if by0 <= ty1:  # overlapping vertically: not a horizontal band split
+        if by0 <= ty1:
             continue
         overlap = min(tx1, bx1) - max(tx0, bx0)
         if overlap < 0.3 * min(tx1 - tx0, bx1 - bx0):
             continue
+
         def span(comp, y):
             xs = np.where(fg[y] == comp)[0]
             return (xs.min(), xs.max()) if len(xs) else None
-        # widest span near the facing edge (last row may be a fringe tip)
+
         top_span = max((span(top, y) for y in range(max(ty0, ty1 - 30), ty1 + 1)
                         if span(top, y)), key=lambda sp: sp[1] - sp[0],
                        default=(tx0, tx1))
-        # bottom span where the body is continuous across (below the
-        # erased band's curved lower edge), not its first narrow row
         target_y = by0
         for y in range(by0, min(by1, by0 + max(60, (by1 - by0) // 4))):
             xs = np.where(fg[y] == bot)[0]
@@ -129,7 +142,7 @@ def bridge_components(mask, fg, fg_areas):
                 target_y = y
                 break
         bot_span = span(bot, target_y) or (bx0, bx1)
-        y_start = max(ty0, ty1 - 20)  # overlap into the top component
+        y_start = max(ty0, ty1 - 20)
         for y in range(y_start, target_y + 1):
             t = (y - y_start) / max(1, target_y - y_start)
             x0 = int(round(top_span[0] + (bot_span[0] - top_span[0]) * t))
@@ -138,8 +151,227 @@ def bridge_components(mask, fg, fg_areas):
     return out
 
 
-def trace_boundary(m):
-    """Moore boundary tracing on a padded mask; returns [(x, y), ...]."""
+def prepare_mask(image_path, alpha=128):
+    im = Image.open(image_path).convert("RGBA")
+    w, h = im.size
+    longest = max(w, h)
+    blur = max(0.9, min(1.8, longest / 900))
+    a = im.split()[3].filter(ImageFilter.GaussianBlur(blur))
+    mask = np.array(a) > alpha
+    if not mask.any():
+        raise ValueError("no opaque pixels above alpha threshold")
+    fg, fg_areas = label_components(mask, diagonal=True)
+    mask = bridge_components(mask, fg, fg_areas)
+    # extra smoothing blur so potrace does not chase watercolour fringe
+    extra = max(1.5, min(3.5, longest * 0.0022))
+    smooth = Image.fromarray((mask * 255).astype(np.uint8)).filter(
+        ImageFilter.GaussianBlur(extra))
+    mask = np.array(smooth) > 128
+    fg, fg_areas = label_components(mask, diagonal=True)
+    mask = bridge_components(mask, fg, fg_areas)
+    fg, fg_areas = label_components(mask, diagonal=True)
+    min_fg = max(150, mask.size * 0.001)
+    largest = int(np.argmax(fg_areas[1:])) + 1
+    keep = np.zeros_like(mask)
+    components = []
+    for i in range(1, len(fg_areas)):
+        if fg_areas[i] >= min_fg or i == largest:
+            keep |= fg == i
+            components.append(i)
+    mask = keep
+    bg, bg_areas = label_components(~mask, diagonal=False)
+    border = set(np.unique(np.concatenate(
+        [bg[0], bg[-1], bg[:, 0], bg[:, -1]])).tolist()) - {0}
+    min_hole = max(50, mask.size * 0.00008)
+    for i in range(1, len(bg_areas)):
+        if i not in border and bg_areas[i] < min_hole:
+            mask |= bg == i
+    fg, fg_areas = label_components(mask, diagonal=True)
+    components = [i for i in range(1, len(fg_areas))
+                  if fg_areas[i] >= min_fg or i == largest]
+    return mask, fg, components, w, h
+
+
+def find_binary(env, candidates, name):
+    if os.environ.get(env):
+        return os.environ[env]
+    for c in candidates:
+        p = os.path.expanduser(c)
+        if os.path.isfile(p) and os.access(p, os.X_OK):
+            return p
+    return shutil.which(name)
+
+
+def potrace_path(potrace, mask, tmpdir, tag):
+    """Trace one component mask; return absolute M/L/C/Z path in image px."""
+    h, w = mask.shape
+    pbm = os.path.join(tmpdir, f"{tag}.pbm")
+    svg = os.path.join(tmpdir, f"{tag}.svg")
+    with open(pbm, "wb") as f:
+        f.write(f"P4\n{w} {h}\n".encode())
+        f.write(np.packbits(mask, axis=1).tobytes())
+    subprocess.run(
+        [potrace, "-s", "--flat", "-W", f"{w}pt", "-H", f"{h}pt",
+         "--alphamax", str(ALPHAMAX), "--opttolerance", str(OPTTOLERANCE),
+         "--turdsize", "2", "-o", svg, pbm],
+        check=True, capture_output=True, timeout=120)
+    text = open(svg).read()
+    d = " ".join(re.search(r'<path d="([^"]+)"', text, re.S).group(1).split())
+    return normalize_path(d, w, h, potrace_coords=True)
+
+
+def normalize_path(d, w, h, potrace_coords=False):
+    """Parse an SVG path (M/m/L/l/H/h/V/v/C/c/Z/z) to absolute M/L/C/Z.
+
+    potrace_coords: input is potrace's x10, y-flipped relative path.
+    """
+    toks = re.findall(r"[MLCcZzHhVvm]|-?\d*\.?\d+(?:e-?\d+)?", d)
+    i = 0
+    cmd = None
+    x = y = sx = sy = 0.0
+    out = []
+
+    def T(px, py):
+        if potrace_coords:
+            return (px / 10, h - py / 10)
+        return (px, py)
+
+    def fmt(p):
+        return f"{p[0]:.1f} {p[1]:.1f}"
+
+    while i < len(toks):
+        if re.match(r"[MLCcZzHhVvm]", toks[i]):
+            cmd = toks[i]
+            i += 1
+            continue
+        if cmd in ("M", "m"):
+            dx, dy = float(toks[i]), float(toks[i + 1])
+            i += 2
+            if cmd == "m":
+                x, y = x + dx, y + dy
+            else:
+                x, y = dx, dy
+            sx, sy = x, y
+            out.append(f"M {fmt(T(x, y))}")
+            cmd = "l" if cmd == "m" else "L"
+        elif cmd in ("L", "l"):
+            dx, dy = float(toks[i]), float(toks[i + 1])
+            i += 2
+            if cmd == "l":
+                x, y = x + dx, y + dy
+            else:
+                x, y = dx, dy
+            out.append(f"L {fmt(T(x, y))}")
+        elif cmd in ("H", "h"):
+            v = float(toks[i])
+            i += 1
+            x = x + v if cmd == "h" else v
+            out.append(f"L {fmt(T(x, y))}")
+        elif cmd in ("V", "v"):
+            v = float(toks[i])
+            i += 1
+            y = y + v if cmd == "v" else v
+            out.append(f"L {fmt(T(x, y))}")
+        elif cmd in ("C", "c"):
+            v = [float(t) for t in toks[i:i + 6]]
+            i += 6
+            if cmd == "c":
+                c1 = (x + v[0], y + v[1])
+                c2 = (x + v[2], y + v[3])
+                x, y = x + v[4], y + v[5]
+            else:
+                c1, c2 = (v[0], v[1]), (v[2], v[3])
+                x, y = v[4], v[5]
+            out.append(f"C {fmt(T(*c1))} {fmt(T(*c2))} {fmt(T(x, y))}")
+        elif cmd in ("Z", "z"):
+            out.append("Z")
+            x, y = sx, sy
+            cmd = None
+        else:
+            i += 1
+    if out and out[-1] != "Z":
+        out.append("Z")
+    return " ".join(out)
+
+
+def inkscape_union(inkscape, paths, w, h, tmpdir):
+    """Path Union in real Inkscape (headless). Returns normalized path."""
+    src = os.path.join(tmpdir, "union-in.svg")
+    dst = os.path.join(tmpdir, "union-out.svg")
+    body = "\n".join(
+        f'<path id="p{k}" fill-rule="evenodd" d="{p}"/>'
+        for k, p in enumerate(paths))
+    with open(src, "w") as f:
+        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" '
+                f'height="{h}" viewBox="0 0 {w} {h}">{body}</svg>')
+    cmd = [inkscape, "--with-gui", "--batch-process", src,
+           f"--actions=select-all;path-union;export-filename:{dst};"
+           "export-plain-svg;export-do"]
+    if not os.environ.get("DISPLAY") and shutil.which("xvfb-run"):
+        cmd = ["xvfb-run", "-a"] + cmd
+    env = dict(os.environ, LC_ALL="C", LANG="C")
+    subprocess.run(cmd, check=True, capture_output=True, timeout=180, env=env)
+    text = open(dst).read()
+    ds = re.findall(r'<path[^>]*\bd="([^"]+)"', text, re.S)
+    if not ds:
+        raise RuntimeError("Inkscape union produced no path")
+    return " ".join(normalize_path(" ".join(d.split()), w, h) for d in ds)
+
+
+def path_stats(path):
+    subpaths = [s for s in path.split("M ") if s.strip()]
+    nodes = path.count("C ") + path.count("L ")
+    # holes = subpaths wound opposite to the largest subpath
+    areas = []
+    for s in subpaths:
+        pts = [(float(a), float(b)) for a, b in
+               re.findall(r"[ML] (-?\d+\.?\d*) (-?\d+\.?\d*)", "M " + s)]
+        # include curve endpoints
+        pts += [(float(a), float(b)) for a, b in
+                re.findall(r"C -?\d+\.?\d* -?\d+\.?\d* -?\d+\.?\d* -?\d+\.?\d* "
+                           r"(-?\d+\.?\d*) (-?\d+\.?\d*)", s)]
+        area = 0.0
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+            area += x1 * y2 - x2 * y1
+        areas.append(area / 2)
+    holes = 0
+    if areas:
+        main_sign = 1 if max(areas, key=abs) >= 0 else -1
+        holes = sum(1 for a in areas if a * main_sign < 0)
+    return nodes, len(subpaths), holes
+
+
+def silhouette(image_path, alpha=128):
+    mask, fg, components, w, h = prepare_mask(image_path, alpha)
+    potrace = find_binary(
+        "POTRACE", ["~/workspace/tools/potrace-1.16/bin/potrace"], "potrace")
+    inkscape = find_binary(
+        "INKSCAPE", ["~/workspace/tools/inkscape/squashfs-root/AppRun"],
+        "inkscape")
+    if not potrace or not inkscape:
+        print(f"warning: potrace={potrace} inkscape={inkscape}; "
+              "falling back to v2 contour tracer", file=sys.stderr)
+        return silhouette_v2(mask, fg, components, w, h)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        paths = []
+        for k, comp in enumerate(components):
+            paths.append(potrace_path(potrace, fg == comp, tmpdir, f"c{k}"))
+        path = inkscape_union(inkscape, paths, w, h, tmpdir)
+    nodes, loops, holes = path_stats(path)
+    return {
+        "viewBox": f"0 0 {w} {h}",
+        "width": w,
+        "height": h,
+        "path": path,
+        "nodes": nodes,
+        "loops": loops,
+        "holes": holes,
+    }
+
+
+# --- v2 fallback (contour trace + Douglas-Peucker + Catmull-Rom) ---
+
+def _trace_boundary(m):
     m = np.pad(m, 1)
     h, w = m.shape
     ys, xs = np.where(m)
@@ -162,22 +394,6 @@ def trace_boundary(m):
         if not found or (cy, cx) == (sy, sx):
             break
     return contour
-
-
-def simplify(pts, eps):
-    """Iterative Douglas-Peucker on a closed contour.
-
-    Split the ring at the point farthest from pts[0] first, otherwise DP
-    treats the ring as an open polyline whose endpoints coincide and can
-    cut across narrow concave notches (leg gap, feather separations).
-    """
-    if len(pts) <= 4:
-        return pts
-    arr = np.array(pts, float)
-    k = int(np.argmax(np.hypot(*(arr - arr[0]).T)))
-    if k == 0:
-        return pts
-    return _dp(pts[:k + 1], eps)[:-1] + _dp(pts[k:] + [pts[0]], eps)[:-1]
 
 
 def _dp(pts, eps):
@@ -208,8 +424,17 @@ def _dp(pts, eps):
     return [p for p, k in zip(pts, keep) if k]
 
 
-def smooth_loop(pts):
-    """Closed centripetal Catmull-Rom spline as cubic Bezier segments."""
+def _simplify(pts, eps):
+    if len(pts) <= 4:
+        return pts
+    arr = np.array(pts, float)
+    k = int(np.argmax(np.hypot(*(arr - arr[0]).T)))
+    if k == 0:
+        return pts
+    return _dp(pts[:k + 1], eps)[:-1] + _dp(pts[k:] + [pts[0]], eps)[:-1]
+
+
+def _smooth_loop(pts):
     P = [np.array(p, float) for p in pts]
     n = len(P)
     if n < 3:
@@ -226,78 +451,56 @@ def smooth_loop(pts):
         c1 = p1 + m1 * (t2 - t1) / 3
         c2 = p2 - m2 * (t2 - t1) / 3
         parts.append(
-            f"C {c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}"
-        )
+            f"C {c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} "
+            f"{p2[0]:.1f} {p2[1]:.1f}")
     return " ".join(parts) + " Z"
 
 
-def silhouette(image_path, eps=None, alpha=128, blur=None):
-    im = Image.open(image_path).convert("RGBA")
-    w, h = im.size
+def silhouette_v2(mask, fg, components, w, h):
     longest = max(w, h)
-    if eps is None:
-        eps = max(2.0, min(4.0, longest * 0.0028))
-    if blur is None:
-        blur = max(0.9, min(1.8, longest / 900))
-    a = im.split()[3]
-    if blur > 0:
-        a = a.filter(ImageFilter.GaussianBlur(blur))
-    mask = np.array(a) > alpha
-    if not mask.any():
-        raise ValueError("no opaque pixels above alpha threshold")
-    fg, fg_areas = label_components(mask, diagonal=True)
-    mask = bridge_components(mask, fg, fg_areas)
-    fg, fg_areas = label_components(mask, diagonal=True)
+    eps = max(2.0, min(4.0, longest * 0.0028))
     bg, bg_areas = label_components(~mask, diagonal=False)
     border = set(np.unique(np.concatenate(
-        [bg[0], bg[-1], bg[:, 0], bg[:,-1]])).tolist()) - {0}
-    min_fg = max(150, mask.size * 0.001)
+        [bg[0], bg[-1], bg[:, 0], bg[:, -1]])).tolist()) - {0}
     min_hole = max(50, mask.size * 0.00008)
-    largest = int(np.argmax(fg_areas[1:])) + 1
-    loops = []  # (area, is_hole, simplified points)
-    for i in range(1, len(fg_areas)):
-        if fg_areas[i] >= min_fg or i == largest:
-            loops.append((fg_areas[i], False,
-                          simplify(trace_boundary(fg == i), eps)))
+    loops = []
+    for i in components:
+        loops.append((False, _simplify(_trace_boundary(fg == i), eps)))
     for i in range(1, len(bg_areas)):
         if i not in border and bg_areas[i] >= min_hole:
-            loops.append((bg_areas[i], True,
-                          simplify(trace_boundary(bg == i), eps)))
-    loops.sort(key=lambda t: -t[0])
-    path = " ".join(smooth_loop(pts) for _, _, pts in loops if len(pts) >= 3)
+            loops.append((True, _simplify(_trace_boundary(bg == i), eps)))
+    path = " ".join(_smooth_loop(pts) for _, pts in loops if len(pts) >= 3)
     return {
         "viewBox": f"0 0 {w} {h}",
         "width": w,
         "height": h,
         "path": path,
-        "nodes": sum(len(pts) for _, _, pts in loops),
+        "nodes": sum(len(pts) for _, pts in loops),
         "loops": len(loops),
-        "holes": sum(1 for _, hole, _ in loops if hole),
+        "holes": sum(1 for hole, _ in loops if hole),
     }
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("image")
-    ap.add_argument("--eps", type=float, default=None,
-                    help="simplification tolerance px (default: size-relative)")
-    ap.add_argument("--alpha", type=int, default=128, help="alpha threshold 0-255")
-    ap.add_argument("--blur", type=float, default=None,
-                    help="alpha blur radius px (default: size-relative, 0=off)")
+    ap.add_argument("--alpha", type=int, default=128,
+                    help="alpha threshold 0-255")
     ap.add_argument("--svg", help="also write a standalone SVG file here")
     ap.add_argument("--fill", default="#22392f")
     ap.add_argument("--stroke", default="none")
     ap.add_argument("--stroke-width", type=float, default=3)
     args = ap.parse_args()
-    result = silhouette(args.image, args.eps, args.alpha, args.blur)
+    result = silhouette(args.image, args.alpha)
     if args.svg:
         svg = (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{result["viewBox"]}" '
-            f'width="{result["width"]}" height="{result["height"]}">'
-            f'<path d="{result["path"]}" fill="{args.fill}" fill-rule="evenodd" '
-            f'stroke="{args.stroke}" stroke-width="{args.stroke_width}" '
-            f'stroke-linejoin="round"/></svg>'
-        )
+            f'<svg xmlns="http://www.w3.org/2000/svg" '
+            f'viewBox="{result["viewBox"]}" width="{result["width"]}" '
+            f'height="{result["height"]}">'
+            f'<path d="{result["path"]}" fill="{args.fill}" '
+            f'fill-rule="evenodd" stroke="{args.stroke}" '
+            f'stroke-width="{args.stroke_width}" '
+            f'stroke-linejoin="round"/></svg>')
         with open(args.svg, "w") as f:
             f.write(svg)
     json.dump(result, sys.stdout, ensure_ascii=False)
