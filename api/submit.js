@@ -69,41 +69,6 @@ export default async function handler(req, res) {
         throw new ApiError(401, "unauthorized", "密碼錯誤，請再試一次");
       }
       const { token, exp } = issueToken(expected);
-      if (hasFirestore()) {
-      try {
-        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
-        await fsSaveJob(jobId, {
-          job_id: jobId,
-          issue_number: issue.number,
-          issue_url: issue.html_url,
-          status: "pending",
-          metadata: fullMeta,
-          images: committed.map(c => c.path),
-          created_at: new Date().toISOString(),
-        });
-        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
-          const doc = await fsFindProjectByName(metadata.project);
-          if (doc && doc.__docId) {
-            if (metadata.scope === "project") {
-              if (metadata.type === "移至回收筒") {
-                doc.trashed = true;
-                doc.trash_id = metadata.trash_id || rand(8);
-                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
-              } else {
-                delete doc.trashed;
-                delete doc.trash_id;
-                delete doc.deleted_at;
-                doc.updated_at = new Date().toISOString();
-              }
-              await fsSaveProject(doc.__docId, doc);
-            }
-          }
-        }
-      } catch (e) {
-        warnings.push("Firestore 同步寫入失敗：" + e.message);
-      }
-    }
-
     return send(200, { ok: true, token, exp, auth_mode: expected.mode,
         ...(expected.mode !== "env" ? { warning:
           "server 尚未設定 WORKBENCH_PASSWORD，仍使用舊密碼門 fallback" } : {}) });
@@ -256,41 +221,6 @@ export default async function handler(req, res) {
           "Drive 大檔直傳尚未設定（缺 DRIVE_UPLOAD_URL / DRIVE_UPLOAD_SECRET），請先完成 Apps Script 部署授權");
       const exp = Date.now() + 2 * 3600 * 1000;
       const sig = createHmac("sha256", secret).update(String(exp)).digest("hex");
-      if (hasFirestore()) {
-      try {
-        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
-        await fsSaveJob(jobId, {
-          job_id: jobId,
-          issue_number: issue.number,
-          issue_url: issue.html_url,
-          status: "pending",
-          metadata: fullMeta,
-          images: committed.map(c => c.path),
-          created_at: new Date().toISOString(),
-        });
-        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
-          const doc = await fsFindProjectByName(metadata.project);
-          if (doc && doc.__docId) {
-            if (metadata.scope === "project") {
-              if (metadata.type === "移至回收筒") {
-                doc.trashed = true;
-                doc.trash_id = metadata.trash_id || rand(8);
-                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
-              } else {
-                delete doc.trashed;
-                delete doc.trash_id;
-                delete doc.deleted_at;
-                doc.updated_at = new Date().toISOString();
-              }
-              await fsSaveProject(doc.__docId, doc);
-            }
-          }
-        }
-      } catch (e) {
-        warnings.push("Firestore 同步寫入失敗：" + e.message);
-      }
-    }
-
     return send(200, { ok: true, url, token: exp + "." + sig, exp });
     }
     if (body.drive_folder_url) {
@@ -299,81 +229,11 @@ export default async function handler(req, res) {
       if (!d.url)
         throw new ApiError(502, "drive_failed",
           "腳本未回傳資料夾網址，請更新 Apps Script 部署版本");
-      if (hasFirestore()) {
-      try {
-        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
-        await fsSaveJob(jobId, {
-          job_id: jobId,
-          issue_number: issue.number,
-          issue_url: issue.html_url,
-          status: "pending",
-          metadata: fullMeta,
-          images: committed.map(c => c.path),
-          created_at: new Date().toISOString(),
-        });
-        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
-          const doc = await fsFindProjectByName(metadata.project);
-          if (doc && doc.__docId) {
-            if (metadata.scope === "project") {
-              if (metadata.type === "移至回收筒") {
-                doc.trashed = true;
-                doc.trash_id = metadata.trash_id || rand(8);
-                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
-              } else {
-                delete doc.trashed;
-                delete doc.trash_id;
-                delete doc.deleted_at;
-                doc.updated_at = new Date().toISOString();
-              }
-              await fsSaveProject(doc.__docId, doc);
-            }
-          }
-        }
-      } catch (e) {
-        warnings.push("Firestore 同步寫入失敗：" + e.message);
-      }
-    }
-
     return send(200, { ok: true, url: d.url });
     }
     if (body.drive_list_models) {
       enforceRate(req, "drive", 60, 10 * 60 * 1000);
       const files = await listDriveModels();
-      if (hasFirestore()) {
-      try {
-        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
-        await fsSaveJob(jobId, {
-          job_id: jobId,
-          issue_number: issue.number,
-          issue_url: issue.html_url,
-          status: "pending",
-          metadata: fullMeta,
-          images: committed.map(c => c.path),
-          created_at: new Date().toISOString(),
-        });
-        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
-          const doc = await fsFindProjectByName(metadata.project);
-          if (doc && doc.__docId) {
-            if (metadata.scope === "project") {
-              if (metadata.type === "移至回收筒") {
-                doc.trashed = true;
-                doc.trash_id = metadata.trash_id || rand(8);
-                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
-              } else {
-                delete doc.trashed;
-                delete doc.trash_id;
-                delete doc.deleted_at;
-                doc.updated_at = new Date().toISOString();
-              }
-              await fsSaveProject(doc.__docId, doc);
-            }
-          }
-        }
-      } catch (e) {
-        warnings.push("Firestore 同步寫入失敗：" + e.message);
-      }
-    }
-
     return send(200, { ok: true, files });
     }
     /* L5 drive_delete 比對加強：先 list 核對恰一筆完全吻合（name+size，
@@ -421,41 +281,6 @@ export default async function handler(req, res) {
         throw new ApiError(502, "drive_delete_unverified",
           "已要求刪除 Drive 原始檔，但複查仍存在（" + name +
           "），請人工確認 Drive 資料夾", { deleted: false });
-      if (hasFirestore()) {
-      try {
-        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
-        await fsSaveJob(jobId, {
-          job_id: jobId,
-          issue_number: issue.number,
-          issue_url: issue.html_url,
-          status: "pending",
-          metadata: fullMeta,
-          images: committed.map(c => c.path),
-          created_at: new Date().toISOString(),
-        });
-        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
-          const doc = await fsFindProjectByName(metadata.project);
-          if (doc && doc.__docId) {
-            if (metadata.scope === "project") {
-              if (metadata.type === "移至回收筒") {
-                doc.trashed = true;
-                doc.trash_id = metadata.trash_id || rand(8);
-                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
-              } else {
-                delete doc.trashed;
-                delete doc.trash_id;
-                delete doc.deleted_at;
-                doc.updated_at = new Date().toISOString();
-              }
-              await fsSaveProject(doc.__docId, doc);
-            }
-          }
-        }
-      } catch (e) {
-        warnings.push("Firestore 同步寫入失敗：" + e.message);
-      }
-    }
-
     return send(200, { ok: true, deleted: d.deleted !== false,
         verified: true, remaining_matches: after.length });
     }
@@ -539,41 +364,6 @@ export default async function handler(req, res) {
           await commitFile(path, "rig: 動作版本挑選 " + project,
             Buffer.from(JSON.stringify(existing, null, 2) + "\n", "utf8")
               .toString("base64"), sha);
-          if (hasFirestore()) {
-      try {
-        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
-        await fsSaveJob(jobId, {
-          job_id: jobId,
-          issue_number: issue.number,
-          issue_url: issue.html_url,
-          status: "pending",
-          metadata: fullMeta,
-          images: committed.map(c => c.path),
-          created_at: new Date().toISOString(),
-        });
-        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
-          const doc = await fsFindProjectByName(metadata.project);
-          if (doc && doc.__docId) {
-            if (metadata.scope === "project") {
-              if (metadata.type === "移至回收筒") {
-                doc.trashed = true;
-                doc.trash_id = metadata.trash_id || rand(8);
-                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
-              } else {
-                delete doc.trashed;
-                delete doc.trash_id;
-                delete doc.deleted_at;
-                doc.updated_at = new Date().toISOString();
-              }
-              await fsSaveProject(doc.__docId, doc);
-            }
-          }
-        }
-      } catch (e) {
-        warnings.push("Firestore 同步寫入失敗：" + e.message);
-      }
-    }
-
     return send(200, { ok: true, selection: clean });
         } catch (e) {
           lastErr = e;
@@ -627,41 +417,6 @@ export default async function handler(req, res) {
         const url = await commitAssetFile(path,
           "upload: " + group + " " + project + " (" + (index + 1) + "/" + total + ")",
           mc.content_base64);
-        if (hasFirestore()) {
-      try {
-        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
-        await fsSaveJob(jobId, {
-          job_id: jobId,
-          issue_number: issue.number,
-          issue_url: issue.html_url,
-          status: "pending",
-          metadata: fullMeta,
-          images: committed.map(c => c.path),
-          created_at: new Date().toISOString(),
-        });
-        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
-          const doc = await fsFindProjectByName(metadata.project);
-          if (doc && doc.__docId) {
-            if (metadata.scope === "project") {
-              if (metadata.type === "移至回收筒") {
-                doc.trashed = true;
-                doc.trash_id = metadata.trash_id || rand(8);
-                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
-              } else {
-                delete doc.trashed;
-                delete doc.trash_id;
-                delete doc.deleted_at;
-                doc.updated_at = new Date().toISOString();
-              }
-              await fsSaveProject(doc.__docId, doc);
-            }
-          }
-        }
-      } catch (e) {
-        warnings.push("Firestore 同步寫入失敗：" + e.message);
-      }
-    }
-
     return send(200, { ok: true, path, url, index, total, bytes });
       } catch (e) { throw upstreamError(e, "分段上傳失敗"); }
     }
@@ -687,41 +442,6 @@ export default async function handler(req, res) {
         const url = await commitAssetFile(path,
           "upload: 圖片 " + project + " (" + (index + 1) + "/" + total + ")",
           iu.content_base64);
-        if (hasFirestore()) {
-      try {
-        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
-        await fsSaveJob(jobId, {
-          job_id: jobId,
-          issue_number: issue.number,
-          issue_url: issue.html_url,
-          status: "pending",
-          metadata: fullMeta,
-          images: committed.map(c => c.path),
-          created_at: new Date().toISOString(),
-        });
-        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
-          const doc = await fsFindProjectByName(metadata.project);
-          if (doc && doc.__docId) {
-            if (metadata.scope === "project") {
-              if (metadata.type === "移至回收筒") {
-                doc.trashed = true;
-                doc.trash_id = metadata.trash_id || rand(8);
-                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
-              } else {
-                delete doc.trashed;
-                delete doc.trash_id;
-                delete doc.deleted_at;
-                doc.updated_at = new Date().toISOString();
-              }
-              await fsSaveProject(doc.__docId, doc);
-            }
-          }
-        }
-      } catch (e) {
-        warnings.push("Firestore 同步寫入失敗：" + e.message);
-      }
-    }
-
     return send(200, { ok: true, path, url, index, total,
           bytes: b64Bytes(iu.content_base64) });
       } catch (e) { throw upstreamError(e, "圖片上傳失敗"); }
@@ -827,41 +547,6 @@ export default async function handler(req, res) {
           "，自動接單可能已處理，請勿重複送出，先確認回收筒狀態）";
         throw e;
       }
-      if (hasFirestore()) {
-      try {
-        const jobId = stamp + "-" + slugify(metadata.project) + "-" + rand(6);
-        await fsSaveJob(jobId, {
-          job_id: jobId,
-          issue_number: issue.number,
-          issue_url: issue.html_url,
-          status: "pending",
-          metadata: fullMeta,
-          images: committed.map(c => c.path),
-          created_at: new Date().toISOString(),
-        });
-        if (isDeleteOrder && (metadata.type === "移至回收筒" || metadata.type === "還原")) {
-          const doc = await fsFindProjectByName(metadata.project);
-          if (doc && doc.__docId) {
-            if (metadata.scope === "project") {
-              if (metadata.type === "移至回收筒") {
-                doc.trashed = true;
-                doc.trash_id = metadata.trash_id || rand(8);
-                doc.deleted_at = metadata.deleted_at || new Date().toISOString();
-              } else {
-                delete doc.trashed;
-                delete doc.trash_id;
-                delete doc.deleted_at;
-                doc.updated_at = new Date().toISOString();
-              }
-              await fsSaveProject(doc.__docId, doc);
-            }
-          }
-        }
-      } catch (e) {
-        warnings.push("Firestore 同步寫入失敗：" + e.message);
-      }
-    }
-
     return send(200, { ok: true, issue_url: issue.html_url,
         issue_number: issue.number, image_path: markerPath,
         image_paths: [markerPath], marker_ok: true });
