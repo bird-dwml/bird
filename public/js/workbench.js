@@ -308,9 +308,9 @@ const VIEW_POSES = { folded:{label:"合翅・列印版", field:"views"},
 function viewPoseLabel(pose) { return (VIEW_POSES[pose || viewPose] || VIEW_POSES.folded).label; }
 function viewsField(pose) { return (VIEW_POSES[pose || viewPose] || VIEW_POSES.folded).field; }
 const VIEW_FACES = {
-  folded:[{side:"front",label:"正面"},{side:"back",label:"背面"},{side:"side",label:"側面"}],
-  spread:[{side:"front",label:"正前方"},{side:"back",label:"正後方"},{side:"top",label:"正上方"},
-          {side:"bottom",label:"正下方"},{side:"side",label:"側面"}] };
+  folded:[{side:"front",label:"正圖"},{side:"back",label:"背圖"},{side:"side",label:"左/右圖"}],
+  spread:[{side:"front",label:"正圖"},{side:"back",label:"背圖"},{side:"top",label:"頂圖"},
+          {side:"bottom",label:"底圖"},{side:"side",label:"左/右圖"}] };
 const VIEW_SIDES = ["front","back","side"]; /* 合翅三面（相容舊呼叫） */
 const VIEW_SIDES_ALL = ["front","back","top","bottom","side"];
 function viewFaces(pose) { return VIEW_FACES[pose || viewPose] || VIEW_FACES.folded; }
@@ -523,7 +523,7 @@ document.getElementById("silDownload").onclick = () => {
   const a = document.createElement("a");
   a.href = url;
   a.download = proj.name + (stageId === "views"
-    ? "-視圖-" + viewPoseLabel().replace("・", "-") + "-" + viewFaceLabel(viewSide) : "") +
+    ? "-視圖-" + viewPoseLabel().replace("・", "-") + "-" + viewFaceLabel(viewSide).replace(/\//g, "-") : "") +
     (silMode === "fill" ? "-剪影.svg" : "-外框.svg");
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -577,35 +577,35 @@ const ASSET_DEFS = [
   { key: "silhouette", label: "剪影 SVG", tabLabel: "剪影", use: "雷切／3D 列印底板", kind: "svg", ext: "svg" },
   { key: "depth", label: "深度灰階圖", tabLabel: "深度圖", use: "UV 印刷立體浮雕高度", kind: "image", ext: "png",
     produceType: "製作深度灰階圖" },
-  { key: "viewFront", label: "視圖・合翅正面", tabLabel: "正面", use: "合翅列印版・外部工具生成 3D 模型", kind: "image", ext: "png",
+  { key: "viewFront", label: "視圖・合翅正圖", tabLabel: "正圖", use: "合翅列印版・外部工具生成 3D 模型", kind: "image", ext: "png",
     produceType: "製作視圖" },
-  { key: "viewBack", label: "視圖・合翅背面", tabLabel: "背面", use: "合翅列印版・外部工具生成 3D 模型", kind: "image", ext: "png",
+  { key: "viewBack", label: "視圖・合翅背圖", tabLabel: "背圖", use: "合翅列印版・外部工具生成 3D 模型", kind: "image", ext: "png",
     produceType: "製作視圖" },
-  { key: "viewSide", label: "視圖・合翅側面", tabLabel: "側面", use: "合翅列印版・外部工具生成 3D 模型", kind: "image", ext: "png",
+  { key: "viewSide", label: "視圖・合翅左/右圖", tabLabel: "左/右圖", use: "合翅列印版・外部工具生成 3D 模型", kind: "image", ext: "png",
     produceType: "製作視圖" },
-  { key: "viewTop", label: "視圖・展翅正上方", tabLabel: "正上方", use: "展翅綁骨版・空中展翅飛行俯視全翼展", kind: "image", ext: "png",
+  { key: "viewTop", label: "視圖・展翅頂圖", tabLabel: "頂圖", use: "展翅綁骨版・空中展翅飛行俯視全翼展", kind: "image", ext: "png",
     produceType: "製作視圖" },
-  { key: "viewBottom", label: "視圖・展翅正下方", tabLabel: "正下方", use: "展翅綁骨版・空中展翅飛行仰視全翼展", kind: "image", ext: "png",
+  { key: "viewBottom", label: "視圖・展翅底圖", tabLabel: "底圖", use: "展翅綁骨版・空中展翅飛行仰視全翼展", kind: "image", ext: "png",
     produceType: "製作視圖" },
-  { key: "viewFrontSilhouette", label: "視圖・正面剪影", tabLabel: "剪影", use: "正面自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
-  { key: "viewFrontDepth", label: "視圖・正面深度圖", tabLabel: "深度圖", use: "正面自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
-  { key: "viewBackSilhouette", label: "視圖・背面剪影", tabLabel: "剪影", use: "背面自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
-  { key: "viewBackDepth", label: "視圖・背面深度圖", tabLabel: "深度圖", use: "背面自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
-  { key: "viewTopSilhouette", label: "視圖・正上方剪影", tabLabel: "剪影", use: "正上方自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
-  { key: "viewTopDepth", label: "視圖・正上方深度圖", tabLabel: "深度圖", use: "正上方自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
-  { key: "viewBottomSilhouette", label: "視圖・正下方剪影", tabLabel: "剪影", use: "正下方自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
-  { key: "viewBottomDepth", label: "視圖・正下方深度圖", tabLabel: "深度圖", use: "正下方自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
-  { key: "viewSideSilhouette", label: "視圖・側面剪影", tabLabel: "剪影", use: "側面自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
-  { key: "viewSideDepth", label: "視圖・側面深度圖", tabLabel: "深度圖", use: "側面自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
-  { key: "viewSpreadFront", label: "展翅視圖・正前方", tabLabel: "正前方", use: "展翅綁骨版・空中展翅飛行正前方・生成可綁骨 3D 模型", kind: "image", ext: "png",
+  { key: "viewFrontSilhouette", label: "視圖・正圖剪影", tabLabel: "剪影", use: "正圖自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
+  { key: "viewFrontDepth", label: "視圖・正圖深度圖", tabLabel: "深度圖", use: "正圖自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
+  { key: "viewBackSilhouette", label: "視圖・背圖剪影", tabLabel: "剪影", use: "背圖自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
+  { key: "viewBackDepth", label: "視圖・背圖深度圖", tabLabel: "深度圖", use: "背圖自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
+  { key: "viewTopSilhouette", label: "視圖・頂圖剪影", tabLabel: "剪影", use: "頂圖自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
+  { key: "viewTopDepth", label: "視圖・頂圖深度圖", tabLabel: "深度圖", use: "頂圖自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
+  { key: "viewBottomSilhouette", label: "視圖・底圖剪影", tabLabel: "剪影", use: "底圖自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
+  { key: "viewBottomDepth", label: "視圖・底圖深度圖", tabLabel: "深度圖", use: "底圖自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
+  { key: "viewSideSilhouette", label: "視圖・左/右圖剪影", tabLabel: "剪影", use: "左/右圖自動衍生・雷切／列印底板", kind: "svg", ext: "svg" },
+  { key: "viewSideDepth", label: "視圖・左/右圖深度圖", tabLabel: "深度圖", use: "左/右圖自動衍生・UV 浮雕高度", kind: "image", ext: "png" },
+  { key: "viewSpreadFront", label: "展翅視圖・正圖", tabLabel: "正圖", use: "展翅綁骨版・空中展翅飛行正圖・生成可綁骨 3D 模型", kind: "image", ext: "png",
     produceType: "製作視圖" },
-  { key: "viewSpreadBack", label: "展翅視圖・正後方", tabLabel: "正後方", use: "展翅綁骨版・空中展翅飛行正後方・生成可綁骨 3D 模型", kind: "image", ext: "png",
+  { key: "viewSpreadBack", label: "展翅視圖・背圖", tabLabel: "背圖", use: "展翅綁骨版・空中展翅飛行背圖・生成可綁骨 3D 模型", kind: "image", ext: "png",
     produceType: "製作視圖" },
-  { key: "viewSpreadTop", label: "展翅視圖・正上方", tabLabel: "正上方", use: "展翅綁骨版・空中展翅飛行俯視全翼展・生成可綁骨 3D 模型", kind: "image", ext: "png",
+  { key: "viewSpreadTop", label: "展翅視圖・頂圖", tabLabel: "頂圖", use: "展翅綁骨版・空中展翅飛行俯視全翼展・生成可綁骨 3D 模型", kind: "image", ext: "png",
     produceType: "製作視圖" },
-  { key: "viewSpreadBottom", label: "展翅視圖・正下方", tabLabel: "正下方", use: "展翅綁骨版・空中展翅飛行仰視全翼展・生成可綁骨 3D 模型", kind: "image", ext: "png",
+  { key: "viewSpreadBottom", label: "展翅視圖・底圖", tabLabel: "底圖", use: "展翅綁骨版・空中展翅飛行仰視全翼展・生成可綁骨 3D 模型", kind: "image", ext: "png",
     produceType: "製作視圖" },
-  { key: "viewSpreadSide", label: "展翅視圖・側面", tabLabel: "側面", use: "展翅綁骨版・空中展翅飛行側面・生成可綁骨 3D 模型", kind: "image", ext: "png",
+  { key: "viewSpreadSide", label: "展翅視圖・左/右圖", tabLabel: "左/右圖", use: "展翅綁骨版・空中展翅飛行左/右圖・生成可綁骨 3D 模型", kind: "image", ext: "png",
     produceType: "製作視圖" },
   { key: "sheet", label: "動畫分格圖", tabLabel: "抽幀動畫", use: "影片抽幀動畫", kind: "image", ext: "webp",
     produceType: "確認定稿做動畫" },
@@ -917,9 +917,9 @@ function stageTabBtn(label, on, fn, has, derived) {
   const b = document.createElement("button");
   b.type = "button";
   b.innerHTML = '<span class="tabDot" aria-hidden="true"></span>' +
-    iconSpan({ "立繪":"portrait","剪影":"silhouette","深度圖":"depth","正面":"viewFront","正前方":"viewFront",
-      "背面":"viewBack","正後方":"viewBack","正上方":"viewTop","正下方":"viewBottom",
-      "側面":"viewSide","抽幀動畫":"animation","綁骨 3D":"animation","QR 頁":"qr" }[label] || "portrait", true) + label +
+    iconSpan({ "立繪":"portrait","剪影":"silhouette","深度圖":"depth","正圖":"viewFront",
+      "背圖":"viewBack","頂圖":"viewTop","底圖":"viewBottom",
+      "左/右圖":"viewSide","抽幀動畫":"animation","綁骨 3D":"animation","QR 頁":"qr" }[label] || "portrait", true) + label +
     (derived ? '<span class="derived">自動衍生</span>' : "");
   b.classList.toggle("missing", !has);
   b.title = label + (has ? "（已有）" : "（尚未製作）");
@@ -1492,8 +1492,8 @@ function renderAssetAction() {
         : isDepthKey(annoKind) ? (missing
             ? "例：紅圈處翅膀浮雕請做高一點，頭部層次要分明"
             : "例：紅圈處翅膀浮雕太高，請降低；頭部對比請加強")
-        : missing ? "例：紅圈處白尾羽是左右對稱一對，視圖背面請畫兩根；喙是灰色"
-                  : "例：紅圈處背面尾羽少了一根，請補成左右對稱一對";
+        : missing ? "例：紅圈處白尾羽是左右對稱一對，視圖背圖請畫兩根；喙是灰色"
+                  : "例：紅圈處背圖尾羽少了一根，請補成左右對稱一對";
       const lbl = document.getElementById("assetNoteLabel");
       if (lbl) lbl.textContent =
         isSilhouetteKey(annoKind) ? "批註說明（剪影圈選處要怎麼改）"
@@ -1595,8 +1595,8 @@ function renderAssetAction() {
         : viewKind === "depth"
         ? "• 用途：此面視圖定稿自動衍生之浮雕高度圖\n• 修改：點「批註編輯」圈選調整對比或浮雕高度"
         : viewPose === "spread"
-        ? "• 展翅綁骨版：正前／正後／正上／正下／側面 5 方向\n• 衍生：每面裁切後自動產生剪影與深度圖\n• 修改：點「批註編輯」可直接於該視圖圈選"
-        : "• 合翅列印版：正面／背面／側面 3 面，供 3D 列印模型用\n• 衍生：每面裁切後自動產生剪影與深度圖\n• 修改：點「批註編輯」可直接於該視圖圈選";
+        ? "• 展翅綁骨版：正圖／背圖／頂圖／底圖／左/右圖 5 方向\n• 衍生：每面裁切後自動產生剪影與深度圖\n• 修改：點「批註編輯」可直接於該視圖圈選"
+        : "• 合翅列印版：正圖／背圖／左/右圖 3 面，供 3D 列印模型用\n• 衍生：每面裁切後自動產生剪影與深度圖\n• 修改：點「批註編輯」可直接於該視圖圈選";
     }
     ai.dataset.body = tipBody;
   }
@@ -3654,7 +3654,7 @@ function triggerDownload(href, name) {
 function downloadAsset(def) {
   const val = assetValue(def.key);
   if (!val) { setStatus("目前風格尚無「" + def.label + "」，無法下載。", "err"); return; }
-  const base = proj.name + "-" + assetKeyLabel(def.key).replace(/[・／]/g, "-") +
+  const base = proj.name + "-" + assetKeyLabel(def.key).replace(/[・／/]/g, "-") +
     (stageId === "views" && def.key.startsWith("view") ? "-" + viewPoseLabel().replace("・", "-") : "");
   if (def.kind === "svg") {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + val.viewBox +
@@ -3773,7 +3773,7 @@ async function downloadViewsZip() {
   try {
     const files = [];
     for (const f of faces)
-      files.push({ name: base + "-" + f.label + ".png",
+      files.push({ name: base + "-" + f.label.replace(/\//g, "-") + ".png",
                    bytes: await imageToPngBytes(f.image) });
     const url = URL.createObjectURL(makeZipBlob(files));
     triggerDownload(url, base + ".zip");
@@ -3789,22 +3789,22 @@ function viewsProduceNote(pose) {
   const field = viewsField(pose);
   const faces = viewFaces(pose || viewPose);
   const faceList = faces.map(f => f.label).join("／");
-  if (spread) return "展翅視圖生成順序（側圖先行）：先生成側面定版（姿態/身體軸線/尾翅/比例基準），再以定版側圖為參考依序生成正前方／正後方／正上方／正下方；嚴禁五面各憑想像生成，姿態以側圖為準。" +
+  if (spread) return "展翅視圖生成順序（側圖先行）：先生成左/右圖定版（姿態/身體軸線/尾翅/比例基準），再以定版側圖為參考依序生成正圖／背圖／頂圖／底圖；嚴禁五面各憑想像生成，姿態以側圖為準。" +
   "【展翅綁骨版 pose=spread・空中展翅飛行五方向】鳥在空中展翅飛行、翅膀完全展開左右對稱平伸，與身體明確分離（翼根與軀幹之間留可辨識間隔、飛羽逐根分開不黏連），尾羽展開、雙腳自然收起或下垂；" +
   "尾翅一致性鎖定（五面同一隻個體，任一不符整組重製）：尾形/尾長/尾羽標記、翼形/翼展比例/飛羽標記依該物種 Wiki 形態鎖定五面一致，嚴禁各面尾長或標記不同；猛禽範本參數（翼展2.35倍、五指飛羽、尾六橫帶、白腰）僅適用猛禽，不可套用到其他物種。QC須做五面尾與翼尖放大並排對照。" +
-  "相機高度規格（所有鳥適用）：正前方/正後方/側面相機與鳥同高度水平正對、elevation 0度；正上方垂直俯視90度；正下方垂直仰視。QC查仰/俯角跡象：正前露腹下或腳底＝仰角不合格，正後露完整背部或翼面＝俯角不合格，任一不符重製該面。" +
-  "五視角定義（相機位置決定畫面，嚴禁把正前/正後畫成俯視或仰視的長身體）：正前方＝相機與鳥同高度在鳥正前方水平正對（elevation 0度）、鳥朝相機飛來，雙翼水平成薄刃，不可仰角露腹下/腳底，臉朝鏡頭雙眼喙可見、雙翼水平展開，身體強烈透視縮短而緊湊，尾沿身體軸線水平向後延伸、被身體遮住，至多白尾尖在腹下中央微露，嚴禁尾下垂如降落；" +
-  "正後方＝相機與鳥同高度在鳥正後方水平正對（elevation 0度）、鳥背對相機飛離，雙翼水平成薄刃，不可俯角露完整背部/翼面，雙翼水平展開、身體同樣透視縮短緊湊、不露臉、頭小且多被身體遮住，尾沿身體軸線水平朝相機延伸、強烈透視縮短成中央前景的緊湊扇形（尾形標記與側圖一致），嚴禁尾下垂成垂直長條，絕不可畫成長條垂直背部；正前與正後的區別只在看臉與看尾扇前景，兩者都不是俯仰視。" +
-  "正上方＝相機正上方垂直俯視90度，完整背部與全翼展，頭朝畫面上方、白腰與完整長尾朝下，頭到尾整隻齊全不可缺下半；正下方＝相機正下方垂直仰視，完整腹面與全翼展、頭朝上、完整尾朝下；" +
-  "側面相機與鳥同高度水平、頭與身體同方向、喙朝身體前方、不轉頭不回望，一翼展開不遮身體；不要俯衝、不要拍翅動態模糊，目的是給 3D 工具生成翅膀與身體分離、可綁骨的模型。" +
+  "相機高度規格（所有鳥適用）：正圖/背圖/左/右圖相機與鳥同高度水平正對、elevation 0度；頂圖垂直俯視90度；底圖垂直仰視。QC查仰/俯角跡象：正圖露腹下或腳底＝仰角不合格，背圖露完整背部或翼面＝俯角不合格，任一不符重製該面。" +
+  "五視角定義（相機位置決定畫面，嚴禁把正圖/背圖畫成俯視或仰視的長身體）：正圖＝相機與鳥同高度在鳥正圖水平正對（elevation 0度）、鳥朝相機飛來，雙翼水平成薄刃，不可仰角露腹下/腳底，臉朝鏡頭雙眼喙可見、雙翼水平展開，身體強烈透視縮短而緊湊，尾沿身體軸線水平向後延伸、被身體遮住，至多白尾尖在腹下中央微露，嚴禁尾下垂如降落；" +
+  "背圖＝相機與鳥同高度在鳥背圖水平正對（elevation 0度）、鳥背對相機飛離，雙翼水平成薄刃，不可俯角露完整背部/翼面，雙翼水平展開、身體同樣透視縮短緊湊、不露臉、頭小且多被身體遮住，尾沿身體軸線水平朝相機延伸、強烈透視縮短成中央前景的緊湊扇形（尾形標記與側圖一致），嚴禁尾下垂成垂直長條，絕不可畫成長條垂直背部；正圖與背圖的區別只在看臉與看尾扇前景，兩者都不是俯仰視。" +
+  "頂圖＝相機頂圖垂直俯視90度，完整背部與全翼展，頭朝畫面上方、白腰與完整長尾朝下，頭到尾整隻齊全不可缺下半；底圖＝相機底圖垂直仰視，完整腹面與全翼展、頭朝上、完整尾朝下；" +
+  "左/右圖相機與鳥同高度水平、頭與身體同方向、喙朝身體前方、不轉頭不回望，一翼展開不遮身體；不要俯衝、不要拍翅動態模糊，目的是給 3D 工具生成翅膀與身體分離、可綁骨的模型。" +
   "柔和立體塑形（不要平面立繪式塗色）：上方漫射光，明暗只表現形體轉折——胸腹圓弧、翅膀疊層、頭頸轉折；無投影、無強高光、羽色標記保持清晰，五面光影方向與強度一致，給 3D 工具深度線索又不把假陰影烘進貼圖。立繪維持平面手繪感，只有視圖加塑形。" +
-  "白或透明底。製作端先定版側面、再依側圖生成其餘四面，分別回填 viewsSpread.front／viewsSpread.back／viewsSpread.top／viewsSpread.bottom／viewsSpread.side 的 image；QC五面身體軸線與尾姿須與側圖一致（水平飛行、尾不下垂），不一致重製該面；" +
+  "白或透明底。製作端先定版左/右圖、再依側圖生成其餘四面，分別回填 viewsSpread.front／viewsSpread.back／viewsSpread.top／viewsSpread.bottom／viewsSpread.side 的 image；QC五面身體軸線與尾姿須與側圖一致（水平飛行、尾不下垂），不一致重製該面；" +
   "裁切後每面自動延伸產生剪影與深度圖（tools/silhouette.py＋tools/depthmap.py），回填 viewsSpread 各面 silhouette／depth。";
-  return "合翅視圖生成順序（側圖先行）：先生成側面定版（站姿/身體軸線/尾角/比例基準），再以定版側圖為參考生成正面／背面；同風格、同個體、同比例、同一基準線，姿態以側圖為準。" +
+  return "合翅視圖生成順序（側圖先行）：先生成左/右圖定版（站姿/身體軸線/尾角/比例基準），再以定版側圖為參考生成正圖／背圖；同風格、同個體、同比例、同一基準線，姿態以側圖為準。" +
   "【合翅列印版 pose=folded】翅膀收摺貼身、站立姿勢，目的是給 3D 工具生成站立列印公仔。" +
-  "工程圖中性姿勢（給 3D 工具讀）：側面相機與鳥同高度水平、頭與身體同方向、喙朝身體前方、不轉頭不回望；正面頭正中朝前、身體左右對稱；背面頭背對鏡頭、不露臉。" +
+  "工程圖中性姿勢（給 3D 工具讀）：左/右圖相機與鳥同高度水平、頭與身體同方向、喙朝身體前方、不轉頭不回望；正圖頭正中朝前、身體左右對稱；背圖頭背對鏡頭、不露臉。" +
   "柔和立體塑形（不要平面立繪式塗色）：上方漫射光，明暗只表現形體轉折——胸腹圓弧、翅膀疊層、頭頸轉折；無投影、無強高光、羽色標記保持清晰，三面光影方向與強度一致，給 3D 工具深度線索又不把假陰影烘進貼圖。立繪維持平面手繪感，只有視圖加塑形。" +
-  "白或透明底。製作端先定版側面、再依側圖生成正面/背面，分別回填 views.front／views.back／views.side 的 image；QC三面站姿/尾角/基準線須與側圖一致（背面尾角與側圖相同、尾尖高度一致，不得垂到地面），不一致重製該面；" +
+  "白或透明底。製作端先定版左/右圖、再依側圖生成正圖/背圖，分別回填 views.front／views.back／views.side 的 image；QC三面站姿/尾角/基準線須與側圖一致（背圖尾角與側圖相同、尾尖高度一致，不得垂到地面），不一致重製該面；" +
   "裁切後每面自動延伸產生剪影與深度圖（tools/silhouette.py＋tools/depthmap.py），回填 views 各面 silhouette／depth。";
 }
 const VIEWS_PRODUCE_NOTE = viewsProduceNote("folded");
@@ -3833,8 +3833,8 @@ function buildProduceMetadata(def) {
       arrangement: "horizontal", crop_gap: "每面之間留足裁切間隙，純色背景分隔",
       crop_to: viewFaces().map(f => viewsField() + "." + f.side + ".image"),
       neutral_pose: viewPose === "spread"
-        ? "展翅綁骨版五視角（相機高度規格，所有鳥適用）：正前方/正後方/側面相機與鳥同高度水平正對 elevation 0度；正上方垂直俯視90度；正下方垂直仰視。生成順序側圖先行：先側面定版再依側圖生成其餘四面。正前方臉雙眼喙可見、身體透視縮短緊湊、雙翼水平薄刃、尾水平向後被身體遮住至多露白尾尖，禁尾下垂、禁仰角露腹下/腳底、禁長條垂直身體；正後方不露臉頭小被遮、身體透視縮短、雙翼水平薄刃、尾水平朝相機透視縮短成中央扇形，禁尾下垂、禁俯角露完整背部/翼面、禁長條垂直背部；正上方完整背部全翼展、頭朝上完整尾朝下，整隻齊全不可缺半；正下方完整腹面全翼展、頭朝上完整尾朝下；側面水平頭朝前不回望。尾翅規格依物種 Wiki 鎖定五面一致，猛禽範本參數不套其他物種。翅膀完全展開與身體分離、飛羽分開、不要俯衝或拍翅動態。QC逐面對照側圖身體軸線/尾姿並查仰/俯角跡象，任一不符重製"
-        : "合翅列印版中性姿勢（生成順序側圖先行：先側面定版再依側圖生成正面/背面）：翅膀收摺貼身站立；側面相機與鳥同高度水平、頭與身體同方向、喙朝身體前方、不轉頭不回望；正面頭正中朝前、身體對稱；背面頭背對鏡頭、不露臉、尾角與尾尖高度與側圖一致不得垂到地面；三面同站姿同基準線",
+        ? "展翅綁骨版五視角（相機高度規格，所有鳥適用）：正圖/背圖/左/右圖相機與鳥同高度水平正對 elevation 0度；頂圖垂直俯視90度；底圖垂直仰視。生成順序側圖先行：先左/右圖定版再依側圖生成其餘四面。正圖臉雙眼喙可見、身體透視縮短緊湊、雙翼水平薄刃、尾水平向後被身體遮住至多露白尾尖，禁尾下垂、禁仰角露腹下/腳底、禁長條垂直身體；背圖不露臉頭小被遮、身體透視縮短、雙翼水平薄刃、尾水平朝相機透視縮短成中央扇形，禁尾下垂、禁俯角露完整背部/翼面、禁長條垂直背部；頂圖完整背部全翼展、頭朝上完整尾朝下，整隻齊全不可缺半；底圖完整腹面全翼展、頭朝上完整尾朝下；左/右圖水平頭朝前不回望。尾翅規格依物種 Wiki 鎖定五面一致，猛禽範本參數不套其他物種。翅膀完全展開與身體分離、飛羽分開、不要俯衝或拍翅動態。QC逐面對照側圖身體軸線/尾姿並查仰/俯角跡象，任一不符重製"
+        : "合翅列印版中性姿勢（生成順序側圖先行：先左/右圖定版再依側圖生成正圖/背圖）：翅膀收摺貼身站立；左/右圖相機與鳥同高度水平、頭與身體同方向、喙朝身體前方、不轉頭不回望；正圖頭正中朝前、身體對稱；背圖頭背對鏡頭、不露臉、尾角與尾尖高度與側圖一致不得垂到地面；三面同站姿同基準線",
       volumetric: "柔和立體塑形：上方漫射光、明暗只表現形體轉折（胸腹圓弧/翅膀疊層/頭頸轉折）、無投影無強高光、羽色標記清晰、各面光影一致；立繪維持平面手繪感",
       derived: "裁切後每面自動衍生剪影+深度圖，回填 " + viewsField() + ".<面>.silhouette/depth" } : undefined,
     note: "產製「" + def.label + "」（" + def.use + "）。" +
