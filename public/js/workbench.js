@@ -1049,9 +1049,11 @@ function renderTabs() {
       stageTabBtn(k.label, assetKey === "portrait" && portraitKind === k.id,
         () => setPortraitKind(k.id), !!portraitEntry(k.id).image && !pendingStyleId, false);
     });
+    const sep = document.createElement("span"); sep.className = "tabSep"; tabs.appendChild(sep);
     [["silhouette","剪影"],["depth","深度圖"]].forEach(([key,label]) => {
-      stageTabBtn(label, assetKey === key, () => setAssetKey(key),
+      const b = stageTabBtn(label, assetKey === key, () => setAssetKey(key),
         !!assetValue(key), true);
+      b.classList.add("subTab");
     });
   }
   const needs = stageId === "portrait" ? [] : productNeeds();

@@ -730,6 +730,8 @@ body[data-stage="views"] #tabs button{padding-left:7px;padding-right:7px;gap:3px
 body[data-stage="views"] #tabs button .ico{display:none}
 body[data-stage="views"] #tabs button.subTab .ico{display:none}
 body[data-stage="views"] #tabs button.subTab .derived{display:none}
+body[data-stage="portrait"] #tabs button.subTab .ico{display:none}
+body[data-stage="portrait"] #tabs button.subTab .derived{display:none}
 body[data-stage="views"] #tabs{gap:5px}
 body[data-viewkind="depth"] .transport .bgGroup{display:none}
 #tabs button .derived{font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:999px;
