@@ -873,9 +873,25 @@ export default async function handler(req, res) {
         if (isDeleteOrder) {
           const doc = await fsFindProjectByName(metadata.project);
           if (doc && doc.__docId) {
-            const res = applyDeleteOrderToProjectDoc(doc, metadata, rand);
+            const res = applyDeleteOrderToProjectDoc(doc, metadata, rand, assetsOwner, assetsRepo);
             if (res.action === "delete") await fsDeleteProject(doc.__docId);
             else if (res.action === "save") await fsSaveProject(doc.__docId, doc);
+            if (Array.isArray(res.deletePaths) && res.deletePaths.length) {
+              for (const dp of res.deletePaths) {
+                try {
+                  const enc = encodeURIComponent(dp).replace(/%2F/g, "/");
+                  const cur = await gh(ghAssetsRepo + "/contents/" + enc + "?ref=" + encodeURIComponent(assetsBranch), token);
+                  if (!Array.isArray(cur) && cur.sha) {
+                    await gh(ghAssetsRepo + "/contents/" + enc, token, {
+                      method: "DELETE",
+                      body: JSON.stringify({ message: "trash: 永久刪除 " + dp, sha: cur.sha, branch: assetsBranch }),
+                    });
+                  }
+                } catch (delErr) {
+                  if (delErr.status !== 404) warnings.push("清理資產檔失敗（" + dp + "）：" + delErr.message);
+                }
+              }
+            }
           }
         }
       } catch (e) {

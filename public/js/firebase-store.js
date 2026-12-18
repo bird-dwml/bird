@@ -12,8 +12,19 @@
   function resolveAssetUrl(u) {
     if (typeof u !== "string" || !u) return u;
     if (/^(https?:|data:|blob:)/.test(u)) return u;
-    if (u.startsWith("assets/harrier-rig-spread.glb")) return CDN_BASE + "harrier/rig-spread.glb";
-    if (u.startsWith("assets/harrier/")) return CDN_BASE + u.slice("assets/".length);
+    if (u.startsWith("assets/harrier-rig-spread.glb"))
+      return CDN_BASE + "projects/harrier/variants/natural-history/animation/rig-spread.glb";
+    if (u.startsWith("assets/harrier/")) {
+      const f = u.slice("assets/harrier/".length);
+      if (/^original\d*\.webp$/.test(f)) return CDN_BASE + "projects/harrier/originals/" + f;
+      if (f === "portrait.webp" || f === "depth.webp")
+        return CDN_BASE + "projects/harrier/variants/natural-history/portrait/" + f;
+      if (f.startsWith("view-"))
+        return CDN_BASE + "projects/harrier/variants/natural-history/views-folded/" + f.slice(5);
+      if (f.startsWith("viewspread-"))
+        return CDN_BASE + "projects/harrier/variants/natural-history/views-spread/" + f.slice(11);
+      return CDN_BASE + "projects/harrier/" + f;
+    }
     if (u.startsWith("bird-assets:")) return CDN_BASE + u.slice("bird-assets:".length);
     return u;
   }

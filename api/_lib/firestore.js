@@ -225,9 +225,31 @@ function clearAssetInDoc(doc, meta) {
   }
 }
 
-export function applyDeleteOrderToProjectDoc(doc, meta, randFn) {
+export function collectAssetRepoPaths(obj, assetsOwner, assetsRepo) {
+  const out = new Set();
+  const prefix = "https://cdn.jsdelivr.net/gh/" + assetsOwner + "/" + assetsRepo + "@";
+  const walk = v => {
+    if (!v) return;
+    if (typeof v === "string") {
+      if (v.startsWith(prefix)) {
+        const rest = v.slice(prefix.length);
+        const slash = rest.indexOf("/");
+        if (slash > 0) out.add(rest.slice(slash + 1).split("?")[0]);
+      }
+      return;
+    }
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (typeof v === "object") Object.values(v).forEach(walk);
+  };
+  walk(obj);
+  return out;
+}
+
+export function applyDeleteOrderToProjectDoc(doc, meta, randFn, assetsOwner = "bird-dwml", assetsRepo = "bird-assets") {
   const nowIso = new Date().toISOString();
-  if (meta.type === "刪除專案") return { action: "delete" };
+  if (meta.type === "刪除專案") {
+    return { action: "delete", deletePaths: [...collectAssetRepoPaths(doc, assetsOwner, assetsRepo)] };
+  }
   if (meta.type === "移至回收筒") {
     if (meta.scope === "project") {
       doc.trashed = true;
@@ -270,12 +292,15 @@ export function applyDeleteOrderToProjectDoc(doc, meta, randFn) {
     return { action: "save" };
   }
   if (meta.type === "刪除產出") {
+    const before = collectAssetRepoPaths(doc, assetsOwner, assetsRepo);
     if (Array.isArray(doc.trashed_assets) && meta.trash_id) {
       doc.trashed_assets = doc.trashed_assets.filter(t => t && t.trash_id !== meta.trash_id);
     }
     clearAssetInDoc(doc, meta);
+    const after = collectAssetRepoPaths(doc, assetsOwner, assetsRepo);
+    const deletePaths = [...before].filter(p => !after.has(p));
     doc.updated_at = nowIso;
-    return { action: "save" };
+    return { action: "save", deletePaths };
   }
   return { action: "none" };
 }
