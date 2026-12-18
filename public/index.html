@@ -108,13 +108,6 @@
           下載 SVG
         </button>
       </div>
-      <div class="annoBar" role="toolbar" aria-label="畫筆工具">
-        <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
-        <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5" style="width:64px"></label>
-        <button id="undo" class="text small" type="button">復原</button>
-        <button id="clear" class="text small" type="button">清除</button>
-        <button id="annoExit" class="tonal small" type="button">完成圈選</button>
-      </div>
       <div id="assetBar"><span id="assetBarLabel"></span>
         <button type="button" id="assetDownload" class="tonal small">下載</button>
         <button type="button" id="assetClose" class="text small">關閉預覽</button>
@@ -289,6 +282,19 @@
         <span class="sp"></span>
         <button type="button" class="text small" id="origEditCancel">取消</button>
         <button type="button" class="filled small" id="origEditApply">套用</button>
+      </div>
+    </section>
+
+    <section class="card annoBar" role="toolbar" aria-label="畫筆工具">
+      <div class="annoBarRow">
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
+        <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5"></label>
+      </div>
+      <div class="annoBarFoot">
+        <button id="undo" class="text small" type="button">復原</button>
+        <button id="clear" class="text small" type="button">清除</button>
+        <span class="sp"></span>
+        <button id="annoExit" class="tonal small" type="button">完成圈選</button>
       </div>
     </section>
 

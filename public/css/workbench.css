@@ -524,7 +524,7 @@ body[data-mode="new"] #actionSel{display:none !important}
 .origThumb.dragging{opacity:.45;cursor:grabbing}
 .origThumb.dragOver{outline:3px solid var(--accent,#e58aa5);outline-offset:1px}
 body.annotating #replaceBtn{display:none}
-body.annotating #origThumbWrap.show{min-width:150px;max-width:34%}
+body.annotating #origThumbWrap.show{min-width:0;max-width:100%}
 .origAdd{flex:none;width:42px;height:42px;min-height:42px;padding:0;border-radius:10px;border:1.5px dashed var(--md-sys-color-outline);background:color-mix(in srgb,var(--md-sys-color-surface-container-lowest) 90%,transparent);color:var(--md-sys-color-primary);font-size:22px;box-shadow:var(--shadow-1)}
 /* ===== Mobile ===== */
 @media(max-width:900px){
@@ -563,7 +563,7 @@ body.annotating #origThumbWrap.show{min-width:150px;max-width:34%}
   .segmented button{padding:5px 11px;font-size:13px;min-height:34px}
   #tabs button{padding:5px 8px;font-size:12.5px;min-height:32px}
   .transport{margin-top:7px;gap:5px;flex-wrap:nowrap;height:46px;min-height:46px}
-  body.annotating #origThumbWrap.show{display:flex;max-width:38%}
+  body.annotating #origThumbWrap.show{display:flex;max-width:100%}
   .annoBadge{display:none !important}
   .transport .bgGroup{display:none}
   .transport label{gap:5px;font-size:13px}
@@ -2329,6 +2329,20 @@ button.outlined:hover, #trashBtn:hover, #refreshBtn:hover, #lockBtn:hover, .bran
 .stageRow .stageItem.on:only-child {
   border-color: var(--st) !important;
 }
+
+/* 批註畫筆工具移至右側欄：點擊批註按鈕才展開 */
+.inspector .annoBar {
+  display: none; flex-direction: column; gap: 10px;
+  padding: 12px 14px; border-radius: 20px;
+  background: var(--card); border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+  box-shadow: var(--shadow-soft);
+}
+body.annotating .inspector .annoBar { display: flex; }
+.annoBarRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.annoBarRow label { font-size: 12.5px; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.annoBarRow #brush { width: 76px; }
+.annoBarFoot { display: flex; align-items: center; gap: 6px; }
+.annoBarFoot .sp { flex: 1; }
 
 /* 流程三點按鈕 hover 顯示「刪除」tooltip */
 .stageDots { position: relative; }
