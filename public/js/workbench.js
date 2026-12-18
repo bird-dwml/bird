@@ -2928,6 +2928,26 @@ async function viewsReferenceExtras() {
   }
   return extra;
 }
+/* 圈選批註遮罩合成：送單附正規化筆跡座標，製作端以 tools/mask_composite.py
+   在資產原圖上裁切修補、羽化合成，圈外像素零變化（不再整張重生成）。
+   後端 checkDeep 限制任一陣列 ≤100、metadata ≤128KB，故每筆抽稀至 ≤90 點。 */
+function annotationStrokesMetadata() {
+  if (!currentStrokeCount()) return undefined;
+  const round4 = v => Math.round(v * 10000) / 10000;
+  return strokes.slice(0, 50).map(s => {
+    const pts = s.points || [];
+    const step = Math.max(1, Math.ceil(pts.length / 90));
+    const out = [];
+    for (let i = 0; i < pts.length; i += step) out.push([round4(pts[i][0]), round4(pts[i][1])]);
+    if (pts.length > 1 && out.length < 90) {
+      const last = [round4(pts[pts.length - 1][0]), round4(pts[pts.length - 1][1])];
+      const prev = out[out.length - 1];
+      if (!prev || prev[0] !== last[0] || prev[1] !== last[1]) out.push(last);
+    }
+    return { width: s.width, color: s.color, points: out };
+  });
+}
+const MASK_COMPOSITE_NOTE = "\n遮罩合成流程（批註修改必走，禁止整張重生成）：metadata.annotation_strokes 為圈選筆跡正規化座標。製作端先核對 annotation_base_size 與資產庫原圖尺寸一致，再以 tools/mask_composite.py prepare 在資產原圖（非 annotated.png）上裁切（含上下文邊距），只對裁切區生成修補（同構圖同尺寸、只改圈內），再 composite 羽化合成回原圖；驗證報告 outside_mask_changed_pixels 與 outside_mask_max_abs_diff 必須皆為 0（pass=true）才可回填，之後只重衍生該張剪影與深度。剪影/深度批註維持修來源圖邏輯；筆跡未閉合或多處相距遠時逐筆處理並對照 overlay。";
 function buildSubmitMetadata() {
   const project = mode === "new"
     ? document.getElementById("project").value.trim()
@@ -3005,10 +3025,15 @@ function buildSubmitMetadata() {
         (portraitTarget !== "both" ? "本次批註只修改「" + portraitKindDef(portraitTarget).label + "」一張並重衍生其剪影/深度，另一張保留不動。" : "") : "") +
       (stageId === "views" ? "\n視圖姿勢：" + viewPoseLabel() + "（pose=" + viewPose +
         "，資產欄位 " + viewsField() + "；修改後該面剪影與深度圖同步重新衍生）" : "") +
-      ((stageId === "animation" && assetKey === "sheet") ? viewsReferenceNote() : ""),
+      ((stageId === "animation" && assetKey === "sheet") ? viewsReferenceNote() : "") +
+      ((derivedKind ? "批註修改" : reqType) === "批註修改" && currentStrokeCount() &&
+        !isSilhouetteKey(derivedKind) && !isDepthKey(derivedKind) ? MASK_COMPOSITE_NOTE : ""),
     actions: (derivedKind || mode === "new" || stageId === "original" || (mode === "edit" && stageId === "portrait")) ? [] :
       [...checksBox.querySelectorAll("input:checked")].map(i => i.value),
     stroke_count: currentStrokeCount(),
+    annotation_strokes: annotationStrokesMetadata(),
+    annotation_base_size: (currentStrokeCount() && img) ? imgDims(img) : undefined,
+    annotation_asset: currentStrokeCount() ? annoAssetKey : undefined,
     originals: originalsMetadata(),
     submitted_at: new Date().toISOString()
   };
