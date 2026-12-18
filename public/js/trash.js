@@ -251,12 +251,73 @@ $("trashToastRestore").onclick=()=>{
   renderTrashList();$("trashModal").classList.add("open");
 };
 /* 軟刪：不用確認，點了直接移至回收筒（連帶範圍用預設） */
+function makeSilThumbUrl(sil){
+  if(!sil||!sil.path||!sil.viewBox)return"";
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+sil.viewBox+'">'+
+    '<path d="'+sil.path+'" fill="#23302b"/></svg>';
+  return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function resolveTrashThumb(cfg){
+  const p=PROJECTS.find(x=>x.name===cfg.project);
+  if(!p)return"";
+  const safeUrl=u=>(typeof u==="string"&&u&&!u.startsWith("data:")&&u.length<512)?u:"";
+  if(cfg.scope==="original"){
+    if(typeof currentOriginals==="function"&&typeof cfg.original_index==="number"&&proj&&proj.name===cfg.project){
+      const o=currentOriginals()[cfg.original_index];
+      if(o&&o.src&&(!o.src.startsWith("data:")||o.src.length<512))return o.src;
+    }
+    const origs=Array.isArray(p.originals)?p.originals:[];
+    const hit=(cfg.original_src_fingerprint&&origs.find(o=>srcFingerprint(typeof o==="string"?o:(o.src||o.url||""))===cfg.original_src_fingerprint))
+      ||origs[cfg.original_index||0];
+    return safeUrl(hit?(typeof hit==="string"?hit:(hit.src||hit.url||"")):p.original);
+  }
+  if(cfg.kind==="project")return safeUrl(p.portrait||p.original);
+  const v=projectVariants(p).find(x=>x.style===(cfg.variant_style||selectedStyleId(cfg.stage)));
+  if(!v)return safeUrl(p.portrait||p.original);
+  if(cfg.scope==="variant"||cfg.asset==="portrait")return safeUrl(v.portrait);
+  if(cfg.asset==="silhouette")return makeSilThumbUrl(v.silhouette);
+  if(cfg.asset==="depth")return safeUrl(v.depth);
+  if(cfg.asset==="sheet")return safeUrl(variantSheet(p,v));
+  if(cfg.scope==="views"){
+    const pose=cfg.pose||"folded";
+    for(const f of viewFaces(pose)){
+      const e=viewEntry(f.side,v,pose);
+      if(e&&e.image)return safeUrl(e.image);
+    }
+  }
+  const m=/^view(Front|Back|Top|Bottom|Side)(Silhouette|Depth)?$/.exec(cfg.asset||"");
+  if(m){
+    const e=viewEntry(m[1].toLowerCase(),v,cfg.pose||"folded");
+    if(m[2]==="Silhouette")return makeSilThumbUrl(e&&e.silhouette);
+    if(m[2]==="Depth")return safeUrl(e&&e.depth);
+    if(e&&e.image)return safeUrl(e.image);
+  }
+  return safeUrl(v.portrait||p.portrait||p.original);
+}
+function makeTrashThumbEl(src,label,kind){
+  if(src){
+    const im=document.createElement("img");
+    im.className="trashThumb"+(src.startsWith("data:image/svg+xml")?" is-svg":"");
+    im.src=src;im.alt=label||"縮圖";im.loading="lazy";
+    im.onerror=()=>{im.replaceWith(makeTrashThumbEl("",label,kind));};
+    return im;
+  }
+  const ph=document.createElement("div");
+  ph.className="trashThumbPlaceholder";
+  ph.setAttribute("aria-hidden","true");
+  ph.innerHTML=kind==="project"
+    ?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>'
+    :'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-6 6-3-3-4 4"/></svg>';
+  return ph;
+}
 async function softDelete(cfg,quiet){
   const cascade=cfg.cascadeOptions?cfg.cascadeOptions[0].cascade!==false:true;
+  const thumb=resolveTrashThumb(cfg);
   const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
     kind:cfg.kind,project:cfg.project,scope:cfg.scope,stage:cfg.stage||"",
     asset:cfg.asset||"",pose:cfg.pose||"",variant_style:cfg.variant_style||"",
     label:cfg.label,cascade,deletedAt:new Date().toISOString(),
+    thumb:thumb||undefined,
     original_index:cfg.original_index,original_src_fingerprint:cfg.original_src_fingerprint,
     original_label:cfg.original_label};
   try{
@@ -733,9 +794,12 @@ function renderTrashList(){
   }
   sessionTrash.forEach(entry=>{
     const row=document.createElement("div");row.className="trashItem";
-    row.innerHTML='<div class="meta"><b></b><span></span></div>';
-    row.querySelector("b").textContent=entry.label;
-    row.querySelector("span").textContent="本機原圖（未送回收單）・"+fmtTime(entry.deletedAt);
+    row.appendChild(makeTrashThumbEl(entry.item&&entry.item.src,entry.label,"asset"));
+    const meta=document.createElement("div");meta.className="meta";
+    meta.innerHTML='<b></b><span></span>';
+    meta.querySelector("b").textContent=entry.label;
+    meta.querySelector("span").textContent="本機原圖（未送回收單）・"+fmtTime(entry.deletedAt);
+    row.appendChild(meta);
     const restore=document.createElement("button");restore.type="button";
     restore.className="tonal small";restore.textContent="還原";
     restore.onclick=()=>{if(restoreSessionTrash(entry))renderTrashList();};
@@ -776,10 +840,13 @@ function renderTrashList(){
   });
   trash.forEach(item=>{
     const row=document.createElement("div");row.className="trashItem";
-    row.innerHTML='<div class="meta"><b></b><span></span></div>';
-    row.querySelector("b").textContent=item.label;
-    row.querySelector("span").textContent=(item.kind==="project"?"專案":"資產")+
+    row.appendChild(makeTrashThumbEl(item.thumb||resolveTrashThumb(item),item.label,item.kind));
+    const meta=document.createElement("div");meta.className="meta";
+    meta.innerHTML='<b></b><span></span>';
+    meta.querySelector("b").textContent=item.label;
+    meta.querySelector("span").textContent=(item.kind==="project"?"專案":"資產")+
       "・"+fmtTime(item.deletedAt);
+    row.appendChild(meta);
     const restore=document.createElement("button");restore.type="button";
     restore.className="tonal small";restore.textContent="還原";
     restore.onclick=async()=>{

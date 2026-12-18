@@ -1543,6 +1543,9 @@ button.dangerSolid:disabled{opacity:.45;cursor:not-allowed}
 #trashToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #trashToast button{background:none;border:0;color:#ffd9a8;font-weight:700;cursor:pointer;padding:2px 4px;flex:none}
 .trashItem{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:9px 0}
+.trashThumb{width:46px;height:46px;flex:none;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:var(--container-low)}
+.trashThumb.is-svg{object-fit:contain;padding:4px;background:var(--white)}
+.trashThumbPlaceholder{width:46px;height:46px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--container-low);display:grid;place-items:center;color:var(--ink-soft)}
 .trashItem .meta{flex:1;min-width:0}.trashItem .meta b{display:block}
 .trashItem .meta span{font-size:12.5px;color:var(--ink-soft)}
 .trashEmpty{padding:22px;text-align:center;color:var(--ink-soft)}
