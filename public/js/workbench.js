@@ -13,8 +13,25 @@ PROJECTS.forEach((p, i) => {
   o.value = i; o.textContent = p.name;
   sel.appendChild(o);
 });
-let proj = PROJECTS[0] || null;
-if (proj) sel.value = "0";
+/* 預設選最新製作專案：updated_at（次選 created_at）最新、非回收者。
+   資料端 trashed 但 updated_at 晚於 deleted_at 視為重建，不排除。 */
+function projectTime(p) {
+  return Math.max(Date.parse(p && p.updated_at || "") || 0,
+                  Date.parse(p && p.created_at || "") || 0);
+}
+function latestProjectIdx(list) {
+  let best = -1, bestT = -1;
+  (list || []).forEach((p, i) => {
+    if (!p) return;
+    if (p.trashed && !(Date.parse(p.updated_at || "") > Date.parse(p.deleted_at || ""))) return;
+    const t = projectTime(p);
+    if (t > bestT) { bestT = t; best = i; }
+  });
+  return best;
+}
+window.__latestProjectIdx = latestProjectIdx;
+let proj = PROJECTS[latestProjectIdx(PROJECTS)] || null;
+if (proj) sel.value = String(PROJECTS.indexOf(proj));
 const sheet = new Image(), portraitImg = new Image(), originalImg = new Image();
 sheet.crossOrigin = "anonymous"; portraitImg.crossOrigin = "anonymous"; originalImg.crossOrigin = "anonymous";
 const _previewImgEl = document.getElementById("assetPreviewImg");
@@ -41,8 +58,10 @@ if (window.__birdStore && window.__birdStore.fetchFirestoreProjects) {
       o.value = i; o.textContent = p.name;
       sel.appendChild(o);
     });
-    const idx = prevName ? PROJECTS.findIndex(p => p.name === prevName) : 0;
-    const nextIdx = idx >= 0 ? idx : 0;
+    /* 未手動切換：預設最新製作；已手動切換（session 內）：尊重選擇不跳回 */
+    const idx = window.__userPickedProject && prevName
+      ? PROJECTS.findIndex(p => p.name === prevName) : -1;
+    const nextIdx = idx >= 0 ? idx : latestProjectIdx(PROJECTS);
     proj = PROJECTS[nextIdx] || null;
     if (window.__syncServerTrash) window.__syncServerTrash();
     if (!proj) sel.value = "";
@@ -1684,7 +1703,8 @@ function renderAssetAction() {
   updateSteps();
 }
 renderTabs();
-sel.onchange = () => {
+sel.onchange = ev => {
+  if (ev && ev.isTrusted) window.__userPickedProject = true;
   if (sel.value === "") return;
   /* 選專案：直接進該專案原圖檢視（既有 originals），不顯示上傳空狀態 */
   proj = PROJECTS[+sel.value]; variantIdx = 0; pendingStyleId = null; frameF = 0;

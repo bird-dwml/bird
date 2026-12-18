@@ -140,6 +140,17 @@ function applyHiddenProjects(){
   const hid=hiddenProjects();
   [...sel.options].forEach(o=>{const p=PROJECTS[+o.value];if(p&&hid.has(p.name))o.remove();});
 }
+/* 下拉中最新製作的可見專案 option（排除 placeholder 與已隱藏） */
+function latestVisibleOption(){
+  let best=null,bestT=-1;
+  [...sel.options].forEach(o=>{
+    if(o.value==="")return;
+    const p=PROJECTS[+o.value]; if(!p)return;
+    const t=Math.max(Date.parse(p.updated_at||"")||0,Date.parse(p.created_at||"")||0);
+    if(t>bestT){bestT=t;best=o;}
+  });
+  return best;
+}
 function variantOf(p,style){return projectVariants(p).find(v=>v.style===style)||null;}
 function assetNewerThanTrash(p,v,kind,item){
   const obj=kind==="rig"?variantRig(p,v):kind==="qr"?variantQr(p,v):null;
@@ -688,7 +699,7 @@ $("deleteProjectBtn").onclick=()=>{
     warn:"將把專案 <b>"+name+"</b> 整個移至回收筒：原圖、所有風格立繪與衍生、視圖、動畫與 QR 都會先隱藏，檔案不刪，可在回收筒還原。永久刪除才會真刪。",
     apply:()=>{
       applyHiddenProjects();
-      const next=sel.options[0];
+      const next=latestVisibleOption();
       if(next){sel.value=next.value;sel.onchange&&sel.onchange();}
       else{proj=null;enterNew();}
       
@@ -900,7 +911,7 @@ pruneStaleLocal();mergeServerTrash();applyHiddenAssets();applyHiddenProjects();p
 try{applyProjectStyle();}catch(e){} /* 隱藏資產清掉後重算各階段風格/姿勢初值，徽章才正確 */
 try{renderTabs();renderTypeNav();updateSteps();}catch(e){}
 if(proj&&hiddenProjects().has(proj.name)){
-  const next=sel.options[0];
+  const next=latestVisibleOption();
   if(next){sel.value=next.value;sel.onchange&&sel.onchange();}
   else{proj=null;enterNew();}
 }
