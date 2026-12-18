@@ -2365,9 +2365,9 @@ body:not([data-stage="original"]) #origEditCard #origEditRestore { display: none
 /* 批註畫筆工具內嵌於編輯工具內：單行排列，點擊批註按鈕才展開 */
 .inspector .annoBar {
   display: none; flex-direction: row; align-items: center; gap: 6px; flex-wrap: nowrap;
-  padding: 7px 10px; border-radius: 12px;
-  background: var(--container-low); border: 1px solid var(--line);
-  box-shadow: none; flex: none;
+  padding: 4px 10px !important; min-height: 0 !important; flex: none !important;
+  border-radius: 12px; background: var(--container-low); border: 1px solid var(--line);
+  box-shadow: none;
 }
 body.annotating .inspector .annoBar { display: flex; }
 .inspector .annoBar .swatches { display: inline-flex; align-items: center; gap: 4px; flex: none; }
@@ -2380,6 +2380,11 @@ body.annotating .inspector .annoBar { display: flex; }
 .inspector .annoBar button { padding: 3px 6px !important; min-height: 26px !important; font-size: 12px !important; flex: none; white-space: nowrap; }
 #annoExit[hidden] { display: none !important; }
 
+/* 裁切／旋轉／圈選主體工具列也加上一致的外框 */
+#origEditCard .origToolPanel {
+  padding: 5px 10px; min-height: 0; flex: none;
+  border-radius: 12px; background: var(--container-low); border: 1px solid var(--line);
+}
 .origToolPanel .segmented button { min-height: 30px !important; padding: 3px 10px !important; font-size: 12.5px !important; }
 .origToolPanel input[type=range] { width: 82px !important; }
 
