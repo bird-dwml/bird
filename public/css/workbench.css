@@ -1892,15 +1892,19 @@ button:disabled{cursor:not-allowed}
 }
 .submitBar > .infoBtn { order: 1; margin-left: auto; }
 .submitBar .grow {
-  order: 2; flex: 1 1 100%; height: auto; overflow: visible; padding-right: 0;
+  display: none; order: 2; flex: 1 1 100%; height: auto; overflow: visible; padding-right: 0;
 }
+.submitBar .grow:has(#status.err),
+.submitBar .grow:has(#status a) { display: block; }
 .submitBar #status {
-  display: block; max-height: none;
+  display: none; max-height: none;
   padding: 6px 11px; border-radius: 10px;
   background: var(--container-low);
   border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
   font-size: 12.5px; line-height: 1.45;
 }
+.submitBar #status.err,
+.submitBar #status:has(a) { display: block; white-space: normal; }
 .submitBar #status.err {
   background: #fdf0ee; border-color: #e5a49e;
 }

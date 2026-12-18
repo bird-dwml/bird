@@ -251,9 +251,15 @@ function setAngle(v){
   $("rotateAngleVal").textContent=Math.round(angle)+"°";
   drawEdit();
 }
+$("cropReset").onclick=()=>{
+  crop={x:.08,y:.08,w:.84,h:.84,ratio:0};
+  document.querySelectorAll("[data-crop-ratio]").forEach((x,i)=>x.classList.toggle("on",i===0));
+  drawEdit();
+};
 $("rotateLeft").onclick=()=>setAngle(angle-90);
 $("rotateRight").onclick=()=>setAngle(angle+90);
 $("rotateAngle").oninput=e=>setAngle(+e.target.value);
+$("rotateReset").onclick=()=>setAngle(0);
 document.querySelectorAll("[data-mask-mode]").forEach(b=>b.onclick=()=>{
   maskMode=b.dataset.maskMode;
   document.querySelectorAll("[data-mask-mode]").forEach(x=>x.classList.toggle("on",x===b));
