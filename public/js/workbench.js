@@ -3004,6 +3004,7 @@ function buildSubmitMetadata() {
     type: derivedKind ? "批註修改" : reqType,
     asset: derivedKind || (isPortraitOrder && portraitTarget !== "both" ? portraitAssetKey(portraitTarget) : undefined),
     portrait_layout: isPortraitOrder ? portraitLayoutMetadata(portraitTarget) : undefined,
+    skeleton: {axis:"beak_to_tailtip=1",landmarks:["beak","eye","shoulder","elbow","wrist","wingtip","tailbase","tailtip","hip","knee","ankle"],rule:"物種基準(Wiki)×風格修正(自然史1.0/Q版頭約1.6);生成前軟約束附側面參考寫比例;生成後量化QC眼位/翼尖/尾長/軸線偏離>10%重製;綁骨以量測表核對骨骼起訖"},
     variant_style: variantStyle,
     annotation_base: derivedKind ? "asset" : undefined,
     derived_adjustment: isSilhouetteKey(derivedKind)
