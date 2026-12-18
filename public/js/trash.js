@@ -560,7 +560,7 @@ async function runOriginalBatchDelete(){
 }
 function openOriginalBatchDelete(){
   const origs=currentOriginals();
-  if(!origs.length){setStatus("此階段尚無原圖可刪。","err");return;}
+  if(!origs.length){(window.__showFlowMsg||setStatus)("此階段尚無原圖可刪。","err");return;}
   pendingStyleCfg=null;pending=null;permArmed=false;pendingOrigDelete=true;
   $("deleteTitle").textContent="刪除原圖";
   $("deleteTitle").style.color="var(--title)";
@@ -697,8 +697,9 @@ function baseCfg(scope,stage,asset,label,warn,cascadeOptions){
       rerenderAll();}};
 }
 window.__openStageMenu=(stage)=>{
+  const showFlowErr=m=>window.__showFlowMsg?window.__showFlowMsg(m):setStatus(m,"err");
   if(mode!=="edit"||!proj||hiddenProjects().has(proj.name)){
-    setStatus("請先選擇既有專案再刪除產出。","err");return;
+    showFlowErr("請先選擇既有專案再刪除產出。");return;
   }
   if(stage==="original"){openOriginalBatchDelete();return;}
   const style=styleLabelSafe(selectedStyleId(stage));
@@ -710,12 +711,12 @@ window.__openStageMenu=(stage)=>{
   }else if(stage==="animation"){
     cfg=baseCfg("animation","animation","sheet","動畫階段（"+proj.name+"・"+style+"）","");
   }else{
-    setStatus("輸出檢核階段無產出可刪。","err");return;
+    showFlowErr("輸出檢核階段無產出可刪。");return;
   }
   const matrix=deleteMatrixCells(cfg);
   if(!matrix.cells.length){
     const stageLabel=(STAGES.find(x=>x.id===stage)||{}).label||stage;
-    setStatus(stageLabel+"階段尚無產出可刪。","err");return;
+    showFlowErr(stageLabel+"階段尚無產出可刪。");return;
   }
   openStyleDelete(cfg,matrix);
 };

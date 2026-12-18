@@ -843,14 +843,25 @@ function renderTypeNav() {
     box.appendChild(row);
   });
 }
+let flowMsgTimer = 0;
+window.__showFlowMsg = function(msg) {
+  const el = document.getElementById("flowMsg");
+  if (!el) return setStatus(msg, "err");
+  clearTimeout(flowMsgTimer);
+  if (!msg) { el.hidden = true; el.textContent = ""; return; }
+  el.textContent = msg;
+  el.hidden = false;
+  flowMsgTimer = setTimeout(() => { el.hidden = true; }, 4500);
+};
 function setStage(id, keyOpt) {
   if (stageLocked(id)) {
-    setStatus(mode === "new"
+    window.__showFlowMsg(mode === "new"
       ? "新製作先完成第一步：上傳原圖、選風格，按「製作立繪」送出；立繪完成後才能進後續階段。"
-      : "先製作立繪後才能進後續階段。", "err");
+      : "先製作立繪後才能進後續階段。");
     renderTypeNav();
     return;
   }
+  window.__showFlowMsg("");
   saveStrokeContext();
   stageId = id;
   document.body.dataset.stage = id;

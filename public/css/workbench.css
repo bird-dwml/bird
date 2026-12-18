@@ -2396,6 +2396,12 @@ body.annotating .inspector .annoBar { display: flex; }
 .origAdd {
   flex: 0 0 52px !important; width: 52px !important; height: 60px !important; min-height: 60px !important;
 }
+#flowMsg {
+  margin-top: 8px; padding: 6px 10px; border-radius: 10px;
+  background: #fdf0ee; border: 1px solid #e5a49e; color: #b3261e;
+  font-size: 12.5px; line-height: 1.45;
+}
+#flowMsg[hidden] { display: none !important; }
 
 /* 流程三點按鈕 hover 顯示「刪除」tooltip */
 .stageDots { position: relative; }
