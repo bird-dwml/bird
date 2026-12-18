@@ -63,7 +63,13 @@ function assetUpdatedAt(p,item){
   if(item.asset==="rig"||item.scope==="animation"){
     const r=variantRig(p,v); if(r&&r.updated_at)return r.updated_at;}
   if(item.asset==="qr"){const q=variantQr(p,v); if(q&&q.updated_at)return q.updated_at;}
-  return "";
+  /* asset_updated_at 分組時間戳 = 製作端最後回填該組資產的時間（server 蓋章）。
+     回收後重製的立繪/剪影/深度/視圖靠它判定舊回收紀錄已失效，
+     否則本機舊紀錄會把新資產藏掉（東方白鸛剪影消失 bug）。 */
+  if(item.scope==="original")return "";
+  const group=item.scope==="views"?(item.pose==="spread"?"views_spread_at":"views_at")
+    :(item.scope==="animation"||["sheet","rig","qr"].includes(item.asset))?"animation_at":"portrait_at";
+  return (v.asset_updated_at&&v.asset_updated_at[group])||v.updated_at||"";
 }
 function serverTrashedProjects(){
   return PROJECTS.filter(p=>p&&p.trashed&&p.trash_id&&!restored.includes(p.trash_id)
@@ -159,6 +165,9 @@ function assetNewerThanTrash(p,v,kind,item){
 }
 function clearAssetLocal(p,item){
   const v=variantOf(p,item.variant_style); if(!v&&item.scope!=="animation"&&item.scope!=="original")return;
+  /* 資產在回收之後重新製作回填（分組時間戳較新）：舊回收紀錄失效，不隱藏新資產 */
+  const updAt=assetUpdatedAt(p,item);
+  if(updAt&&item.deletedAt&&Date.parse(updAt)>Date.parse(item.deletedAt))return;
   /* 舊回收筒紀錄不得隱藏之後重新製作回填的資產（updated_at 較新者保留） */
   const keepRig=v&&assetNewerThanTrash(p,v,"rig",item);
   const keepQr=v&&assetNewerThanTrash(p,v,"qr",item);

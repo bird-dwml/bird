@@ -202,6 +202,26 @@ export default async function handler(req, res) {
             "新建專案 maker_upsert.project 必須帶 name");
         }
         const nowIso = new Date().toISOString();
+        /* 資產分組時間戳蓋章：內容有變的資產組蓋現在時間，前端靠它判定
+           「回收後重製」使舊本機回收紀錄失效（否則新立繪/剪影被舊紀錄藏掉）。
+           分組避免做視圖時誤還原已回收立繪；只改時間戳本身（回填）不蓋章。 */
+        if (Array.isArray(project.variants)) {
+          const oldVars = (existing && Array.isArray(existing.variants)) ? existing.variants : [];
+          const GROUPS = { portrait_at: ["portrait", "portraits", "silhouette", "depth"],
+                           views_at: ["views"], views_spread_at: ["viewsSpread"],
+                           animation_at: ["sheet", "rig", "qr"] };
+          const pick = (v, keys) => JSON.stringify(keys.map(k => (v || {})[k] ?? null));
+          project.variants = project.variants.map(v => {
+            if (!v || typeof v !== "object") return v;
+            const old = oldVars.find(o => o && o.style === v.style);
+            const stamps = { ...((old && old.asset_updated_at) || {}), ...(v.asset_updated_at || {}) };
+            let changed = false;
+            for (const [g, keys] of Object.entries(GROUPS)) {
+              if (!old || pick(old, keys) !== pick(v, keys)) { stamps[g] = nowIso; changed = true; }
+            }
+            return changed ? { ...v, asset_updated_at: stamps, updated_at: nowIso } : v;
+          });
+        }
         const fields = { ...project, updated_at: nowIso };
         if (!existing && !fields.created_at) fields.created_at = nowIso;
         await fsPatchProject(id, fields);
