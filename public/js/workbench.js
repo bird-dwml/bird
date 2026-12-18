@@ -1678,27 +1678,16 @@ function setAnnotating(on) {
   stageWrap.classList.toggle("annotating", on);
   const origAnnoBtn = document.getElementById("origAnnoToolBtn");
   if (origAnnoBtn) {
-    const active = Boolean(on && stageId === "original");
-    origAnnoBtn.classList.toggle("on", active);
-    origAnnoBtn.setAttribute("aria-selected", active ? "true" : "false");
+    origAnnoBtn.classList.toggle("on", Boolean(on));
+    origAnnoBtn.setAttribute("aria-selected", on ? "true" : "false");
   }
   const annoBarEl = document.querySelector(".annoBar");
   const annoExitEl = document.getElementById("annoExit");
-  if (annoExitEl) annoExitEl.hidden = (stageId === "original");
+  if (annoExitEl) annoExitEl.hidden = true;
   if (annoBarEl && on) {
-    if (stageId === "original") {
-      const noteWrap = document.getElementById("origEditNoteWrap");
-      const editCard = document.getElementById("origEditCard");
-      if (editCard && noteWrap) editCard.insertBefore(annoBarEl, noteWrap);
-    } else if (stageId === "views" || assetKey === "depth" || assetKey === "silhouette") {
-      const noteWrap = document.getElementById("assetNoteWrap");
-      const actionCard = document.getElementById("assetActionCard");
-      if (actionCard && noteWrap) actionCard.insertBefore(annoBarEl, noteWrap);
-    } else {
-      const mainCard = document.getElementById("mainCard");
-      const noteField = mainCard && mainCard.querySelector(".noteField");
-      if (mainCard && noteField) mainCard.insertBefore(annoBarEl, noteField);
-    }
+    const noteWrap = document.getElementById("origEditNoteWrap");
+    const editCard = document.getElementById("origEditCard");
+    if (editCard && noteWrap) editCard.insertBefore(annoBarEl, noteWrap);
   }
   if (on) { wasPlaying = playing; playing = false; playBtn.innerHTML = ICON_PLAY; }
   else { playing = wasPlaying; playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; }
@@ -2004,6 +1993,7 @@ function syncAnimMethod() {
 }
 function setAnimMethod(m) {
   animMethod = m;
+  if (m === "rig3d" && annotating) setAnnotating(false);
   syncAnimMethod(); updateActionsLabel(); updateSummary();
   if (stageId === "animation" && assetKey === "sheet") setStatus(assetStatusText(), "ok");
 }
@@ -2547,9 +2537,17 @@ function annotateOriginal() {
 }
 const origAnnoToolBtn = document.getElementById("origAnnoToolBtn");
 if (origAnnoToolBtn) origAnnoToolBtn.onclick = () => {
-  if (annotating && stageId === "original") { setAnnotating(false); return; }
-  if (window.__cancelOrigTool) window.__cancelOrigTool();
-  annotateOriginal();
+  if (annotating) { setAnnotating(false); return; }
+  if (stageId === "original") {
+    if (window.__cancelOrigTool) window.__cancelOrigTool();
+    annotateOriginal();
+  } else if (assetType === "silhouette" || assetType === "depth") {
+    annotateAsset(assetKey);
+  } else if (assetType === "views") {
+    annotateAsset(currentViewKey());
+  } else {
+    document.getElementById("loadForEdit").click();
+  }
 };
 /* 原圖卡風格/批註與主欄位雙向同步 */
 document.getElementById("origNote").addEventListener("input", e => {

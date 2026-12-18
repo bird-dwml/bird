@@ -44,7 +44,14 @@ function syncUI(){
   syncState();
 }
 function syncState(){
-  const e=entry(), el=$("origEditState"); if(!el) return;
+  const el=$("origEditState"); if(!el) return;
+  if(typeof stageId!=="undefined"&&stageId!=="original"){
+    const st=(typeof STAGES!=="undefined"&&STAGES.find(s=>s.id===stageId));
+    el.textContent=(st?st.label:"")+(typeof assetKey!=="undefined"&&assetKey!=="original"?"・"+(typeof assetKeyLabel==="function"?assetKeyLabel(assetKey):assetKey):"");
+    el.title=el.textContent;
+    return;
+  }
+  const e=entry();
   if(!e){ el.textContent="尚無原圖"; return; }
   const m=savedMask(e);
   el.textContent=(e.role==="main"?"主圖":"參考圖")+

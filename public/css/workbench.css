@@ -2334,15 +2334,42 @@ button.outlined:hover, #trashBtn:hover, #refreshBtn:hover, #lockBtn:hover, .bran
   border-color: var(--st) !important;
 }
 
-/* 批註畫筆工具內嵌於編輯工具／目前卡片內：單行排列，點擊批註按鈕才展開 */
+/* 統一編輯區塊：所有可批註階段共用 #origEditCard，並拉高批註區填滿右側欄高度 */
+#loadForEdit, #assetAnnoEdit, #mainCard .noteField, #assetNoteWrap { display: none !important; }
+body[data-mode="edit"][data-stage="portrait"] #mainCard { display: none !important; }
+body.driveRig #mainCard .noteField, body.driveRig #origEditCard, body.driveRig .annoBar { display: none !important; }
+
+#origEditCard {
+  display: flex; flex: 1 1 auto !important; min-height: 220px;
+  flex-direction: column; gap: 9px;
+}
+body[data-stage="output"] #origEditCard,
+body[data-asset="qr"] #origEditCard { display: none !important; }
+body:not([data-stage="original"]) #origEditCard [data-orig-tool],
+body:not([data-stage="original"]) #origEditCard .origToolPanel,
+body:not([data-stage="original"]) #origEditCard #origEditRestore { display: none !important; }
+
+#origEditNoteWrap {
+  flex: 1 1 auto; min-height: 84px;
+  display: flex; flex-direction: column;
+}
+#origEditNoteWrap textarea, #origEditCard .noteField textarea {
+  flex: 1 1 auto; min-height: 68px; resize: vertical;
+}
+
+.inspector { overflow-y: auto; scrollbar-width: thin; }
+#assetActionCard, #mainCard, #editModeCard {
+  flex: none !important; overflow: visible !important;
+}
+
+/* 批註畫筆工具內嵌於編輯工具內：單行排列，點擊批註按鈕才展開 */
 .inspector .annoBar {
-  display: none; flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap;
+  display: none; flex-direction: row; align-items: center; gap: 6px; flex-wrap: nowrap;
   padding: 7px 10px; border-radius: 12px;
   background: var(--container-low); border: 1px solid var(--line);
-  box-shadow: none;
+  box-shadow: none; flex: none;
 }
 body.annotating .inspector .annoBar { display: flex; }
-body[data-stage="original"] .inspector .annoBar { flex-wrap: nowrap; }
 .inspector .annoBar .swatches { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .inspector .annoBar .swatch { width: 18px !important; height: 18px !important; min-height: 18px !important; }
 .inspector .annoBar .annoBrushLbl {
@@ -2352,18 +2379,7 @@ body[data-stage="original"] .inspector .annoBar { flex-wrap: nowrap; }
 .inspector .annoBar #brush { width: 52px; min-width: 40px; flex: 1 1 48px; max-width: 72px; }
 .inspector .annoBar button { padding: 3px 6px !important; min-height: 26px !important; font-size: 12px !important; flex: none; white-space: nowrap; }
 #annoExit[hidden] { display: none !important; }
-#origEditCard .noteField textarea { min-height: 58px; }
 
-/* 原圖階段右側欄：不留多餘空白，展開編輯工具時也不壓縮上方原圖參考卡 */
-body[data-asset="original"] .inspector {
-  overflow-y: auto; scrollbar-width: thin;
-}
-body[data-asset="original"] #assetActionCard {
-  flex: none !important; overflow: visible !important;
-}
-body[data-asset="original"] #origEditCard {
-  flex: none !important;
-}
 .origToolPanel .segmented button { min-height: 30px !important; padding: 3px 10px !important; font-size: 12.5px !important; }
 .origToolPanel input[type=range] { width: 82px !important; }
 
