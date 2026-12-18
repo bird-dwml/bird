@@ -2355,3 +2355,20 @@ body.annotating .inspector .annoBar { display: flex; }
   font-size: 12px; font-weight: 700; line-height: 1.4; white-space: nowrap;
   box-shadow: 0 4px 12px rgba(0,0,0,.18); pointer-events: none; z-index: 80;
 }
+
+/* 原圖縮圖：縮小編號與叉叉並貼齊左右上角，僅第一張顯示「主圖」 */
+.origThumb .origNum {
+  top: 2px !important; left: 2px !important;
+  min-width: 14px; height: 14px; line-height: 14px;
+  padding: 0 3.5px; font-size: 9.5px; border-radius: 5px;
+}
+.origThumb .del {
+  top: 2px !important; right: 2px !important;
+  width: 15px !important; height: 15px !important; min-height: 15px !important;
+  font-size: 11px !important; line-height: 15px !important;
+  display: grid; place-items: center;
+}
+.origThumb .role {
+  left: 2px !important; bottom: 2px !important;
+  font-size: 9px !important; padding: 2px 5px !important;
+}

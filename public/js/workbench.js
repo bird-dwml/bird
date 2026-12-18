@@ -2209,7 +2209,8 @@ function renderOrigThumbs() {
     b.className = "origThumb" + (i === origIdx ? " on" : "");
     b.dataset.origIdx = String(i);
     b.title = (i + 1) + ". " + o.label + "（" + (o.role === "main" ? "主圖" : "參考圖") + "）；可拖動調整順序";
-    b.innerHTML = '<img alt=""><span class="origNum">' + (i + 1) + '</span><span class="role">' + (o.role === "main" ? "主圖" : "參考") + "</span>";
+    b.innerHTML = '<img alt=""><span class="origNum">' + (i + 1) + '</span>' +
+      (i === 0 ? '<span class="role">主圖</span>' : "");
     b.querySelector("img").src = (o.item && o.item.thumb) || o.src;
     const up = o.item && o.item.upload;
     if (up) {
@@ -2259,8 +2260,17 @@ function renderOrigThumbs() {
             x.dataset.origIdx = String(j);
             const num = x.querySelector(".origNum");
             if (num) num.textContent = String(j + 1);
-            const role = x.querySelector(".role");
-            if (role && cur[j]) role.textContent = cur[j].role === "main" ? "主圖" : "參考";
+            let role = x.querySelector(".role");
+            if (j === 0) {
+              if (!role) {
+                role = document.createElement("span");
+                role.className = "role";
+                x.appendChild(role);
+              }
+              role.textContent = "主圖";
+            } else if (role) {
+              role.remove();
+            }
           });
         }
       }
