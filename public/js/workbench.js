@@ -102,7 +102,9 @@ function originalsMetadata() {
     }
     return it;
   });
-  return { count: items.length, items, removed: removedOriginals };
+  const removedList = (mode === "edit" && proj && Array.isArray(proj.__hiddenOriginals))
+    ? proj.__hiddenOriginals.slice(0, 50) : [];
+  return { count: items.length, items, removed: removedList, removed_count: removedOriginals };
 }
 /* ---------- 原圖背景逐張上傳（原檔不壓縮） ----------
    上傳當下即背景佇列逐張傳原檔到 inbox/（單張超約 2.8 MB binary 自動分段，
