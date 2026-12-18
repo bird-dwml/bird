@@ -275,16 +275,11 @@
         <span id="maskInfo">塗抹主體範圍</span>
       </div>
       <div class="annoBar" role="toolbar" aria-label="畫筆工具">
-        <div class="annoBarRow">
-          <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
-          <label>筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5"></label>
-        </div>
-        <div class="annoBarFoot">
-          <button id="undo" class="text small" type="button">復原</button>
-          <button id="clear" class="text small" type="button">清除</button>
-          <span class="sp"></span>
-          <button id="annoExit" class="tonal small" type="button">完成圈選</button>
-        </div>
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="畫筆顏色"></div>
+        <label class="annoBrushLbl">筆粗 <input id="brush" type="range" min="2" max="14" step="1" value="5"></label>
+        <button id="undo" class="text small" type="button">復原</button>
+        <button id="clear" class="text small" type="button">清除</button>
+        <button id="annoExit" class="tonal small" type="button">完成圈選</button>
       </div>
       <label class="field noteField" id="origEditNoteWrap"><span>批註說明（輔助說明原圖）</span>
         <textarea id="origNote" placeholder="例：紅圈是辨識特徵，請保留"></textarea>
