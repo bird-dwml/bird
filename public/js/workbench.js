@@ -2137,6 +2137,63 @@ function reorderSessionOriginals(from, to, skipRender) {
   if (!skipRender) { renderOrigThumbs(); renderTypeNav(); }
   setStatus("已調整原圖順序：第一張為主圖、其餘參考圖，送單將依此順序附上（已上傳原檔不重傳）。", "ok");
 }
+function reorderProjectOriginals(from, to, skipRender) {
+  if (!proj) return false;
+  if (!Array.isArray(proj.originals) || !proj.originals.length) {
+    if (!proj.original) return false;
+    proj.originals = [{ src: proj.original, label: "主圖", role: "main" }];
+  }
+  const hidden = proj.__hiddenOriginals || [];
+  const visibleIndices = [];
+  proj.originals.forEach((o, idx) => {
+    const src = typeof o === "string" ? o : (o.src || o.url || "");
+    if (src && !hidden.includes(src)) visibleIndices.push(idx);
+  });
+  if (from < 0 || to < 0 || from >= visibleIndices.length || to >= visibleIndices.length || from === to) return false;
+  const before = currentOriginals();
+  const selected = before[origIdx] || null;
+  const annoItem = annoOrigIdx >= 0 ? before[annoOrigIdx] : null;
+  const rawFrom = visibleIndices[from], rawTo = visibleIndices[to];
+  const [moved] = proj.originals.splice(rawFrom, 1);
+  proj.originals.splice(rawTo, 0, moved);
+  let visOrder = 0;
+  proj.originals = proj.originals.map(o => {
+    const src = typeof o === "string" ? o : (o.src || o.url || "");
+    const obj = typeof o === "string" ? { src: o } : Object.assign({}, o);
+    if (src && !hidden.includes(src)) {
+      obj.role = visOrder === 0 ? "main" : "reference";
+      if (!obj.label || /^(主圖|參考圖 \d+)$/.test(obj.label))
+        obj.label = visOrder === 0 ? "主圖" : "參考圖 " + visOrder;
+      visOrder++;
+    }
+    return obj;
+  });
+  const firstVis = proj.originals.find(o => !hidden.includes(o.src || o.url || ""));
+  if (firstVis) proj.original = firstVis.src || firstVis.url || proj.original;
+  const after = currentOriginals();
+  if (selected) {
+    const ni = after.findIndex(o => o.baseSrc === selected.baseSrc && o.src === selected.src);
+    if (ni >= 0) origIdx = ni;
+  }
+  if (annoItem) {
+    const ni = after.findIndex(o => o.baseSrc === annoItem.baseSrc && o.src === annoItem.src);
+    if (ni >= 0) annoOrigIdx = ni;
+  }
+  if (!skipRender) { renderOrigThumbs(); renderTypeNav(); }
+  setStatus("已調整原圖順序：第 1 張為主圖、其餘參考圖。", "ok");
+  return true;
+}
+function reorderAnyOriginal(from, to, skipRender) {
+  if (from === to) return false;
+  if (mode === "new") { reorderSessionOriginals(from, to, skipRender); return true; }
+  const projLen = projectOriginals(proj).length;
+  if (from < projLen && to < projLen) return reorderProjectOriginals(from, to, skipRender);
+  if (from >= projLen && to >= projLen) {
+    reorderSessionOriginals(from - projLen, to - projLen, skipRender);
+    return true;
+  }
+  return false;
+}
 function renderOrigThumbs() {
   const box = document.getElementById("origThumbs");
   if (!box) return;
@@ -2150,8 +2207,9 @@ function renderOrigThumbs() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "origThumb" + (i === origIdx ? " on" : "");
-    b.title = o.label + "（" + (o.role === "main" ? "主圖" : "參考圖") + "）";
-    b.innerHTML = '<img alt=""><span class="role">' + (o.role === "main" ? "主圖" : "參考") + "</span>";
+    b.dataset.origIdx = String(i);
+    b.title = (i + 1) + ". " + o.label + "（" + (o.role === "main" ? "主圖" : "參考圖") + "）；可拖動調整順序";
+    b.innerHTML = '<img alt=""><span class="origNum">' + (i + 1) + '</span><span class="role">' + (o.role === "main" ? "主圖" : "參考") + "</span>";
     b.querySelector("img").src = (o.item && o.item.thumb) || o.src;
     const up = o.item && o.item.upload;
     if (up) {
@@ -2171,90 +2229,57 @@ function renderOrigThumbs() {
       b.appendChild(badge);
     }
     b.onclick = () => { if (!b.dataset.justDragged) selectOriginal(i); };
-    const sIdx = o.item ? sessionIndexOf(i) : -1;
-    if (o.item && sIdx >= 0) {
-      b.draggable = true;
-      b.title += "；可拖拉調整順序（第一張主圖）";
-      b.addEventListener("dragstart", e => {
-        dragSessionIdx = sIdx;
+    /* 滑鼠／觸控拖動調整順序（支援已上傳專案原圖與新上傳原圖） */
+    let pStart = null;
+    b.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || e.target.closest(".del,.upBadge")) return;
+      pStart = { x: e.clientX, y: e.clientY, idx: Number(b.dataset.origIdx), active: false };
+    });
+    b.addEventListener("pointermove", e => {
+      if (!pStart) return;
+      if (!pStart.active && Math.hypot(e.clientX - pStart.x, e.clientY - pStart.y) > 8) {
+        pStart.active = true;
         b.classList.add("dragging");
-        if (e.dataTransfer) {
-          e.dataTransfer.effectAllowed = "move";
-          try { e.dataTransfer.setData("text/plain", String(sIdx)); } catch (err) {}
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (!pStart.active) return;
+      e.preventDefault();
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const over = el && el.closest ? el.closest(".origThumb") : null;
+      if (over && over !== b && over.dataset.origIdx !== undefined) {
+        const to = Number(over.dataset.origIdx);
+        const from = pStart.idx;
+        if (to !== from && reorderAnyOriginal(from, to, true)) {
+          pStart.idx = to;
+          const box2 = document.getElementById("origThumbs");
+          box2.insertBefore(b, to > from ? over.nextSibling : over);
+          const all = [...box2.querySelectorAll(".origThumb")];
+          const cur = currentOriginals();
+          all.forEach((x, j) => {
+            x.dataset.origIdx = String(j);
+            const num = x.querySelector(".origNum");
+            if (num) num.textContent = String(j + 1);
+            const role = x.querySelector(".role");
+            if (role && cur[j]) role.textContent = cur[j].role === "main" ? "主圖" : "參考";
+          });
         }
-      });
-      b.addEventListener("dragend", () => {
-        dragSessionIdx = -1;
+      }
+    });
+    const pEnd = () => {
+      if (pStart && pStart.active) {
+        b.dataset.justDragged = "1";
+        setTimeout(() => { delete b.dataset.justDragged; }, 250);
         document.querySelectorAll(".origThumb").forEach(x =>
           x.classList.remove("dragging", "dragOver"));
-      });
-      b.addEventListener("dragover", e => {
-        if (dragSessionIdx < 0 || dragSessionIdx === sIdx) return;
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-        b.classList.add("dragOver");
-      });
-      b.addEventListener("dragleave", () => b.classList.remove("dragOver"));
-      b.addEventListener("drop", e => {
-        e.preventDefault();
-        b.classList.remove("dragOver");
-        if (dragSessionIdx >= 0) reorderSessionOriginals(dragSessionIdx, sIdx);
-        dragSessionIdx = -1;
-      });
-      /* 觸控/滑鼠 pointer 拖拉：水平移動超過門檻即時換位 */
-      let pStart = null;
-      b.addEventListener("pointerdown", e => {
-        if (e.target.closest(".del,.upBadge")) return;
-        pStart = { x: e.clientX, y: e.clientY, idx: sIdx, active: false };
-      });
-      b.addEventListener("pointermove", e => {
-        if (!pStart) return;
-        if (!pStart.active && Math.abs(e.clientX - pStart.x) > 12 &&
-            Math.abs(e.clientX - pStart.x) > Math.abs(e.clientY - pStart.y)) {
-          pStart.active = true;
-          b.classList.add("dragging");
-          try { b.setPointerCapture(e.pointerId); } catch (err) {}
-        }
-        if (!pStart.active) return;
-        e.preventDefault();
-        const el = document.elementFromPoint(e.clientX, e.clientY);
-        const over = el && el.closest ? el.closest(".origThumb") : null;
-        if (over && over !== b && over.dataset.sessionIdx !== undefined) {
-          const to = +over.dataset.sessionIdx;
-          const from = pStart.idx;
-          if (to !== from) {
-            reorderSessionOriginals(from, to, true);
-            pStart.idx = to;
-            const box2 = document.getElementById("origThumbs");
-            box2.insertBefore(b, to > from ? over.nextSibling : over);
-            /* 即時更新 session 序號與主圖/參考標籤，不重繪以免中斷拖拉 */
-            const sess = [...box2.querySelectorAll(".origThumb[data-session-idx]")];
-            sess.forEach((x, j) => {
-              x.dataset.sessionIdx = j;
-              const role = x.querySelector(".role");
-              if (role) role.textContent =
-                sessionOriginals[j] && sessionOriginals[j].role === "main" ? "主圖" : "參考";
-            });
-          }
-        }
-      });
-      const pEnd = () => {
-        if (pStart && pStart.active) {
-          b.dataset.justDragged = "1";
-          setTimeout(() => { delete b.dataset.justDragged; }, 250);
-          document.querySelectorAll(".origThumb").forEach(x =>
-            x.classList.remove("dragging", "dragOver"));
-          renderOrigThumbs();
-        }
-        pStart = null;
-      };
-      b.addEventListener("pointerup", pEnd);
-      b.addEventListener("pointercancel", pEnd);
-      b.dataset.sessionIdx = sIdx;
-    }
+        renderOrigThumbs();
+      }
+      pStart = null;
+    };
+    b.addEventListener("pointerup", pEnd);
+    b.addEventListener("pointercancel", pEnd);
     const del = document.createElement("span");
     del.className = "del"; del.textContent = "×"; del.title = "刪除這張";
-    del.onclick = ev => { ev.stopPropagation(); deleteOriginal(i); };
+    del.onclick = ev => { ev.stopPropagation(); deleteOriginal(Number(b.dataset.origIdx)); };
     b.appendChild(del);
     box.appendChild(b);
   });
@@ -2276,10 +2301,35 @@ function updateThumbArrows() {
   document.getElementById("thumbNext").disabled =
     box.scrollLeft + box.clientWidth >= box.scrollWidth - 2;
 }
-document.getElementById("thumbPrev").onclick = () =>
+let thumbScrollRaf = 0;
+function startThumbAutoScroll(dir) {
+  stopThumbAutoScroll();
+  const box = document.getElementById("origThumbs");
+  if (!box) return;
+  const step = () => {
+    box.scrollLeft += dir * 5;
+    updateThumbArrows();
+    const atEdge = dir < 0 ? box.scrollLeft <= 0 : box.scrollLeft + box.clientWidth >= box.scrollWidth - 1;
+    if (!atEdge) thumbScrollRaf = requestAnimationFrame(step);
+    else thumbScrollRaf = 0;
+  };
+  thumbScrollRaf = requestAnimationFrame(step);
+}
+function stopThumbAutoScroll() {
+  if (thumbScrollRaf) { cancelAnimationFrame(thumbScrollRaf); thumbScrollRaf = 0; }
+}
+const thumbPrevBtn = document.getElementById("thumbPrev");
+const thumbNextBtn = document.getElementById("thumbNext");
+thumbPrevBtn.onclick = () =>
   document.getElementById("origThumbs").scrollBy({ left: -160, behavior: "smooth" });
-document.getElementById("thumbNext").onclick = () =>
+thumbNextBtn.onclick = () =>
   document.getElementById("origThumbs").scrollBy({ left: 160, behavior: "smooth" });
+thumbPrevBtn.addEventListener("mouseenter", () => startThumbAutoScroll(-1));
+thumbPrevBtn.addEventListener("mouseleave", stopThumbAutoScroll);
+thumbPrevBtn.addEventListener("blur", stopThumbAutoScroll);
+thumbNextBtn.addEventListener("mouseenter", () => startThumbAutoScroll(1));
+thumbNextBtn.addEventListener("mouseleave", stopThumbAutoScroll);
+thumbNextBtn.addEventListener("blur", stopThumbAutoScroll);
 document.getElementById("origThumbs").addEventListener("scroll", updateThumbArrows);
 window.addEventListener("resize", updateThumbArrows);
 function selectOriginal(i) {

@@ -510,10 +510,11 @@ body[data-mode="new"] #actionSel{display:none !important}
 #origThumbs{display:flex;gap:7px;align-items:stretch;flex:1 1 auto;min-width:0;overflow-x:auto;padding:2px;scrollbar-width:none;scroll-behavior:smooth}
 #origThumbs::-webkit-scrollbar{display:none}
 #origThumbs.show{display:flex}
-.origThumb{position:relative;flex:1 0 58px;max-width:150px;height:42px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--md-sys-color-surface-container);box-shadow:var(--shadow-1)}
-.origThumb img{width:100%;height:100%;object-fit:cover;display:block}
+.origThumb{position:relative;flex:1 0 58px;max-width:150px;height:42px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--md-sys-color-surface-container);box-shadow:var(--shadow-1);cursor:grab;touch-action:pan-y}
+.origThumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .origThumb.on{border-color:var(--md-sys-color-primary)}
-.origThumb .role{position:absolute;left:3px;bottom:3px;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(20,35,28,.78);color:var(--white)}
+.origThumb .origNum{position:absolute;top:3px;left:3px;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:rgba(20,35,28,.82);color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center;pointer-events:none}
+.origThumb .role{position:absolute;left:3px;bottom:3px;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(20,35,28,.78);color:var(--white);pointer-events:none}
 .origThumb .del{position:absolute;top:2px;right:2px;width:18px;height:18px;min-height:18px;padding:0;border-radius:50%;background:rgba(20,35,28,.78);color:var(--white);font-size:12px;line-height:1}
 .origThumb .upBadge{position:absolute;right:3px;bottom:3px;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(20,35,28,.78);color:#fff;white-space:nowrap}
 .origThumb .upBadge.done{background:rgba(24,110,66,.9)}
