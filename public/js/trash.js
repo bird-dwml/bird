@@ -469,6 +469,77 @@ function openStyleDelete(cfg,matrix){
   const boxEl=$("deleteModal").querySelector(".delBox");if(boxEl)boxEl.scrollTop=0;
   setTimeout(()=>$("deleteCancel").focus({preventScroll:true}),50);
 }
+let pendingOrigDelete=false;
+async function runOriginalBatchDelete(){
+  const picked=[...document.querySelectorAll(".deleteOrigCb:checked")]
+    .map(c=>Number(c.value)).filter(n=>Number.isInteger(n)&&n>=0)
+    .sort((a,b)=>b-a);
+  if(!picked.length)return;
+  pendingOrigDelete=false;$("deleteModal").classList.remove("open");
+  $("deleteStyles").className="delStyles";
+  const origs=currentOriginals();
+  let ok=0;
+  for(const idx of picked){
+    const target=origs[idx];if(!target)continue;
+    const one={
+      kind:"asset",project:proj.name,scope:"original",stage:"original",asset:"original",
+      original_index:idx,
+      original_label:target.label||"",
+      original_src_fingerprint:srcFingerprint(target.baseSrc||target.src||""),
+      label:"原圖（"+proj.name+" 第 "+(idx+1)+" 張）",
+      variant_style:selectedStyleId("original"),
+      apply:()=>{deleteOriginal(idx);}
+    };
+    if(await softDelete(one,true))ok++;else break;
+  }
+  if(ok){
+    showTrashToast("原圖・"+ok+" 張");
+    setStatus("已移至回收筒："+ok+" 張原圖，未勾選保留，可在頂欄回收筒還原。","ok");
+  }
+}
+function openOriginalBatchDelete(){
+  const origs=currentOriginals();
+  if(!origs.length){setStatus("此階段尚無原圖可刪。","err");return;}
+  pendingStyleCfg=null;pending=null;permArmed=false;pendingOrigDelete=true;
+  $("deleteTitle").textContent="刪除原圖";
+  $("deleteTitle").style.color="var(--title)";
+  $("deleteWarn").innerHTML="原圖為所有風格共用，請勾選要移至回收筒的原圖（可還原，永久刪除才真刪）。";
+  const box=$("deleteStyles");box.className="delStyles open";box.innerHTML="";
+  const cbs=()=>[...box.querySelectorAll(".deleteOrigCb")];
+  const sync=()=>{
+    const n=cbs().filter(c=>c.checked).length;
+    const btn=$("deleteConfirm");
+    btn.disabled=!n;
+    btn.textContent=n?("移至回收筒（"+n+" 張）"):"移至回收筒";
+  };
+  if(origs.length>1){
+    const quick=document.createElement("div");quick.className="delQuick";
+    const mkQuick=(label,fn)=>{const b=document.createElement("button");b.type="button";
+      b.textContent=label;b.onclick=()=>{fn();sync();};quick.appendChild(b);};
+    mkQuick("只選目前這張",()=>cbs().forEach(c=>c.checked=Number(c.value)===origIdx));
+    mkQuick("全選",()=>cbs().forEach(c=>c.checked=true));
+    mkQuick("全不選",()=>cbs().forEach(c=>c.checked=false));
+    box.appendChild(quick);
+  }
+  const grid=document.createElement("div");grid.className="delOrigGrid";
+  origs.forEach((o,i)=>{
+    const lab=document.createElement("label");lab.className="delOrigChip";
+    const cb=document.createElement("input");cb.type="checkbox";
+    cb.className="deleteOrigCb";cb.value=String(i);
+    cb.checked=i===origIdx;cb.onchange=sync;
+    const imgEl=document.createElement("img");
+    imgEl.src=o.src;imgEl.alt=o.label||("原圖 "+(i+1));imgEl.loading="lazy";
+    const txt=document.createElement("span");
+    txt.textContent=(i===0?"主圖":"參考 "+(i+1));
+    lab.appendChild(cb);lab.appendChild(imgEl);lab.appendChild(txt);
+    grid.appendChild(lab);
+  });
+  box.appendChild(grid);
+  sync();
+  $("deleteModal").classList.add("open");
+  const boxEl=$("deleteModal").querySelector(".delBox");if(boxEl)boxEl.scrollTop=0;
+  setTimeout(()=>$("deleteCancel").focus({preventScroll:true}),50);
+}
 async function runStyleDelete(){
   const cfg=pendingStyleCfg;if(!cfg)return;
   const picked=[...document.querySelectorAll(".deleteCellCb:checked")]
@@ -514,10 +585,11 @@ function openConfirm(cfg){
 }
 $("deleteCloseX").onclick=()=>$("deleteCancel").click();
 $("deleteCancel").onclick=()=>{$("deleteModal").classList.remove("open");
-  pending=null;pendingStyleCfg=null;permArmed=false;
+  pending=null;pendingStyleCfg=null;pendingOrigDelete=false;permArmed=false;
   $("deleteStyles").className="delStyles";};
 $("deleteModal").addEventListener("click",e=>{if(e.target.id==="deleteModal")$("deleteCancel").click();});
 $("deleteConfirm").onclick=async()=>{
+  if(pendingOrigDelete){await runOriginalBatchDelete();return;}
   if(pendingStyleCfg){await runStyleDelete();return;}
   if(!pending)return;
   const btn=$("deleteConfirm");
@@ -554,7 +626,7 @@ $("deleteProjectBtn").onclick=()=>{
       
     }});
 };
-/* 各階段刪除產出：流程列三點選單 */
+/* 各階段刪除產出：直接開啟細項勾選彈窗 */
 function baseCfg(scope,stage,asset,label,warn,cascadeOptions){
   return {kind:"asset",project:proj.name,scope,stage,asset,
     pose:stage==="views"?viewPose:undefined,label,
@@ -563,99 +635,30 @@ function baseCfg(scope,stage,asset,label,warn,cascadeOptions){
       if(scope==="variant"&&item.cascade&&item.variant_style===selectedStyleId(stage)){pendingStyleId=item.variant_style;}
       rerenderAll();}};
 }
-function stageDeleteItems(stage){
-  const items=[];
-  if(mode!=="edit"||!proj||hiddenProjects().has(proj.name))return items;
-  const style=styleLabelSafe(selectedStyleId());
-  const add=(label,cfg)=>items.push({label,cfg});
-  if(stage==="original"){
-    if(currentOriginals().length)add("刪除目前原圖",{
-      kind:"asset",project:proj.name,scope:"original",stage:"original",asset:"original",
-      original_index:origIdx,
-      original_label:(currentOriginals()[origIdx]||{}).label||"",
-      original_src_fingerprint:srcFingerprint((currentOriginals()[origIdx]||{}).baseSrc||(currentOriginals()[origIdx]||{}).src||""),
-      label:"原圖（"+proj.name+" 第 "+(origIdx+1)+" 張）",variant_style:selectedStyleId(stage),
-      confirmWord:"刪除",
-      warn:"將把目前這張原圖移至回收筒，可還原；永久刪除才真刪原圖檔。",
-      apply:()=>{deleteOriginal(origIdx);}});
-  }else if(stage==="portrait"){
-    if(anyAsset({scope:"asset",asset:"silhouette"}))add("刪除剪影",baseCfg("asset","portrait","silhouette",
-      "剪影 SVG（"+proj.name+"・"+style+"）","只把剪影 SVG 移至回收筒，立繪保留；可還原，永久刪除才真刪。"));
-    if(anyAsset({scope:"asset",asset:"depth"}))add("刪除深度圖",baseCfg("asset","portrait","depth",
-      "深度灰階圖（"+proj.name+"・"+style+"）","只把深度灰階圖移至回收筒，立繪保留；可還原，永久刪除才真刪。"));
-    if(anyAsset({scope:"variant",asset:"portrait"}))add("刪除立繪變體",baseCfg("variant","portrait","portrait",
-      "立繪變體（"+proj.name+"・"+style+"）",
-      "將把「"+style+"」立繪變體移至回收筒，可還原。請選連帶範圍：",
-      [{cascade:true,label:"連帶全刪（預設）：此風格的剪影、深度圖、視圖與其衍生、動畫與 QR 一併移至回收筒"},
-       {cascade:false,label:"只刪立繪本體：保留下游資產（標示孤兒，之後可還原立繪或再刪下游）"}]));
+window.__openStageMenu=(stage)=>{
+  if(mode!=="edit"||!proj||hiddenProjects().has(proj.name)){
+    setStatus("請先選擇既有專案再刪除產出。","err");return;
+  }
+  if(stage==="original"){openOriginalBatchDelete();return;}
+  const style=styleLabelSafe(selectedStyleId(stage));
+  let cfg=null;
+  if(stage==="portrait"){
+    cfg=baseCfg("variant","portrait","portrait","立繪階段（"+proj.name+"・"+style+"）","");
   }else if(stage==="views"){
-    const f=viewFaces().find(x=>x.side===viewSide)||viewFaces()[0];
-    const face=viewFaceKey(f.side);
-    if(anyAsset({scope:"asset",asset:face}))
-      add("刪除目前面（"+f.label+"，含剪影/深度）",baseCfg("asset","views",face,
-        assetKeyLabel(face)+"（"+proj.name+"・"+style+"）",
-        "將把"+f.label+"移至回收筒，可還原。",
-        [{cascade:true,label:"連帶刪除此面剪影與深度圖（預設）"}]));
-    if(anyAsset({scope:"views",asset:"views"}))
-      add("刪除視圖整組／選擇範圍…",baseCfg("views","views","views",
-        "視圖整組（"+proj.name+"・"+style+"）",
-        "將把視圖移至回收筒，可還原。",
-        [{cascade:true,label:"連帶刪除每面剪影與深度圖（預設）"}]));
+    cfg=baseCfg("views","views","views","視圖階段（"+proj.name+"・"+style+"）","");
   }else if(stage==="animation"){
-    if(anyAsset({scope:"asset",asset:"sheet"}))add("刪除抽幀動畫（連帶 QR）",baseCfg("animation","animation","sheet",
-      "抽幀動畫（"+proj.name+"・"+style+"）","將把抽幀動畫移至回收筒，可還原。請選連帶範圍：",
-      [{cascade:true,label:"連帶刪除 QR 觀看頁（預設）"},
-       {cascade:false,label:"只刪動畫，保留 QR 頁（標示孤兒）"}]));
-    if(anyAsset({scope:"asset",asset:"rig"}))add("刪除綁骨 3D",baseCfg("asset","animation","rig",
-      "綁骨 3D（"+proj.name+"・"+style+"）","只把綁骨 3D 模型移至回收筒，抽幀動畫與 QR 保留；可還原。"));
-    if(anyAsset({scope:"asset",asset:"qr"}))add("刪除 QR 觀看頁",baseCfg("asset","animation","qr",
-      "QR 觀看頁（"+proj.name+"・"+style+"）","只把 QR 觀看頁移至回收筒，動畫保留；可還原。"));
+    cfg=baseCfg("animation","animation","sheet","動畫階段（"+proj.name+"・"+style+"）","");
+  }else{
+    setStatus("輸出檢核階段無產出可刪。","err");return;
   }
-  return items;
-}
-/* 三點選單 */
-const stageMenu=document.createElement("div");
-stageMenu.id="stageMenu";stageMenu.setAttribute("role","menu");
-document.body.appendChild(stageMenu);
-let menuAnchor=null;
-function closeStageMenu(){
-  stageMenu.classList.remove("open");
-  if(menuAnchor)menuAnchor.setAttribute("aria-expanded","false");
-  menuAnchor=null;
-}
-window.__openStageMenu=(stage,label,anchor)=>{
-  if(menuAnchor===anchor&&stageMenu.classList.contains("open")){closeStageMenu();return;}
-  closeStageMenu();menuAnchor=anchor;
-  anchor.setAttribute("aria-expanded","true");
-  stageMenu.innerHTML="";
-  const head=document.createElement("div");head.className="mHead";
-  head.textContent=label+"・刪除產出（移至回收筒）";stageMenu.appendChild(head);
-  const items=stageDeleteItems(stage);
-  if(!items.length){
-    const b=document.createElement("button");b.type="button";b.disabled=true;
-    b.textContent=stage==="output"?"輸出檢核無產出可刪":"此階段尚無產出可刪";
-    stageMenu.appendChild(b);
+  const matrix=deleteMatrixCells(cfg);
+  if(!matrix.cells.length){
+    const stageLabel=(STAGES.find(x=>x.id===stage)||{}).label||stage;
+    setStatus(stageLabel+"階段尚無產出可刪。","err");return;
   }
-  items.forEach(({label:lb,cfg})=>{
-    const b=document.createElement("button");b.type="button";
-    b.setAttribute("role","menuitem");b.textContent=lb;
-    b.onclick=()=>{closeStageMenu();openConfirm(cfg);};
-    stageMenu.appendChild(b);
-  });
-  stageMenu.classList.add("open");
-  const r=anchor.getBoundingClientRect(),mw=stageMenu.offsetWidth,mh=stageMenu.offsetHeight;
-  let x=Math.min(r.right-mw,innerWidth-mw-10);x=Math.max(10,x);
-  let y=r.bottom+6;
-  if(y+mh>innerHeight-10)y=Math.max(10,r.top-mh-6);
-  stageMenu.style.left=x+"px";stageMenu.style.top=y+"px";
+  openStyleDelete(cfg,matrix);
 };
-document.addEventListener("click",e=>{
-  if(stageMenu.classList.contains("open")&&
-     !stageMenu.contains(e.target)&&!(menuAnchor&&menuAnchor.contains(e.target)))closeStageMenu();
-});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeStageMenu();});
-addEventListener("resize",closeStageMenu);
-addEventListener("scroll",e=>{if(stageMenu.classList.contains("open")&&!stageMenu.contains(e.target))closeStageMenu();},true);
+function closeStageMenu(){}
 /* 原圖縮圖 × 補確認（攔截原 onclick） */
 document.addEventListener("click",e=>{
   const del=e.target.closest&&e.target.closest(".origThumb .del");

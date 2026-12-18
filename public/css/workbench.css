@@ -1527,6 +1527,11 @@ button.dangerBtn:hover{background:#fbe3df}
 .delChip input{width:17px;height:17px;accent-color:#b3261e;cursor:pointer;margin:0}
 .delChip:has(input:checked){border-color:#b3261e;background:#fdf0ee;color:#9c1f16;font-weight:700}
 .delChip:has(input:disabled){opacity:.55;cursor:default}
+.delOrigGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:4px}
+.delOrigChip{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px;border:1.5px solid var(--line);border-radius:12px;background:var(--card-hi);cursor:pointer;font-size:12px;color:var(--ink-soft);user-select:none;position:relative}
+.delOrigChip img{width:100%;height:60px;object-fit:cover;border-radius:7px;background:var(--container-low)}
+.delOrigChip input{position:absolute;top:10px;left:10px;width:16px;height:16px;accent-color:#b3261e;cursor:pointer;margin:0}
+.delOrigChip:has(input:checked){border-color:#b3261e;background:#fdf0ee;color:#9c1f16;font-weight:700}
 .trashBulk{display:flex;gap:8px;align-items:center;margin:12px 0 2px}
 .trashBulk span{flex:1;color:var(--ink-soft);font-size:13px}
 .trashItem .dangerBtn.armed{background:#b3261e;color:#fff;border-color:#b3261e}
@@ -2283,4 +2288,31 @@ button.outlined:hover, #trashBtn:hover, #refreshBtn:hover, #lockBtn:hover, .bran
   border-color: var(--st) !important;
   border-left-color: color-mix(in srgb, var(--st) 55%, var(--line)) !important;
   color: var(--st-deep) !important;
+}
+
+/* 想要的動作：精簡勾選方塊，縮小字級讓 6 個動作單行顯示 */
+#actionChecks.checks {
+  display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center;
+}
+#actionChecks.checks label {
+  min-height: 26px !important; padding: 2px 6px !important;
+  border-radius: 7px !important; border: 1px solid transparent !important;
+  background: transparent !important; color: var(--ink-soft) !important;
+  font-size: 12px !important; font-weight: 500 !important;
+  display: inline-flex; align-items: center; gap: 4px;
+  white-space: nowrap; box-shadow: none !important;
+}
+#actionChecks.checks label::before { display: none !important; content: none !important; }
+#actionChecks.checks label:hover {
+  background: var(--container-low) !important; color: var(--ink) !important;
+}
+#actionChecks.checks label:has(input:checked) {
+  background: var(--mint-soft) !important; color: var(--forest-deep) !important;
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent) !important;
+  font-weight: 700 !important;
+}
+#actionChecks.checks input[type="checkbox"] {
+  position: static !important; opacity: 1 !important;
+  width: 13px !important; height: 13px !important; min-height: 13px !important;
+  margin: 0 !important; accent-color: var(--accent); cursor: pointer;
 }
