@@ -28,9 +28,7 @@
   </div>
   <span class="sp"></span>
   <div class="headControls">
-    <label class="headField"><span>專案</span>
-      <button type="button" id="refreshBtn" aria-label="強制刷新（清快取重新載入最新版）" title="強制刷新：清快取重新載入最新版（不清除批註草稿與登入）"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
-      <select id="projectSel" aria-label="已完成專案"></select></label>
+    <button type="button" id="refreshBtn" aria-label="強制刷新（清快取重新載入最新版）" title="強制刷新：清快取重新載入最新版（不清除批註草稿與登入）"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
 
     <button type="button" id="trashBtn" aria-label="回收筒（已刪除項目，可還原）" title="回收筒（已刪除項目，可還原）"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 5.2 4h13.6L21 9.5"/><path d="M3 9.5h18V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 4.6-1.6M14.5 17.5a2.8 2.8 0 0 1-4.6 1.6"/><path d="M14.3 9.6v2.6h-2.6M9.7 21.4v-2.6h2.6"/></svg><span class="trashBtnLabel">回收筒</span><span id="trashCount"></span></button>
     <button type="button" id="newBtn" class="filled">新製作</button>
@@ -42,9 +40,7 @@
   <!-- 第一欄（2）：商品清單 -->
   <nav class="card typeNav" aria-label="製作工作流">
     <div class="cardHead flowHead">
-      <h2 id="flowTitle">製作流程</h2>
-      <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="製作流程" data-body="一條流水線：原圖 → 立繪（定稿同時自動衍生剪影 SVG 與深度灰階圖）→ 視圖（合翅三面／展翅五方向，每面再自動衍生剪影與深度圖）→ 動畫 → 商品輸出檢核。階段 1–4 各自獨立選擇風格、互不影響，每個風格各自一組資產；某階段所選風格還沒有立繪時，該階段預覽為未製作，先在立繪階段以該風格製作。商品輸出是檢核表，缺項點了跳回對應階段補。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
-      <span class="sp"></span>
+      <select id="projectSel" aria-label="切換專案"></select>
       <button type="button" id="deleteProjectBtn" aria-label="刪除目前專案（移至回收筒）" title="刪除目前專案（移至回收筒）"><span class="delProjLabel">刪除專案</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="工作流階段"></div>
@@ -58,7 +54,7 @@
         <div id="themeMenu" role="menu" aria-label="主題風格"></div>
       </span>
       <span id="verTag" title="部署版本（commit）"></span>
-      <button type="button" class="infoBtn" aria-label="使用流程說明" aria-expanded="false" data-title="使用流程" data-body="原圖 → 立繪 → 視圖 → 動畫 → 商品輸出，五階段各自獨立選風格。新動物先上傳原圖送「製作立繪」；立繪完成後依序產製視圖與動畫，最後在商品輸出檢核下載。點「主題」可換配色，頂欄回收筒可還原刪除。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="製作流程說明" aria-expanded="false" data-title="製作流程" data-body="• 流程：原圖 → 立繪 → 視圖 → 動畫 → 商品輸出&#10;• 風格：各階段獨立選風格；缺立繪時先於立繪頁製作&#10;• 衍生：立繪與視圖定稿後自動產生剪影與深度圖&#10;• 檢核：商品輸出可預覽下載，缺項點「去製作」跳回補齊&#10;• 工具：下方「主題」換配色；頂欄「回收筒」可還原刪除"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
     </div>
   </nav>
 
@@ -150,7 +146,7 @@
       <div class="cardHead">
         <span class="step" data-stepnum>1</span>
         <h2 data-mode-show="edit">編輯模式</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="第一步" data-body="選已完成專案與需求類型；按下方批註卡標題旁的「批註編輯」，把立繪載入左側舞台圈選。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="編輯模式" data-body="• 依批註修改：點「批註編輯」在舞台圈選並填寫修改說明&#10;• 換風格重製：挑選目標風格（○ 未製作）後送出製作"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       </div>
       <label class="field reqRow" data-mode-show="edit"><span>需求類型</span>
         <select id="reqType">
@@ -168,7 +164,7 @@
         <span class="step" id="stepMain" data-stepnum>2</span>
         <h2 data-mode-show="new">名稱與風格</h2>
         <h2 data-mode-show="edit" id="mainCardTitleEdit">批註說明</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="名稱與風格／批註與動作" data-body="新製作：填動物名、選立繪風格，可在批註說明補充特徵重點；第一步只製作立繪，動作到動畫階段才選。編輯既有：在左側舞台圈選後，於批註說明寫圈選處要怎麼改；選「換風格重製」時在這裡挑新風格（立繪階段右欄風格下拉），寫批註後按「送出製作」。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="批註與製作" data-body="• 新製作：填動物名與風格，第一步先產製立繪&#10;• 編輯既有：點「批註編輯」圈選，填寫修改說明或動作&#10;• 動畫階段：可選「影片抽幀」或「外部 3D 綁骨」"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
         <button id="loadForEdit" class="tonal small" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           <span id="loadForEditLabel">批註編輯・立繪</span>
@@ -194,7 +190,7 @@
         <div id="modelUpload" hidden>
           <div class="driveFolderRow">
             <button type="button" id="driveFolderOpen" class="tonal">開啟我的 Google Drive 資料夾</button>
-            <button type="button" class="infoBtn" aria-label="開啟 Drive 資料夾說明" aria-expanded="false" data-title="外部 3D 綁骨" data-body="把 GLB / FBX 模型上傳進資料夾，回來寫批註、勾動作後按「送出製作」；送出時會檢查資料夾是否有新增模型，沒有新增不會建單。製作端下載校驗後刪除原始檔，製作單不附連結。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+            <button type="button" class="infoBtn" aria-label="開啟 Drive 資料夾說明" aria-expanded="false" data-title="外部 3D 綁骨" data-body="1. 上傳 GLB／FBX 模型至 Google Drive 資料夾&#10;2. 回到本頁填寫批註與動作後按「送出製作」&#10;• 送出時檢查新檔；製作端校驗下載後自動刪除原檔"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
           </div>
           <span id="driveLinkHint" hidden></span>
         </div>
@@ -212,7 +208,7 @@
       <div class="cardHead">
         <span class="step" data-stepnum>2</span>
         <h2>商品輸出檢核</h2>
-        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品資產管線" data-body="一張鳥圖轉文創商品所需的資產：各風格立繪與剪影 SVG（雷切／3D 列印底板）、黑白深度灰階圖（UV 印刷立體浮雕）、視圖（合翅正／背／側、展翅五方向，生成 3D 模型）、動畫與 QR 觀看頁。已有資產可預覽下載，未製作的資產切到該頁籤後按右下「送出製作」送出產製單。動畫有影片抽幀與外部 3D 綁骨兩種製作方式，3D 綁骨完成後 QR 觀看頁播放 3D 動畫。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="說明" aria-expanded="false" data-title="商品輸出檢核" data-body="• 依目前風格檢查立繪、剪影、深度圖、視圖與動畫&#10;• 已備齊：點擊項目可直接預覽或下載&#10;• 缺項：點「去製作」跳回對應階段補齊"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       </div>
             <label class="field outputStyleField"><span>目前風格</span>
               <select class="styleStageSel" data-style-stage="output" aria-label="商品輸出檢核風格" title="商品輸出獨立風格（● 已有、○ 尚未製作）：依此風格計算備齊狀態"></select>
@@ -256,7 +252,7 @@
         <span class="step" data-stepnum>2</span>
         <h2>編輯工具</h2>
         <span class="editState" id="origEditState">目前原圖</span>
-        <button type="button" class="infoBtn" aria-label="編輯工具說明" aria-expanded="false" data-title="原圖編輯工具" data-body="裁切、旋轉或畫筆圈選主體後按「套用」：產生新圖取代目前原圖並在背景上傳，原檔保留可還原，主圖／參考順序不變。主體遮罩會隨製作單一併附上，說明主體範圍。未套用可按取消。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+        <button type="button" class="infoBtn" aria-label="編輯工具說明" aria-expanded="false" data-title="原圖編輯工具" data-body="• 裁切／旋轉：調整構圖後按「套用」取代目前預覽&#10;• 圈選主體：塗抹主體遮罩，隨製作單一併附上&#10;• 原檔保留可隨時「還原原圖」，未套用可按取消"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       </div>
       <div class="segmented origToolSeg" role="tablist" aria-label="選擇編輯工具">
         <button type="button" data-orig-tool="crop" role="tab" aria-selected="false">裁切</button>
@@ -297,7 +293,7 @@
 
     <div class="submitBar">
       <span class="step" id="stepSubmit" data-stepnum>3</span><span class="submitStepLabel">輸出</span>
-      <button type="button" class="infoBtn" id="submitInfo" aria-label="送出說明" aria-expanded="false" data-title="送出製作" data-body="確認圈選、批註說明與選項後，按「送出製作」建立製作單；完成後會更新到專案清單。「下載標註圖」可先把圈選圖存到本機。"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+      <button type="button" class="infoBtn" id="submitInfo" aria-label="送出說明" aria-expanded="false" data-title="送出製作" data-body="• 送出製作：依圈選與批註建立製作單&#10;• 下載標註圖：將圈選後的圖片存到本機"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
       <div class="grow"><div id="status">尚未送出。</div></div>
       <button id="download" class="outlined">下載標註圖</button>
       <button id="submit" class="filled">

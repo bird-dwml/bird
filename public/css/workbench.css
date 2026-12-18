@@ -303,13 +303,13 @@ textarea{height:52px;resize:none;line-height:1.55}
   box-shadow:var(--shadow-1)}
 .infoBtn:hover,.infoBtn[aria-expanded="true"]{background:var(--md-sys-color-tertiary);
   color:var(--stage-c);border-color:var(--md-sys-color-tertiary)}
-#infoPop{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 24px));display:none;
+#infoPop{position:fixed;z-index:60;max-width:min(360px,calc(100vw - 24px));display:none;
   background:var(--md-sys-color-surface-container-lowest);color:var(--md-sys-color-on-surface);
   border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-m);
   box-shadow:var(--shadow-2);padding:12px 14px;font-size:13.5px;line-height:1.65}
 #infoPop.show{display:block}
-#infoPop h3{margin:0 0 4px;font-size:14px;font-weight:700}
-#infoPop p{margin:0;color:var(--md-sys-color-on-surface-variant)}
+#infoPop h3{margin:0 0 6px;font-size:14px;font-weight:700}
+#infoPop p{margin:0;color:var(--md-sys-color-on-surface-variant);white-space:pre-line;line-height:1.65}
 .projGroup{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-left:auto}
 .headRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;min-width:0}
 .field>span .infoBtn{margin-left:4px;width:20px;height:20px;min-height:20px}
@@ -1807,7 +1807,14 @@ button:disabled{cursor:not-allowed}
   }
 }
 .flowHead { gap: 8px; flex-wrap: nowrap; align-items: center; }
-.flowHead h2 { font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flowHead #projectSel {
+  flex: 1 1 auto; min-width: 0; width: 100%;
+  min-height: 36px; padding: 6px 32px 6px 12px;
+  font-size: 14.5px; font-weight: 700;
+  border-radius: 999px; background-color: var(--card-hi);
+  border-color: var(--line); box-shadow: var(--shadow-soft);
+  overflow: hidden; text-overflow: ellipsis;
+}
 .flowHead #deleteProjectBtn { height: 34px; min-height: 34px; padding: 0 11px; border-radius: 999px; flex: none; }
 @media (max-width: 1400px) and (min-width: 901px) {
   .flowHead .delProjLabel { display: none; }

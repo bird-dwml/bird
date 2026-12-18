@@ -1490,7 +1490,7 @@ function renderAssetAction() {
   if (assetType === "original") {
     const origs = currentOriginals();
     title.textContent = "原圖參考（" + origs.length + " 張）";
-    desc.textContent = "第一步先作立繪：可上傳多張（第一張主圖、其餘參考圖），批註直接圈在原圖上輔助說明，選好風格後按「製作立繪」送出。";
+    desc.textContent = "第一步先作立繪：可上傳多張（第一張主圖、其餘參考圖），批註後按「製作立繪」送出。";
     const on = document.getElementById("origNote");
     if (on && document.activeElement !== on) on.value = document.getElementById("note").value;
     mk("上傳參考圖（多選）", "filled", () => document.getElementById("file").click());
@@ -1501,19 +1501,19 @@ function renderAssetAction() {
   } else if (assetType === "silhouette") {
     title.textContent = "剪影 SVG";
     if (pendingStyleId) {
-      desc.textContent = "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（寫批註後按右下「送出製作」），立繪完成後自動描繪剪影。";
+      desc.textContent = "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，完成後自動衍生剪影。";
     } else {
-      desc.textContent = "立繪定稿自動衍生，雷切／3D 列印底板用。舞台下方可切填色／描邊與顏色；按標題旁「批註編輯」可在剪影上圈選，寫批註後按「送出製作」依批註修改（調整描繪平滑／節點，或回頭修立繪再衍生）。";
+      desc.textContent = "立繪定稿自動衍生（雷切／3D 列印底板用）。可切換填色／描邊或點「批註編輯」圈選修改。";
       mk("下載 SVG", "filled", () => document.getElementById("silDownload").click());
     }
   } else if (assetType === "depth") {
     const def = ASSET_DEFS.find(a => a.key === "depth");
     title.textContent = "深度灰階圖";
     desc.textContent = assetValue("depth")
-      ? "立繪定稿自動衍生的黑白浮雕高度圖，交給 UV 印刷機製作立體浮雕冰貼。按標題旁「批註編輯」可在深度圖上圈選，寫批註後按「送出製作」依批註修改（調整對比／浮雕高度，或回頭修立繪再衍生）。"
+      ? "立繪定稿自動衍生的浮雕高度圖（UV 印刷用）。可點「批註編輯」圈選調整對比與高度。"
       : pendingStyleId
-        ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，立繪完成後再產製深度圖。"
-        : "尚未製作。可按標題旁「批註編輯」以立繪為底圖圈選說明浮雕需求，寫批註後按下方「送出製作」將送出「製作深度灰階圖」單。";
+        ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，完成後再產製深度圖。"
+        : "尚未製作。點「批註編輯」以立繪為底圖圈選需求，寫批註後按「送出製作」。";
     if (assetValue("depth")) mk("下載深度圖", "filled", () => downloadAsset(def));
   } else if (assetType === "views") {
     const key = viewFaceKey(viewSide);
@@ -1523,28 +1523,27 @@ function renderAssetAction() {
     title.textContent = assetKeyLabel(curKey) + (viewKind !== "image" ? "・衍生" : "");
     if (viewKind === "silhouette") {
       desc.textContent = entry.silhouette
-        ? "此面視圖定稿後自動描繪的剪影 SVG，雷切／3D 列印底板用。舞台下方可切填色／描邊與顏色；按標題旁「批註編輯」可在剪影上圈選，寫批註後按「送出製作」依批註修改（調整描繪平滑／節點，或回頭修該面視圖再衍生）。"
+        ? "此面視圖自動描繪的剪影 SVG（雷切／3D 列印用）。可點「批註編輯」圈選修改。"
         : entry.image
-          ? "尚未衍生：製作端會由該面視圖透明圖描繪剪影補產。"
-          : "視圖完成裁切後，每面自動延伸產生剪影。先送出「製作視圖」單。";
+          ? "尚未衍生：製作端會由該面視圖自動描繪剪影補產。"
+          : "視圖完成後將自動衍生此面剪影；請先送出「製作視圖」單。";
       if (entry.silhouette) mk("下載 SVG", "filled", () => document.getElementById("silDownload").click());
     } else if (viewKind === "depth") {
       desc.textContent = entry.depth
-        ? "此面視圖自動衍生的黑白浮雕高度圖，UV 印刷立體浮雕用。按標題旁「批註編輯」可在深度圖上圈選，寫批註後按「送出製作」依批註修改（調整對比／浮雕高度，或回頭修該面視圖再衍生）。"
+        ? "此面視圖自動衍生的浮雕高度圖（UV 印刷用）。可點「批註編輯」圈選調整。"
         : entry.image
-          ? "尚未衍生：製作端會由該面視圖產生深度灰階圖補產。"
-          : "視圖完成裁切後，每面自動延伸產生深度圖。先送出「製作視圖」單。";
+          ? "尚未衍生：製作端會由該面視圖自動產生深度圖補產。"
+          : "視圖完成後將自動衍生此面深度圖；請先送出「製作視圖」單。";
       if (entry.depth) mk("下載深度圖", "filled", () => downloadAsset(def));
     } else {
       desc.textContent = entry.image
         ? (viewPose === "spread"
-          ? "展翅綁骨版：鳥在空中展翅飛行，正前方／正後方／正上方／正下方／側面五方向，翅膀完全展開與身體分離，給外部工具生成可綁骨 3D 模型用；比例與特徵須與立繪一致。此面已自動延伸產生剪影與深度圖（上方子頁籤切換）。按標題旁「批註編輯」可直接在該視圖上圈選，寫批註後按「送出製作」依批註修改。"
-          : "合翅列印版：翅膀收摺，給外部工具生成站立 3D 列印模型用，比例與特徵須與立繪一致。此面已自動延伸產生剪影與深度圖（上方子頁籤切換）。按標題旁「批註編輯」可直接在該視圖上圈選，寫批註後按「送出製作」依批註修改。")
+          ? "展翅綁骨版（五方向）：翅膀完全展開，供生成可綁骨 3D 模型；已自動衍生剪影與深度圖。"
+          : "合翅列印版（三面）：翅膀收摺，供生成站立 3D 列印模型；已自動衍生剪影與深度圖。")
         : pendingStyleId
-          ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製（寫批註後按右下「送出製作」），立繪完成後再產製視圖。"
-          : "尚未製作。按標題旁「批註編輯」以立繪為底圖圈選，說明視圖要注意的形態，寫批註後按下方「送出製作」將送出「製作視圖」單（" +
-            viewFaces().map(f => f.label).join("／") + viewFaces().length +
-            "面同一張圖、面間留裁切間隙，附圈選圖＋立繪圖），產製前會查 Wiki 比對形態特徵；裁切後每面自動延伸產生剪影與深度圖。";
+          ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，完成後再產製視圖。"
+          : "尚未製作。點「批註編輯」於立繪圈選形態重點後按「送出製作」（" +
+            viewFaces().map(f => f.label).join("／") + "共 " + viewFaces().length + " 面）。";
       /* 預覽已有單張下載，右欄改打包整組（合翅三張／展翅五張）一次下載 */
       const totalFaces = viewFaces().length;
       const madeFaces = pendingStyleId ? 0 : viewFaces().filter(f => viewEntry(f.side).image).length;
@@ -1556,11 +1555,30 @@ function renderAssetAction() {
     desc.textContent = assetValue("qr")
       ? "掃描商品 QR Code 觀看動畫與解說" +
         (currentQr().playback === "3d" ? "（3D 綁骨動畫）。" : "。")
-      : "規劃中：動畫（影片抽幀或外部 3D 綁骨）完成後建置觀看頁，再產生 QR Code；3D 綁骨完成後觀看頁播放 3D 動畫。";
+      : "規劃中：動畫（抽幀或 3D 綁骨）完成後建置觀看頁並產生 QR Code。";
     if (assetValue("qr")) mk("開啟觀看頁", "filled", () => window.open(assetValue("qr"), "_blank", "noopener"));
   }
   const ai = document.getElementById("assetActionInfo");
-  if (ai) { ai.dataset.title = title.textContent; ai.dataset.body = desc.textContent; }
+  if (ai) {
+    ai.dataset.title = title.textContent;
+    const tipMap = {
+      original: "• 上傳多張：第 1 張為主圖，其餘為參考圖\n• 批註編輯：直接於原圖圈選特徵重點\n• 產製立繪：選好目標風格後按「製作立繪」",
+      silhouette: "• 用途：立繪定稿自動衍生，雷切／3D 列印底板用\n• 工具：舞台下方可切換填色／描邊與顏色\n• 修改：點「批註編輯」圈選後送出修改",
+      depth: "• 用途：立繪定稿自動衍生，UV 印刷立體浮雕用\n• 修改：點「批註編輯」圈選調整對比或浮雕高度",
+      qr: "• 觀看頁：動畫（抽幀或 3D 綁骨）完成後自動建置\n• 3D 綁骨完成後，掃描 QR Code 直接播放 3D 動畫"
+    };
+    let tipBody = tipMap[assetType] || desc.textContent;
+    if (assetType === "views") {
+      tipBody = viewKind === "silhouette"
+        ? "• 用途：此面視圖定稿自動衍生之剪影 SVG\n• 修改：舞台下方切換填色／描邊，或點「批註編輯」修改"
+        : viewKind === "depth"
+        ? "• 用途：此面視圖定稿自動衍生之浮雕高度圖\n• 修改：點「批註編輯」圈選調整對比或浮雕高度"
+        : viewPose === "spread"
+        ? "• 展翅綁骨版：正前／正後／正上／正下／側面 5 方向\n• 衍生：每面裁切後自動產生剪影與深度圖\n• 修改：點「批註編輯」可直接於該視圖圈選"
+        : "• 合翅列印版：正面／背面／側面 3 面，供 3D 列印模型用\n• 衍生：每面裁切後自動產生剪影與深度圖\n• 修改：點「批註編輯」可直接於該視圖圈選";
+    }
+    ai.dataset.body = tipBody;
+  }
   updateSteps();
 }
 renderTabs();
@@ -2591,18 +2609,18 @@ document.getElementById("download").onclick = () => {
   a.href = url; a.download = "annotated.png"; a.click();
 };
 
-/* ---------- 流程標題（鳥名-流程） ---------- */
+/* ---------- 專案下拉文字同步（新製作顯示草稿名稱） ---------- */
 function updateSummary() {
-  /* 頂欄標籤已移除；製作流程標題顯示「鳥名-流程」，隨專案/階段更新 */
-  const title = document.getElementById("flowTitle");
-  if (!title) return;
-  const name = mode === "new"
-    ? (document.getElementById("project").value.trim() || "新製作")
-    : (proj ? proj.name : "編輯既有");
-  const st = STAGES.find(x => x.id === stageId);
-  title.textContent = name + "-" + (st ? st.label : "原圖");
+  if (typeof placeholderOpt === "undefined") return;
+  if (mode === "new") {
+    const name = document.getElementById("project").value.trim();
+    placeholderOpt.textContent = name ? "新製作：" + name : "新製作（選既有專案…）";
+  } else {
+    placeholderOpt.textContent = "選擇既有專案…";
+  }
 }
 sel.addEventListener("change", updateSummary);
+document.getElementById("project").addEventListener("input", updateSummary);
 document.querySelectorAll(".styleStageSel").forEach(el => el.addEventListener("change", updateSummary));
 document.getElementById("reqType").addEventListener("change", updateSummary);
 updateSummary();
@@ -2610,7 +2628,7 @@ updateSummary();
 /* ---------- 送出 ---------- */
 const statusEl = document.getElementById("status");
 const submitInfo = document.getElementById("submitInfo");
-const SUBMIT_INFO_BASE = "確認圈選、批註說明與選項後，按「送出製作」建立製作單；完成後會更新到專案清單。「下載標註圖」可先把圈選圖存到本機。";
+const SUBMIT_INFO_BASE = "• 送出製作：依圈選與批註建立製作單\n• 下載標註圖：將圈選後的圖片存到本機";
 /* 送出區不常駐狀態文字（僅錯誤／成功連結例外顯示），完整狀態收進靠右 i tooltip */
 function shortStatus(msg, cls) {
   if (cls === "err") {
@@ -2637,7 +2655,7 @@ function setStatus(msg, cls) {
   statusEl.className = cls || "";
   if (submitInfo) {
     submitInfo.dataset.title = "送出製作";
-    submitInfo.dataset.body = SUBMIT_INFO_BASE + " 目前狀態：" + msg;
+    submitInfo.dataset.body = SUBMIT_INFO_BASE + "\n• 目前狀態：" + msg;
     if (window.__infoFor === submitInfo) showInfo(submitInfo);
   }
 }
@@ -3141,7 +3159,7 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
     statusEl.title = "已送出，製作單：" + data.issue_url;
     statusEl.className = "ok";
     if (submitInfo) submitInfo.dataset.body =
-      SUBMIT_INFO_BASE + " 目前狀態：已送出，製作單 " + data.issue_url;
+      SUBMIT_INFO_BASE + "\n• 目前狀態：已送出（" + data.issue_url + "）";
   } catch (err) {
     if (err.status === 401) {
       setStatus("登入已失效，請重新輸入密碼後再送出（未開 GitHub 預填頁）。", "err");
@@ -3336,12 +3354,12 @@ function renderProduct() {
     const missing = productMissing(t);
     const uses = t.needs.map(k => {
       const d = ASSET_DEFS.find(a => a.key === k);
-      return d.label + "：" + d.use;
-    }).join("；");
+      return "• " + d.label + "：" + d.use;
+    }).join("\n");
     mkCard(t.id, PRODUCT_ICONS[t.id] || "output", t.label,
       missing.length ? "缺 " + missing.length + " 項" : "已備齊", !missing.length,
-      "目前風格：" + currentStyle().label + "。" + uses +
-        "。備齊可下載資產；缺項點「去製作」跳回對應階段。",
+      "目前風格：" + currentStyle().label + "\n" + uses +
+        "\n備齊可下載，缺項點「去製作」跳回對應階段。",
       inner => {
         t.needs.forEach(key => {
           const def = ASSET_DEFS.find(a => a.key === key);
