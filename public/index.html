@@ -294,7 +294,10 @@
     <div class="submitBar">
       <span class="step" id="stepSubmit" data-stepnum>3</span><span class="submitStepLabel">輸出</span>
       <div class="grow"><div id="status">尚未送出。</div></div>
-      <button id="download" class="outlined">下載標註圖</button>
+      <div class="downloadSplit">
+        <button id="download" class="outlined" type="button">下載</button>
+        <button id="downloadMenuBtn" class="outlined" type="button" aria-label="選擇下載內容" aria-haspopup="menu" aria-expanded="false">▾</button>
+      </div>
       <button id="submit" class="filled">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         <span id="submitLabel">送出製作</span>

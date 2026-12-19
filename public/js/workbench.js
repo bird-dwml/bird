@@ -78,10 +78,11 @@ if (window.__birdStore && window.__birdStore.fetchFirestoreProjects) {
       /* 同步換了專案（種子→Firestore 最新製作）：各階段風格初值必須依新專案
          重算，否則 stageStyle 停在種子專案風格（如 natural-history），
          新專案資產（東方白鸛 realistic-pencil）全被當未製作、徽章 0、舞台空白 */
-      if (proj.name !== prevName) {
-        variantIdx = 0; pendingStyleId = null; origIdx = 0;
-        try { applyProjectStyle(); activateStageStyle(stageId); } catch (e) {}
-      }
+      /* 不論專案名是否改變都 reconcile：同名專案新增風格/資產回填時
+         stageStyle/pending/姿勢/頁籤也可能停在舊狀態造成前台看不見 */
+      if (proj.name !== prevName) { variantIdx = 0; pendingStyleId = null; origIdx = 0;
+        window.__userPickedStageStyle = {}; }
+      try { reconcileProjectState("firestore-sync"); } catch (e) {}
       loadProjectAssets();
       try {
         refreshStyleOptions(); renderTabs(); renderTypeNav();
@@ -1125,6 +1126,7 @@ function activateStageStyle(id) {
 }
 function applyStyleSelection(styleId, forStage) {
   const target = forStage || stageId;
+  (window.__userPickedStageStyle = window.__userPickedStageStyle || {})[target] = true;
   if (target === stageId) saveStrokeContext();
   stageStyle[target] = styleId;
   if (target === stageId && mode === "edit") { clearStrokeContext(); }
@@ -1663,7 +1665,6 @@ function renderAssetAction() {
           ? "尚未衍生：製作端會由該面視圖自動描繪剪影補產。"
           : "視圖完成後將自動衍生此面剪影；請先送出「製作視圖」單。";
       if (entry.silhouette) mk("下載 SVG", "filled", () => document.getElementById("silDownload").click());
-      if (!pendingStyleId && allPackEntries().length) mk("打包下載全部（視圖＋立繪）", "tonal", () => downloadViewsZip());
     } else if (viewKind === "depth") {
       desc.textContent = entry.depth
         ? "此面視圖自動衍生的浮雕高度圖（UV 印刷用）。可點「批註編輯」圈選調整。"
@@ -1671,7 +1672,6 @@ function renderAssetAction() {
           ? "尚未衍生：製作端會由該面視圖自動產生深度圖補產。"
           : "視圖完成後將自動衍生此面深度圖；請先送出「製作視圖」單。";
       if (entry.depth) mk("下載深度圖", "filled", () => downloadAsset(def));
-      if (!pendingStyleId && allPackEntries().length) mk("打包下載全部（視圖＋立繪）", "tonal", () => downloadViewsZip());
     } else {
       desc.textContent = entry.image
         ? (viewPose === "spread"
@@ -1681,10 +1681,7 @@ function renderAssetAction() {
           ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先送出換風格重製，完成後再產製視圖。"
           : "尚未製作。點「批註編輯」於立繪圈選形態重點後按「送出製作」（" +
             viewFaces().map(f => f.label).join("／") + "共 " + viewFaces().length + " 面）。";
-      /* 打包下載不分合翅/展翅：合翅三面＋展翅五面＋雙立繪（含各自剪影/深度）全部一起 */
-      const packCount = pendingStyleId ? 0 : allPackEntries().length;
-      if (packCount) mk("打包下載全部（視圖＋立繪 " + packCount + " 檔）",
-        "filled", () => downloadViewsZip());
+      /* 打包下載已移至輸出區「下載」 split button（全部/合翅/展翅/標註圖） */
     }
   } else if (assetType === "qr") {
     title.textContent = "QR 觀看頁";
@@ -1716,6 +1713,7 @@ function renderAssetAction() {
     ai.dataset.body = tipBody;
   }
   updateSteps();
+  try { syncDownloadMenu(); } catch (e) {}
 }
 renderTabs();
 sel.onchange = ev => {
@@ -1723,6 +1721,7 @@ sel.onchange = ev => {
   if (sel.value === "") return;
   /* 選專案：直接進該專案原圖檢視（既有 originals），不顯示上傳空狀態 */
   proj = PROJECTS[+sel.value]; variantIdx = 0; pendingStyleId = null; frameF = 0;
+  window.__userPickedStageStyle = {}; downloadChoice = "all";
   loadProjectAssets();
   modeState.edit = null; /* 不還原其他專案的編輯暫存 */
   if (mode !== "edit") setMode("edit");
@@ -1773,8 +1772,7 @@ function syncSheetControls() {
     const el = document.getElementById(id);
     if (el) { el.disabled = !has; el.title = has ? "" : "抽幀動畫尚未製作"; }
   });
-  const dl = document.getElementById("download");
-  if (dl) dl.disabled = !(img || (mode === "edit" && proj && assetValue("portrait") && !pendingStyleId));
+  try { syncDownloadMenu(); } catch (e) {}
 }
 document.querySelectorAll(".bgbtn").forEach(b => {
   b.onclick = () => {
@@ -2013,6 +2011,57 @@ function syncRestyleType() {
   const lbl = document.getElementById("portraitStyleLabel");
   if (lbl) lbl.textContent = "重製目標風格";
 }
+
+/* 前台看不見防再發：任何資料同步/回收套用/專案切換後統一 reconcile。
+   原則：使用者手選的階段風格保留（pending 是刻意預覽）；未手選的階段
+   若所選風格不存在或資產全空、但專案有資產，自動改選最完整風格；
+   姿勢/面/立繪種類/索引一律夾回有效值；徽章舞台商品輸出重繪。 */
+function reconcileProjectState(reason) {
+  if (mode !== "edit" || !proj) return { ok:false, reason };
+  const vs = projectVariants(proj);
+  variantIdx = Math.max(0, Math.min(variantIdx, vs.length - 1));
+  origIdx = Math.max(0, Math.min(origIdx, Math.max(0, currentOriginals().length - 1)));
+  const manual = window.__userPickedStageStyle || {};
+  const before = { ...stageStyle };
+  applyProjectStyle(); /* 算出各階段最完整風格 */
+  const best = { ...stageStyle };
+  ["original","portrait","views","animation","output"].forEach(st => {
+    if (manual[st] && before[st] && STYLES.some(x => x.id === before[st]))
+      stageStyle[st] = before[st]; /* 手選保留，含刻意 pending 預覽 */
+    else stageStyle[st] = best[st];
+  });
+  /* 視圖姿勢：目前姿勢全空、另一組有圖就切過去 */
+  const vf = viewsCountForStyle(stageStyle.views, "folded");
+  const vsp = viewsCountForStyle(stageStyle.views, "spread");
+  if (viewPose === "folded" && !vf && vsp) viewPose = "spread";
+  if (viewPose === "spread" && !vsp && vf) viewPose = "folded";
+  if (!viewFaces().some(f => f.side === viewSide)) viewSide = "front";
+  /* 目前面全空但同組其他面有圖：跳到第一個有圖的面，避免舞台空白 */
+  if (stageId === "views" && viewKind === "image") {
+    const idx = variantIndexForStyle(stageStyle.views);
+    const v = idx >= 0 ? vs[idx] : {};
+    if (!viewEntry(viewSide, v, viewPose).image) {
+      const face = viewFaces().find(f => viewEntry(f.side, v, viewPose).image);
+      if (face) viewSide = face.side;
+    }
+    assetKey = viewFaceKey(viewSide);
+  }
+  ensurePortraitKind();
+  activateStageStyle(stageId);
+  refreshStyleOptions(); syncViewPoseSeg();
+  try { renderTabs(); renderTypeNav(); renderAssetAction(); renderProduct();
+        showAssetKey(); renderOrigThumbs(); updateSummary(); updateSteps();
+        syncDownloadMenu(); } catch (e) {}
+  const state = { ok:true, reason, project: proj.name, stageStyle:{...stageStyle},
+    pendingStyleId, viewPose, viewSide, portraitKind,
+    badges: Object.fromEntries(STAGES.map(x => [x.id, stageState(x.id)[0]])) };
+  window.__lastReconcile = state;
+  return state;
+}
+window.__reconcileProjectState = reconcileProjectState;
+window.__wbState = () => ({ project: proj ? proj.name : null, stageId, assetKey,
+  stageStyle:{...stageStyle}, pendingStyleId, viewPose, viewSide, portraitKind,
+  badges: Object.fromEntries(STAGES.map(x => [x.id, stageState(x.id)[0]])) });
 /* 載入專案時四階段先各自以專案現有變體風格為起點，之後獨立切換互不影響 */
 function applyProjectStyle() {
   if (!proj) { refreshStyleOptions(); return; }
@@ -2856,11 +2905,85 @@ function compositeDataURL() {
   }
   return c.toDataURL("image/png");
 }
-document.getElementById("download").onclick = () => {
+function downloadAnnotation() {
   const url = compositeDataURL();
   if (!url) return setStatus(mode === "new" ? "請先上傳圖片。" : "請先選專案並按「批註編輯」。", "err");
   const a = document.createElement("a");
   a.href = url; a.download = "annotated.png"; a.click();
+}
+/* 輸出區下載 split button：主按鈕執行目前選項，小三角向上彈窗切換；
+   沒有的選項反灰不可選；目前選項變不可用時自動退到第一個可用選項 */
+let downloadChoice = "all";
+const DOWNLOAD_OPTIONS = [
+  { id:"all", label:"全部下載" },
+  { id:"folded", label:"合翅視圖下載" },
+  { id:"spread", label:"展翅視圖下載" },
+  { id:"annotation", label:"標註圖下載" }
+];
+function downloadAvailability() {
+  const anno = !!(img || (mode === "edit" && proj && assetValue("portrait") && !pendingStyleId));
+  return {
+    all: allPackEntries("all").length,
+    folded: allPackEntries("folded").length,
+    spread: allPackEntries("spread").length,
+    annotation: anno ? 1 : 0
+  };
+}
+function syncDownloadMenu() {
+  const avail = downloadAvailability();
+  if (!avail[downloadChoice]) {
+    const first = DOWNLOAD_OPTIONS.find(o => avail[o.id]);
+    if (first) downloadChoice = first.id;
+  }
+  const btn = document.getElementById("download");
+  const menuBtn = document.getElementById("downloadMenuBtn");
+  const any = DOWNLOAD_OPTIONS.some(o => avail[o.id]);
+  if (btn) {
+    btn.disabled = !any;
+    const cur = DOWNLOAD_OPTIONS.find(o => o.id === downloadChoice);
+    btn.title = any && cur ? "下載：" + cur.label : "尚無可下載內容";
+  }
+  if (menuBtn) menuBtn.disabled = !any;
+  return avail;
+}
+window.__downloadState = () => ({ choice: downloadChoice, avail: downloadAvailability() });
+function closeDownloadMenu() {
+  document.querySelectorAll(".downloadMenu").forEach(m => m.remove());
+  const b = document.getElementById("downloadMenuBtn");
+  if (b) b.setAttribute("aria-expanded", "false");
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest(".downloadSplit") && !e.target.closest(".downloadMenu")) closeDownloadMenu();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDownloadMenu(); });
+document.getElementById("downloadMenuBtn").onclick = () => {
+  if (document.querySelector(".downloadMenu")) return closeDownloadMenu();
+  const avail = syncDownloadMenu();
+  const anchor = document.querySelector(".downloadSplit");
+  const menu = document.createElement("div");
+  menu.className = "downloadMenu"; menu.setAttribute("role", "menu");
+  DOWNLOAD_OPTIONS.forEach(o => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "menuitemradio");
+    b.setAttribute("aria-checked", downloadChoice === o.id ? "true" : "false");
+    const n = avail[o.id];
+    b.innerHTML = '<span class="tick">' + (downloadChoice === o.id ? "✓" : "") + "</span>" +
+      o.label + (o.id !== "annotation" && n ? "（" + n + " 檔）" : "");
+    b.disabled = !n;
+    if (!n) b.title = "尚未製作";
+    b.onclick = () => { downloadChoice = o.id; closeDownloadMenu(); syncDownloadMenu(); };
+    menu.appendChild(b);
+  });
+  document.body.appendChild(menu);
+  const r = anchor.getBoundingClientRect();
+  menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + "px";
+  menu.style.top = Math.max(8, r.top - menu.offsetHeight - 8) + "px";
+  document.getElementById("downloadMenuBtn").setAttribute("aria-expanded", "true");
+};
+document.getElementById("download").onclick = () => {
+  syncDownloadMenu();
+  if (downloadChoice === "annotation") return downloadAnnotation();
+  return downloadViewsZip(downloadChoice);
 };
 
 /* ---------- 專案下拉文字同步（新製作顯示草稿名稱） ---------- */
@@ -3921,17 +4044,18 @@ function silhouetteSvgBytes(sil) {
   return new TextEncoder().encode(svg);
 }
 /* 全包清單：合翅三面＋展翅五面＋雙立繪，每項含圖/剪影/深度（有才入包，舊單張容錯） */
-function allPackEntries() {
+function allPackEntries(scope) {
   if (!proj || pendingStyleId) return [];
   const v = currentVariant() || {};
   const out = [];
-  PORTRAIT_KINDS.forEach(k => {
+  if (!scope || scope === "all") PORTRAIT_KINDS.forEach(k => {
     const e = portraitEntry(k.id, v);
     if (e.image) out.push({ path:"立繪/" + k.file + ".png", image:e.image });
     if (e.silhouette) out.push({ path:"立繪/" + k.file + "-剪影.svg", silhouette:e.silhouette });
     if (e.depth) out.push({ path:"立繪/" + k.file + "-深度圖.png", image:e.depth });
   });
-  [["folded","合翅"],["spread","展翅"]].forEach(([pose, poseLabel]) => {
+  [["folded","合翅"],["spread","展翅"]].filter(([pose]) => !scope || scope === "all" || scope === pose)
+    .forEach(([pose, poseLabel]) => {
     viewFaces(pose).forEach(f => {
       const e = viewEntry(f.side, v, pose);
       const base = poseLabel + "/" + poseLabel + "-" + f.label.replace(/\//g, "-");
@@ -3943,13 +4067,14 @@ function allPackEntries() {
   return out;
 }
 window.__allPackEntries = () => allPackEntries().map(e => e.path);
-async function downloadViewsZip() {
+async function downloadViewsZip(scope) {
   if (!proj || pendingStyleId) { setStatus("目前風格尚未製作，沒有資產可打包下載。", "err"); return; }
-  const entries = allPackEntries();
+  const entries = allPackEntries(scope || "all");
   if (!entries.length) { setStatus("尚無視圖或立繪可打包下載。", "err"); return; }
   const style = styleLabel((currentVariant() || {}).style || proj.style)
     .replace(/[（(]預設[）)]/g, "").trim();
-  const base = proj.name + "-" + style + "-視圖立繪全包";
+  const scopeLabel = scope === "folded" ? "合翅視圖" : scope === "spread" ? "展翅視圖" : "視圖立繪全包";
+  const base = proj.name + "-" + style + "-" + scopeLabel;
   try {
     const files = [];
     for (const e of entries)
@@ -3959,7 +4084,7 @@ async function downloadViewsZip() {
     const url = URL.createObjectURL(makeZipBlob(files));
     triggerDownload(url, base + ".zip");
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    setStatus("已打包下載「" + base + ".zip」（合翅＋展翅＋雙立繪含剪影/深度，共 " + files.length + " 檔）。", "ok");
+    setStatus("已打包下載「" + base + ".zip」（共 " + files.length + " 檔）。", "ok");
   } catch (e) {
     setStatus("打包失敗，請改用預覽單張下載。", "err");
   }

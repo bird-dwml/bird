@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""回歸測試：種子→同步後前台看不見防再發 + 輸出區下載 split button。
+情境：最新專案風格與種子不同、未手選風格失效自動修復、手選 pending 保留、
+下載選項可用性/反灰/切換。用法: playwright-venv/bin/python tools/test_frontend_reconcile.py
+"""
+import functools, http.server, json, pathlib, threading
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent / "public"
+IMG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII="
+SIL = {"viewBox": "0 0 10 10", "width": 10, "height": 10, "path": "M1 1h8v8H1z"}
+def entry(): return {"image": IMG, "silhouette": SIL, "depth": IMG}
+PROJECTS = [
+  {"name": "舊種子鳥", "style": "natural-history", "updated_at": "2026-12-01T00:00:00Z",
+   "originals": [{"src": IMG, "label": "主圖", "role": "main"}],
+   "variants": [{"style": "natural-history", "portraits": {"foldedFront45": entry()},
+                 "views": {"front": entry(), "back": entry(), "side": entry()}, "viewsSpread": {}}]},
+  {"name": "東方白鸛", "style": "realistic-pencil", "updated_at": "2026-12-19T00:00:00Z",
+   "originals": [{"src": IMG, "label": "主圖", "role": "main"}],
+   "variants": [{"style": "realistic-pencil",
+                 "portraits": {"spreadSide45": entry(), "foldedFront45": entry()},
+                 "views": {"front": entry(), "back": entry(), "side": entry()},
+                 "viewsSpread": {}}]},
+]
+
+def main():
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}/index.html"
+    fails = []
+    def check(name, cond, extra=""):
+        print(("PASS " if cond else "FAIL ") + name, extra)
+        if not cond: fails.append(name)
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        page = b.new_page(viewport={"width": 1440, "height": 900})
+        page.add_init_script("localStorage.setItem('handdrawn-auth-token','test')")
+        page.route("**/assets/projects-data.js*", lambda r: r.fulfill(
+            content_type="application/javascript",
+            body="window.PROJECTS=" + json.dumps(PROJECTS) + ";"))
+        page.route("https://www.gstatic.com/**", lambda r: r.abort())
+        page.route("https://cdn.jsdelivr.net/**", lambda r: r.abort())
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url); page.wait_for_timeout(1200)
+        # 登入門若出現，注入假 token 後重載（本機測試不驗證 server）
+        if page.locator("#pwGate.open, .pwGate.open").count():
+            page.evaluate("localStorage.setItem('handdrawn-auth-token','test')")
+            page.reload(); page.wait_for_timeout(800)
+        page.evaluate("document.getElementById('pwGate')?.remove()")
+        st = page.evaluate("window.__wbState && window.__wbState()")
+        check("預設最新專案", st and st["project"] == "東方白鸛", str(st))
+        check("立繪徽章非0", st and st["badges"]["portrait"] == "6/6", str(st and st["badges"]))
+        check("視圖徽章非0", st and st["badges"]["views"] == "3/3", str(st and st["badges"]))
+        check("風格 realistic-pencil", st and st["stageStyle"]["views"] == "realistic-pencil")
+        # 未手選風格失效 -> reconcile 自動修復
+        page.evaluate("""() => { const s=document.querySelector('.styleStageSel[data-style-stage="views"]');
+          window.__userPickedStageStyle={}; }""")
+        st2 = page.evaluate("window.__reconcileProjectState('test')")
+        check("reconcile 保持正確風格", st2["stageStyle"]["views"] == "realistic-pencil", str(st2))
+        # 手選未製作風格 -> pending 保留不被 reconcile 沖掉
+        page.evaluate("""() => { const s=document.querySelector('.styleStageSel[data-style-stage="views"]');
+          s.value='chibi-cartoon'; s.dispatchEvent(new Event('change')); }""")
+        page.wait_for_timeout(300)
+        st3 = page.evaluate("window.__reconcileProjectState('test-manual')")
+        check("手選風格保留", st3["stageStyle"]["views"] == "chibi-cartoon", str(st3))
+        # 切回正確風格
+        page.evaluate("""() => { const s=document.querySelector('.styleStageSel[data-style-stage="views"]');
+          s.value='realistic-pencil'; s.dispatchEvent(new Event('change')); }""")
+        page.wait_for_timeout(300)
+        # 下載 split button
+        check("下載鈕文字", page.locator("#download").inner_text().strip() == "下載")
+        check("無打包下載按鈕殘留", page.locator("button:has-text('打包下載全部')").count() == 0)
+        dl = page.evaluate("window.__downloadState()")
+        check("全部可用30檔級", dl["avail"]["all"] == 15, str(dl))  # 立繪6+合翅9
+        check("合翅可用", dl["avail"]["folded"] == 9, str(dl))
+        check("展翅不可用", dl["avail"]["spread"] == 0, str(dl))
+        check("標註圖可用", dl["avail"]["annotation"] == 1, str(dl))
+        page.locator("#downloadMenuBtn").dispatch_event("click"); page.wait_for_timeout(300)
+        opts = page.locator(".downloadMenu button")
+        check("選項4個", opts.count() == 4)
+        check("展翅反灰", opts.nth(2).is_disabled())
+        check("全部可選", not opts.nth(0).is_disabled())
+        page.screenshot(path=str(ROOT.parent / "ui-download-split-desktop-20261219.png"))
+        opts.nth(1).dispatch_event("click"); page.wait_for_timeout(200)
+        dl2 = page.evaluate("window.__downloadState()")
+        check("切換合翅", dl2["choice"] == "folded", str(dl2))
+        check("主按鈕title同步", "合翅" in (page.locator("#download").get_attribute("title") or ""))
+        # 手機截圖
+        page.set_viewport_size({"width": 390, "height": 844}); page.wait_for_timeout(400)
+        page.evaluate("document.querySelector('.submitBar').scrollIntoView()")
+        page.locator("#downloadMenuBtn").dispatch_event("click"); page.wait_for_timeout(300)
+        page.screenshot(path=str(ROOT.parent / "ui-download-split-mobile-20261219.png"))
+        check("無 pageerror", not errors, "; ".join(errors[:3]))
+        b.close()
+    srv.shutdown()
+    print("RESULT", "FAIL " + ",".join(fails) if fails else "ALL PASS")
+    raise SystemExit(1 if fails else 0)
+
+if __name__ == "__main__":
+    main()

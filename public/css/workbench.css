@@ -2478,3 +2478,14 @@ body.annotating .inspector .annoBar { display: flex; }
 .notifySoundRow input{width:20px;height:20px;accent-color:var(--pink-deep,#2e5a4c);cursor:pointer}
 .notifyRow{justify-content:flex-start!important}
 .notifyRow button{white-space:nowrap}
+
+/* 輸出區下載 split button：下載 + 小三角向上彈窗 */
+.downloadSplit{order:3;display:flex;flex:1;min-width:0}
+.downloadSplit #download{order:0;flex:1;min-height:42px;border-radius:999px 0 0 999px!important;border-right:0!important}
+.downloadSplit #downloadMenuBtn{order:1;flex:none;width:38px;min-height:42px;padding:0;border-radius:0 999px 999px 0!important;font-size:14px}
+.downloadSplit button:disabled{opacity:.45;cursor:not-allowed}
+.downloadMenu{position:fixed;z-index:280;background:var(--white,#fffdf4);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:8px;min-width:190px;text-align:left}
+.downloadMenu button{display:flex!important;width:100%;align-items:center;gap:6px;border:0!important;background:none!important;color:var(--ink)!important;padding:8px!important;border-radius:9px!important;font-size:13.5px;cursor:pointer;white-space:nowrap;min-height:36px}
+.downloadMenu button:hover:not(:disabled){background:var(--container-low)}
+.downloadMenu button:disabled{opacity:.4;cursor:not-allowed}
+.downloadMenu button .tick{width:14px;color:var(--pink-deep);font-weight:900}

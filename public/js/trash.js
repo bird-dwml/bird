@@ -933,6 +933,8 @@ if(proj&&hiddenProjects().has(proj.name)){
 
 window.__syncServerTrash=function(){
   pruneStaleLocal();mergeServerTrash();applyHiddenAssets();applyHiddenProjects();persist();
+  /* 回收套用後資產可見性改變：reconcile 風格/姿勢/徽章，避免停在已隱藏資產 */
+  try{reconcileProjectState("trash-sync");}catch(e){}
 };
 window.__trashState=()=>({trash,perm});
 })();
