@@ -116,7 +116,11 @@ function pruneStaleLocal(){
   const names=new Set(PROJECTS.map(p=>p.name));
   /* 同名專案刪除後重建：本機舊回收/永刪紀錄（deletedAt 早於專案 updated_at）
      不得再隱藏新專案，否則下拉會空。資產紀錄同理，資產重製會更新 updated_at。 */
-  const alive=t=>{ if(!t||!names.has(t.project))return false;
+  /* Firestore 同步前 PROJECTS 只是種子（東方白鸛/藍腹鷴不在種子裡），
+     此時不得把非種子專案的回收/永刪紀錄當孤兒清掉，否則已回收資產會復活；
+     同步完成（__firestoreSynced）後才清真正的孤兒 */
+  const alive=t=>{ if(!t)return false;
+    if(!names.has(t.project))return !window.__firestoreSynced;
     const p=PROJECTS.find(x=>x.name===t.project);
     if(t.kind==="project")
       return !(p.updated_at&&t.deletedAt&&Date.parse(p.updated_at)>Date.parse(t.deletedAt));
@@ -126,15 +130,17 @@ function pruneStaleLocal(){
   const ids=new Set();
   PROJECTS.forEach(p=>{ if(p.trash_id)ids.add(p.trash_id);
     (p.trashed_assets||[]).forEach(t=>{if(t&&t.trash_id)ids.add(t.trash_id);}); });
-  restored=restored.filter(id=>ids.has(id));
-  save(RESTORED_KEY,restored);
-  try{ const store=JSON.parse(localStorage.getItem("handdrawn-bg-originals-v1")||"{}");
-    Object.keys(store).forEach(k=>{
-      if(k.indexOf("edit:")===0&&!names.has(k.slice(5)))delete store[k]; });
-    localStorage.setItem("handdrawn-bg-originals-v1",JSON.stringify(store)); }catch(e){}
-  try{ Object.keys(localStorage).forEach(k=>{
-    if(k.indexOf("rigLastModel:")===0&&!names.has(k.slice(13)))
-      localStorage.removeItem(k); }); }catch(e){}
+  if(window.__firestoreSynced){
+    restored=restored.filter(id=>ids.has(id));
+    save(RESTORED_KEY,restored);
+    try{ const store=JSON.parse(localStorage.getItem("handdrawn-bg-originals-v1")||"{}");
+      Object.keys(store).forEach(k=>{
+        if(k.indexOf("edit:")===0&&!names.has(k.slice(5)))delete store[k]; });
+      localStorage.setItem("handdrawn-bg-originals-v1",JSON.stringify(store)); }catch(e){}
+    try{ Object.keys(localStorage).forEach(k=>{
+      if(k.indexOf("rigLastModel:")===0&&!names.has(k.slice(13)))
+        localStorage.removeItem(k); }); }catch(e){}
+  }
 }
 function renderTrashCount(){const c=$("trashCount");if(!c)return;
   const n=trash.length+sessionTrash.length;

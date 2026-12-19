@@ -61,12 +61,27 @@ if (window.__birdStore && window.__birdStore.fetchFirestoreProjects) {
     /* 未手動切換：預設最新製作；已手動切換（session 內）：尊重選擇不跳回 */
     const idx = window.__userPickedProject && prevName
       ? PROJECTS.findIndex(p => p.name === prevName) : -1;
-    const nextIdx = idx >= 0 ? idx : latestProjectIdx(PROJECTS);
+    let nextIdx = idx >= 0 ? idx : latestProjectIdx(PROJECTS);
     proj = PROJECTS[nextIdx] || null;
+    window.__firestoreSynced = true;
     if (window.__syncServerTrash) window.__syncServerTrash();
+    /* 同步後預設專案若被回收紀錄隱藏（option 已移除），改選第一個可見專案，
+       不要停在看不到的專案上 */
+    if (proj && ![...sel.options].some(o => o.value === String(nextIdx))) {
+      const first = [...sel.options].find(o => o.value !== "");
+      nextIdx = first ? +first.value : -1;
+      proj = PROJECTS[nextIdx] || null;
+    }
     if (!proj) sel.value = "";
     if (mode === "edit" && proj) {
       sel.value = String(nextIdx);
+      /* 同步換了專案（種子→Firestore 最新製作）：各階段風格初值必須依新專案
+         重算，否則 stageStyle 停在種子專案風格（如 natural-history），
+         新專案資產（東方白鸛 realistic-pencil）全被當未製作、徽章 0、舞台空白 */
+      if (proj.name !== prevName) {
+        variantIdx = 0; pendingStyleId = null; origIdx = 0;
+        try { applyProjectStyle(); activateStageStyle(stageId); } catch (e) {}
+      }
       loadProjectAssets();
       try {
         refreshStyleOptions(); renderTabs(); renderTypeNav();
