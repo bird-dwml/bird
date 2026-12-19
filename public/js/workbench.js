@@ -1827,6 +1827,8 @@ function strokesVisible() {
   return !!img && strokes.length > 0 && (mode === "new" || (view === annoView && strokesBelongHere()));
 }
 function redrawAnno() {
+  /* 筆跡增減（畫/復原/清除/切資產）即時同步下載選單可用性與主按鈕退回 */
+  try { syncDownloadMenu(); } catch (e) {}
   actx.setTransform(dpr, 0, 0, dpr, 0, 0);
   actx.clearRect(0, 0, stageW, stageH);
   stageWrap.classList.toggle("hasStrokes", strokesVisible());
@@ -2906,6 +2908,7 @@ function compositeDataURL() {
   return c.toDataURL("image/png");
 }
 function downloadAnnotation() {
+  if (!currentStrokeCount()) return setStatus("尚無標註圖，請先圈選批註。", "err");
   const url = compositeDataURL();
   if (!url) return setStatus(mode === "new" ? "請先上傳圖片。" : "請先選專案並按「批註編輯」。", "err");
   const a = document.createElement("a");
@@ -2921,7 +2924,8 @@ const DOWNLOAD_OPTIONS = [
   { id:"annotation", label:"標註圖下載" }
 ];
 function downloadAvailability() {
-  const anno = !!(img || (mode === "edit" && proj && assetValue("portrait") && !pendingStyleId));
+  /* 標註圖 = 目前資產上真有圈選筆跡才算有；只有底圖、沒筆跡不可選 */
+  const anno = currentStrokeCount() > 0;
   return {
     all: allPackEntries("all").length,
     folded: allPackEntries("folded").length,
@@ -2970,7 +2974,7 @@ document.getElementById("downloadMenuBtn").onclick = () => {
     b.innerHTML = '<span class="tick">' + (downloadChoice === o.id ? "✓" : "") + "</span>" +
       o.label + (o.id !== "annotation" && n ? "（" + n + " 檔）" : "");
     b.disabled = !n;
-    if (!n) b.title = "尚未製作";
+    if (!n) b.title = o.id === "annotation" ? "尚無標註圖" : "尚未製作";
     b.onclick = () => { downloadChoice = o.id; closeDownloadMenu(); syncDownloadMenu(); };
     menu.appendChild(b);
   });
