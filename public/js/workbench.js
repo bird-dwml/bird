@@ -333,7 +333,8 @@ function updateSteps() {
     if (box && getComputedStyle(box).display !== "none") el.textContent = n++;
   });
   const lbl = document.getElementById("submitLabel");
-  if (lbl) lbl.textContent = (mode === "new" || isOriginalView()) ? "製作立繪" : "送出製作";
+  if (lbl) { try { lbl.textContent = smartSubmitState().label; }
+    catch (e) { lbl.textContent = (mode === "new" || isOriginalView()) ? "製作立繪" : "送出製作"; } }
 }
 let variantIdx = 0, viewSide = "front";
 let viewKind = "image"; /* 視圖子切換：image 視圖／silhouette 剪影／depth 深度圖（後兩者自動衍生） */
@@ -1993,6 +1994,37 @@ updateStyleDesc();
 function baseProjectObj() {
   return PROJECTS.find(p => p.name === baseProject) || null;
 }
+/* 送出按鈕智慧判斷（2026-12-28 使用者誤解按鈕送出空批註單 #90）：
+   依階段＋資產是否存在＋需求類型判斷製作 vs 編輯，文字與送單類型一致。
+   原圖/新製作=製作立繪；未製作資產/換風格=送出製作；
+   已有資產（立繪/視圖/動畫/剪影/深度/QR）=送出編輯（批註修改）。
+   綁骨以新模型為主輸入：已有 rig 且有圈選/批註才算編輯，否則製作。 */
+function smartSubmitState() {
+  if (mode === "new" || isOriginalView())
+    return { label:"製作立繪", kind:"produce", type:"製作手繪立繪" };
+  const reqEl = document.getElementById("reqType");
+  const req = reqEl ? reqEl.value : "批註修改";
+  if (pendingStyleId && stageId === "portrait")
+    return { label:"送出製作", kind:"produce", type:"換風格重製" };
+  const pd = missingProduceDef();
+  if (pd) return { label:"送出製作", kind:"produce", type:pd.produceType };
+  if (isRigAnim()) {
+    const hasAnno = currentStrokeCount() > 0 ||
+      !!(document.getElementById("note") || {}).value?.trim();
+    return (assetValue("rig") && hasAnno)
+      ? { label:"送出編輯", kind:"edit", type:"外部3D綁骨動畫" }
+      : { label:"送出製作", kind:"produce", type:"外部3D綁骨動畫" };
+  }
+  if (stageId === "portrait" && req === "換風格重製")
+    return { label:"送出製作", kind:"produce", type:"換風格重製" };
+  let exists = false;
+  if (stageId === "views") exists = !!assetValue(currentViewKey());
+  else if (stageId === "output") exists = !!assetValue("portrait");
+  else exists = !!assetValue(assetKey);
+  if (exists) return { label:"送出編輯", kind:"edit", type:"批註修改" };
+  return { label:"送出製作", kind:"produce", type:req };
+}
+window.__smartSubmitState = () => smartSubmitState();
 function currentReqType() {
   /* 原圖檢視第一步一定先作立繪 */
   if (mode === "new" || isOriginalView()) return "製作手繪立繪";
@@ -2001,7 +2033,8 @@ function currentReqType() {
   const pd = missingProduceDef();
   if (pd) return pd.produceType;
   if (pendingStyleId && stageId !== "portrait") return "待製作立繪";
-  return document.getElementById("reqType").value;
+  /* 已有資產一律批註修改（視圖/動畫不繼承立繪的換風格重製下拉值） */
+  return smartSubmitState().type;
 }
 function syncRestyleType() {
   const on = mode === "edit" && stageId === "portrait" &&
@@ -2737,6 +2770,7 @@ document.getElementById("origNote").addEventListener("input", e => {
   document.getElementById("note").value = e.target.value;
 });
 document.getElementById("note").addEventListener("input", e => {
+  try { updateSteps(); } catch (err) {}
   document.getElementById("origNote").value = e.target.value;
   const an = document.getElementById("assetNote"); if (an) an.value = e.target.value;
 });
@@ -3218,6 +3252,14 @@ function srcToDataURL(src) {
   });
 }
 document.getElementById("submit").onclick = async () => {
+  /* 空批註擋下：編輯單無圈選無說明不建單（#90 誤送根因） */
+  const smart = smartSubmitState();
+  if (smart.kind === "edit" && !currentStrokeCount() &&
+      !document.getElementById("note").value.trim()) {
+    setStatus("尚未圈選、也沒寫批註說明：請先按「批註」圈出要改的地方，或在批註說明寫要改什麼，再按「送出編輯」。", "err");
+    document.getElementById("note").focus();
+    return;
+  }
   if (bgPending().length) await bgWaitAll();
   if (pendingStyleId && (stageId === "views" || stageId === "animation"))
     return setStatus("本階段所選「" + styleLabelSafe(pendingStyleId) +
