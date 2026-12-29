@@ -11,6 +11,10 @@
 
   function resolveAssetUrl(u) {
     if (typeof u !== "string" || !u) return u;
+    /* jsDelivr 釘版 SHA 新檔傳播延遲會回 403（黑鳶合翅 2026-12-29），
+       @main 較早可達；資產路徑本身即版本化命名，統一改走 @main。 */
+    const pinned = u.match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/bird-dwml\/bird-assets@[0-9a-f]{7,40}\/(.+)$/);
+    if (pinned) return CDN_BASE + pinned[1];
     if (/^(https?:|data:|blob:)/.test(u)) return u;
     if (u.startsWith("assets/harrier-rig-spread.glb"))
       return CDN_BASE + "projects/harrier/variants/natural-history/animation/rig-spread.glb";

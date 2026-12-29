@@ -135,6 +135,10 @@ def main():
         check("商品輸出已有立繪=送出編輯", sm["label"] == "送出編輯", str(sm))
         page.evaluate("window.__setStage('portrait','portrait')"); page.wait_for_timeout(300)
         page.screenshot(path=str(ROOT.parent / "ui-smart-submit-edit-20261228.png"))
+        # CDN 釘版 SHA 傳播延遲 403（黑鳶合翅）：URL 改 @main + 載入失敗重試
+        rw = page.evaluate("window.__birdStore.resolveAssetUrl('https://cdn.jsdelivr.net/gh/bird-dwml/bird-assets@a1245df311919c8396e223d0e9a4eb9d37440efb/projects/black-kite/variants/natural-history/portrait/portrait-folded-front45.webp')")
+        check("釘版SHA改@main", rw == "https://cdn.jsdelivr.net/gh/bird-dwml/bird-assets@main/projects/black-kite/variants/natural-history/portrait/portrait-folded-front45.webp", rw)
+        check("圖片重試機制", page.evaluate("typeof window.__armImgRetry === 'function'"))
         # 手機截圖
         page.set_viewport_size({"width": 390, "height": 844}); page.wait_for_timeout(400)
         page.evaluate("document.querySelector('.submitBar').scrollIntoView()")

@@ -36,6 +36,27 @@ const sheet = new Image(), portraitImg = new Image(), originalImg = new Image();
 sheet.crossOrigin = "anonymous"; portraitImg.crossOrigin = "anonymous"; originalImg.crossOrigin = "anonymous";
 const _previewImgEl = document.getElementById("assetPreviewImg");
 if (_previewImgEl) _previewImgEl.crossOrigin = "anonymous";
+/* CDN 新資產傳播延遲（403/404）時舞台圖自動重試自癒，不留空白等重新整理。
+   重試帶 cache-bust 避開瀏覽器快取的失敗回應；src 已被切換則放棄舊重試。 */
+function armImgRetry(im) {
+  if (!im || im.__retryArmed) return;
+  im.__retryArmed = true;
+  im.addEventListener("error", () => {
+    const base = (im.getAttribute("src") || "").split("?")[0];
+    if (!/^https?:/.test(base)) return;
+    im.__retryBase = base;
+    im.__retryN = (im.__retryFor === base ? (im.__retryN || 0) : 0) + 1;
+    im.__retryFor = base;
+    if (im.__retryN > 5) return;
+    setTimeout(() => {
+      if ((im.getAttribute("src") || "").split("?")[0] !== base) return;
+      im.src = base + "?r=" + Date.now();
+    }, 1500 * im.__retryN);
+  });
+  im.addEventListener("load", () => { im.__retryN = 0; im.__retryFor = ""; });
+}
+[sheet, portraitImg, originalImg, _previewImgEl].forEach(armImgRetry);
+window.__armImgRetry = armImgRetry;
 function loadProjectAssets() {
   if (!proj) return;
   sheet.src = currentSheet() || "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
