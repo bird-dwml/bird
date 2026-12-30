@@ -47,11 +47,13 @@ function armImgRetry(im) {
     im.__retryBase = base;
     im.__retryN = (im.__retryFor === base ? (im.__retryN || 0) : 0) + 1;
     im.__retryFor = base;
-    if (im.__retryN > 5) return;
+    /* CDN 傳播可達數分鐘（黑鳶頂圖 2026-12-30 回填後 3 分鐘仍空白）：
+       重試窗口拉長到約 4 分鐘（20 次、間隔漸增封頂 15 秒），撐過傳播自癒。 */
+    if (im.__retryN > 20) return;
     setTimeout(() => {
       if ((im.getAttribute("src") || "").split("?")[0] !== base) return;
       im.src = base + "?r=" + Date.now();
-    }, 1500 * im.__retryN);
+    }, Math.min(1500 * im.__retryN, 15000));
   });
   im.addEventListener("load", () => { im.__retryN = 0; im.__retryFor = ""; });
 }
@@ -3963,7 +3965,14 @@ function previewAsset(def) {
   }
   previewDef = def;
   document.getElementById("assetDownload").style.display = "";
-  document.getElementById("assetPreviewImg").src = assetValue(def.key);
+  const _pimg = document.getElementById("assetPreviewImg");
+  const _psrc = assetValue(def.key);
+  /* 同 src 但圖已破（CDN 傳播失敗快取）時，重新點頁籤要強制重載，不可因 src 相同不動作 */
+  if ((_pimg.getAttribute("src") || "").split("?")[0] === _psrc.split("?")[0] &&
+      _pimg.complete && !_pimg.naturalWidth && /^https?:/.test(_psrc)) {
+    _pimg.__retryN = 0; _pimg.__retryFor = "";
+    _pimg.src = _psrc + "?r=" + Date.now();
+  } else _pimg.src = _psrc;
   document.getElementById("assetPreview").classList.add("show");
   document.getElementById("assetBarLabel").textContent =
     proj.name + "・" + assetKeyLabel(def.key) + "（" +

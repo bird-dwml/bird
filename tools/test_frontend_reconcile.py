@@ -139,6 +139,10 @@ def main():
         rw = page.evaluate("window.__birdStore.resolveAssetUrl('https://cdn.jsdelivr.net/gh/bird-dwml/bird-assets@a1245df311919c8396e223d0e9a4eb9d37440efb/projects/black-kite/variants/natural-history/portrait/portrait-folded-front45.webp')")
         check("釘版SHA改@main", rw == "https://cdn.jsdelivr.net/gh/bird-dwml/bird-assets@main/projects/black-kite/variants/natural-history/portrait/portrait-folded-front45.webp", rw)
         check("圖片重試機制", page.evaluate("typeof window.__armImgRetry === 'function'"))
+        # 黑鳶頂圖 2026-12-30：CDN 傳播數分鐘，5 次/22 秒重試窗口不夠，須拉長且破圖重點頁籤強制重載
+        js_txt = page.evaluate("fetch('js/workbench.js').then(r=>r.text())")
+        check("重試窗口拉長20次", "__retryN > 20" in js_txt)
+        check("破圖重點強制重載", "naturalWidth" in js_txt and "__retryFor = \"\"" in js_txt)
         # 手機截圖
         page.set_viewport_size({"width": 390, "height": 844}); page.wait_for_timeout(400)
         page.evaluate("document.querySelector('.submitBar').scrollIntoView()")
