@@ -2510,3 +2510,306 @@ body.annotating .inspector .annoBar { display: flex; }
 .jobError{margin-top:5px;font-size:12.5px;line-height:1.5;color:#b3261e;word-break:break-word}
 .jobItem.cancelled .jobBar i{background:var(--muted,#66705f)}
 .jobItem.cancelled .jobName,.jobItem.cancelled .jobPct{color:var(--muted,#66705f)}
+
+/* ===== 手機版重做（2027-01-01 使用者截圖：頂欄截字、專案名截斷、階段⋮擠、頁籤換行亂）
+   原則：頂欄兩列不截字、專案下拉拉滿、五階段等寬卡（徽章左下/⋮右下不重疊）、
+   立繪切換 2×2、視圖 3 欄、觸控目標 ≥44px、送出列 sticky 拇指可達。桌機不動。 ===== */
+@media (max-width:900px){
+  /* 平板/窄寬先修截斷根因：舊規則 #projectSel max-width:118px、標題 44vw */
+  .flowHead #projectSel{max-width:none}
+  .brand h1{max-width:none}
+}
+@media (max-width:640px){
+  body{font-size:15px}
+  .layout{padding:10px 10px calc(14px + env(safe-area-inset-bottom));gap:10px}
+  .card{border-radius:18px}
+
+  /* 頂欄兩列：列1 標題＋通知/鎖定；列2 刷新/回收筒/新製作 */
+  .appbar{position:sticky;top:0;z-index:60;display:grid;gap:8px;padding:10px 12px;
+    grid-template-columns:48px 1fr 1fr 48px 48px;
+    grid-template-areas:"brand brand brand notify lock" "refresh trash trash new new";
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .appbar .sp{display:none}
+  .brand{grid-area:brand;min-width:0;align-self:center}
+  .brand h1{display:block !important;font-size:18px !important;letter-spacing:.04em;
+    white-space:nowrap;overflow:visible;text-overflow:clip}
+  .headControls{display:contents}
+  #refreshBtn{grid-area:refresh}
+  #trashBtn{grid-area:trash;width:auto !important;padding:0 14px;justify-content:center;gap:7px}
+  .trashBtnLabel{display:inline;font-size:14px;font-weight:700}
+  #newBtn{grid-area:new;font-size:15px;padding:0 14px}
+  #notifyBtn{grid-area:notify}
+  #lockBtn{grid-area:lock}
+  #refreshBtn,#trashBtn,#newBtn,#notifyBtn,#lockBtn{
+    width:auto;height:48px;min-height:48px;border-radius:14px !important}
+  #refreshBtn,#notifyBtn,#lockBtn{width:48px;padding:0}
+
+  /* 專案列：下拉拉滿不截名、刪除 48px */
+  .typeNav{padding:12px}
+  .flowHead{gap:8px;margin-bottom:10px;padding-right:0}
+  .flowHead #projectSel{flex:1 1 auto;min-width:0;max-width:none;width:auto;
+    height:48px;min-height:48px;padding:6px 36px 6px 14px;
+    font-size:16px;border-radius:14px}
+  .flowHead #deleteProjectBtn{width:48px !important;min-width:48px;height:48px !important;
+    min-height:48px;border-radius:14px !important}
+
+  /* 五階段等寬卡：名稱上、徽章左下、⋮右下圓鈕（命中區擴到 44） */
+  .typeList{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible}
+  .stageRow{position:relative;display:block;min-width:0}
+  .stageRow .stageItem{flex-direction:column;justify-content:flex-start;align-items:center;
+    width:100%;min-height:72px;padding:10px 2px 34px !important;border-radius:14px !important;gap:2px}
+  .stageItem .ico{display:none}
+  .stageItem .tName{font-size:13px;line-height:1.25;white-space:nowrap}
+  .stageItem .tState{position:absolute;left:6px;bottom:7px;display:block;
+    font-size:11px;padding:2px 7px;line-height:1.35;border-radius:999px}
+  .stageRow .stageItem:only-child .tState{left:50%;transform:translateX(-50%)}
+  .stageRow .stageDots{position:absolute !important;right:5px;bottom:5px;top:auto;
+    width:32px !important;min-width:32px;height:32px !important;min-height:32px;
+    border-radius:999px !important;border:1px solid var(--line) !important;
+    background:var(--container-low) !important;box-shadow:none !important;font-size:16px}
+  .stageRow .stageDots::after{content:"";position:absolute;inset:-7px;border-radius:999px}
+  .stageRow:has(.stageItem.on) .stageDots{background:var(--card-hi) !important}
+
+  /* 流程底列：主題/版本/說明觸控加大 */
+  .flowFoot{margin-top:10px;padding-top:10px;gap:8px}
+  .flowFoot button.mark{height:42px !important;min-height:42px !important;padding:0 14px !important}
+  .flowFoot button.mark .themeBtnLabel{font-size:13px !important}
+  .flowFoot button.mark .themeDots i{width:6px !important;height:6px !important}
+  .flowFoot #verTag{height:32px;padding:0 10px;font-size:11.5px !important}
+  .flowFoot .infoBtn{width:42px !important;height:42px !important;min-height:42px !important;
+    border-radius:12px !important}
+  #jobProgress{margin:10px 0 2px;padding:12px}
+  .jobCancel{min-height:36px;height:36px;padding:0 14px}
+
+  /* 舞台卡與資產切換：立繪 2×2、視圖/動畫 3 欄、分隔線整行 */
+  .layout>section.card{padding:12px}
+  .assetTabBar{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:10px}
+  #tabs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:5px;border-radius:16px}
+  #tabs button{flex:1 1 30%;min-height:48px !important;padding:6px 8px !important;
+    font-size:14px !important;border-radius:12px !important;gap:6px}
+  body[data-stage="portrait"] #tabs button{flex-basis:42%}
+  #tabs button .ico{display:none}
+  #tabs button .derived{display:none}
+  #tabs .tabSep{flex:1 1 100%;width:auto;height:1px;margin:2px 6px}
+  #actionSel{width:100%;min-height:48px;font-size:16px;border-radius:12px}
+  .stageWrap{height:46dvh;min-height:320px;border-radius:16px}
+  body.productView .stageWrap{height:42dvh;min-height:280px}
+
+  /* 舞台下工具列：底色整行三等分、播放/FPS 整行 */
+  .transport{margin-top:10px;gap:8px}
+  .transport .bgGroup{display:flex;flex:1 1 100%;align-items:center;gap:10px}
+  .transport .bgGroup label{font-size:13.5px;font-weight:700;color:var(--ink-soft);flex:none}
+  .transport .bgGroup .segmented{display:flex;flex:1}
+  .transport .bgGroup .segmented button{flex:1;min-height:46px !important;font-size:14.5px !important}
+  .transport .playGroup{display:flex;gap:8px}
+  .transport .playGroup button{min-height:46px;padding:6px 16px}
+  .transport .fpsGroup{display:flex;align-items:center;gap:8px;flex:1;font-size:13.5px}
+  .transport .fpsGroup input[type=range]{flex:1;width:auto !important;height:36px}
+  #replaceBtn{min-height:46px}
+  .origThumb{flex-basis:72px !important;width:72px !important;height:56px !important}
+  .origAdd{height:56px !important;min-height:56px !important}
+  .thumbArrow{width:36px;height:56px;min-height:56px}
+  .silBar{flex:1 1 100%;flex-wrap:wrap;gap:8px}
+  .silBar .segmented{display:flex;flex:1 1 100%}
+  .silBar .segmented button{flex:1;min-height:44px !important}
+  #silDownload{min-height:44px;padding:6px 16px}
+  .swatch{width:34px;height:34px;min-height:34px}
+
+  /* 編輯區卡片：標題/欄位層級、輸入 16px 防 iOS 縮放、觸控 ≥44 */
+  .inspector{gap:10px;overflow:visible}
+  .inspector .card{padding:14px}
+  .cardHead{gap:8px;margin-bottom:10px;padding-right:0}
+  .cardHead h2{font-size:17px}
+  .field{gap:6px}
+  .field>span{font-size:13.5px;font-weight:700;color:var(--ink-soft)}
+  select,input[type=text],textarea{font-size:16px;border-radius:12px}
+  select,input[type=text]{min-height:48px;padding:8px 36px 8px 12px}
+  input[type=text]{padding-right:12px}
+  textarea{min-height:88px;padding:10px 12px;line-height:1.6}
+  .segmented{display:flex;width:100%}
+  .segmented button{flex:1;min-height:46px !important;padding:6px 8px !important;font-size:14px !important}
+  .checks{gap:8px}
+  .checks label{min-height:44px;padding:6px 14px;font-size:14px}
+  #actionChecks.checks{gap:6px}
+  #actionChecks.checks label{min-height:42px !important;padding:4px 10px !important;font-size:13.5px !important}
+  #actionChecks.checks input[type=checkbox]{width:18px !important;height:18px !important}
+  .origToolSeg{display:flex}
+  .origToolSeg button{flex:1;min-height:48px;font-size:14px;padding:6px 4px}
+  .origToolPanel{flex-wrap:wrap;gap:8px;padding:10px}
+  .origToolPanel button{min-height:44px}
+  .inspector .annoBar{flex-wrap:wrap;gap:8px;padding:10px !important}
+  .inspector .annoBar .swatch{width:32px !important;height:32px !important;min-height:32px !important}
+  .inspector .annoBar button{min-height:42px !important;padding:5px 12px !important;font-size:13px !important}
+  .inspector .annoBar .annoBrushLbl{flex:1 1 100%}
+  .inspector .annoBar #brush{max-width:none;height:36px}
+  .assetActionBtns{display:flex;flex-wrap:wrap;gap:8px}
+  .assetActionBtns button{flex:1 1 42%;min-height:48px}
+  .checkRow button{min-height:40px;padding:5px 14px}
+  .accToggle{min-height:50px}
+
+  /* 送出列 sticky 底部拇指可達 */
+  .submitBar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:55;
+    padding:12px;gap:8px;border:1px solid var(--line)}
+  .submitBar .downloadSplit #download,.submitBar .downloadSplit #downloadMenuBtn{min-height:52px}
+  .submitBar .downloadSplit #downloadMenuBtn{width:46px}
+  .submitBar #submit{min-height:52px;font-size:16px}
+
+  /* 彈窗/選單不超出螢幕 */
+  .delBox{width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:88dvh;padding:18px 16px 14px !important}
+  .delBox .row{flex-wrap:wrap;gap:8px}
+  .delBox .row button{flex:1 1 42%;min-height:48px}
+  .notifyRow button{flex:1 1 42%}
+  #themeMenu{width:min(316px,calc(100vw - 32px))}
+  #infoPop{max-width:calc(100vw - 24px)}
+  .pwCard{margin:0 14px;padding:26px 20px}
+  #jobToast,#trashToast{bottom:calc(88px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
+}
+@media (max-width:360px){
+  .brand h1{font-size:16.5px !important}
+  .stageItem .tName{font-size:12px}
+  #tabs button{font-size:13px !important}
+  .trashBtnLabel{font-size:13px}
+}
+@media (max-width:640px){
+  .appbar{grid-template-columns:48px 118px 1fr 48px 48px;
+    grid-template-areas:"brand brand brand notify lock" "refresh trash new new new"}
+  .stageRow .stageItem{align-items:flex-start;min-height:70px;padding:10px 32px 32px 9px !important}
+  .stageRow .stageItem:only-child{padding-right:4px !important;align-items:center}
+  .stageItem .tState{left:7px;bottom:7px}
+  .stageRow .stageDots{right:4px;bottom:auto;top:50%;transform:translateY(-50%);
+    width:28px !important;min-width:28px;height:36px !important;min-height:36px;border-radius:10px !important}
+  #tabs button{color:var(--ink) !important;font-weight:600 !important}
+  #tabs button.subTab{color:var(--ink-soft) !important}
+  #tabs button.on{color:#fff !important}
+}
+@media (max-width:640px){
+  .stageRow .stageDots{top:4px;transform:none;height:32px !important;min-height:32px;
+    border:0 !important;background:transparent !important}
+  .stageRow:has(.stageItem.on) .stageDots{background:transparent !important}
+}
+@media (max-width:640px){
+  #actionSel{flex:none;height:48px}
+  body[data-stage="views"] #tabs button{flex:0 1 calc(33.333% - 4px)}
+}
+
+/* ===== UI大師驗收修正（2027-01-01）：舞台首屏優先、未選可按感、熱區、徽章 ===== */
+.tabGroupLabel{display:none}
+@media (max-width:640px){
+  /* 首屏壓縮：舞台頂端提前 */
+  .layout{padding-top:8px;gap:8px}
+  .appbar{padding:8px 12px;gap:6px}
+  #refreshBtn,#trashBtn,#newBtn,#notifyBtn,#lockBtn{height:44px;min-height:44px}
+  .typeNav{padding:10px 12px}
+  .flowHead{margin-bottom:8px}
+  .flowHead #projectSel{height:44px;min-height:44px}
+  .flowHead #deleteProjectBtn{height:44px !important;min-height:44px}
+  .stageRow .stageItem{min-height:62px;padding:8px 38px 28px 8px !important}
+  .flowFoot{margin-top:8px;padding-top:8px}
+  .flowFoot button.mark{height:36px !important;min-height:36px !important}
+  .flowFoot .infoBtn{width:36px !important;height:36px !important;min-height:36px !important;border-radius:50% !important}
+  .layout>section.card{padding:10px 12px}
+  .assetTabBar{margin-bottom:8px}
+  #tabs{padding:4px;gap:5px}
+  #tabs button{min-height:44px !important;background:var(--card-hi) !important;
+    border:1px solid var(--line) !important;color:var(--ink) !important}
+  #tabs button.subTab{min-height:42px !important;color:var(--ink) !important;
+    background:color-mix(in srgb,var(--card-hi) 55%,transparent) !important}
+  #tabs button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--pink-deep) 90%,#fff),var(--pink-deep)) !important;
+    color:#fff !important;border-color:color-mix(in srgb,var(--pink-deep) 85%,#000) !important}
+  #tabs button.subTab.on{background:linear-gradient(180deg,#fff,var(--mint-soft)) !important;
+    color:var(--title) !important;border-color:color-mix(in srgb,var(--pink-deep) 45%,transparent) !important}
+  /* 圓點語意統一：實心綠=已有、空心=尚未製作（選取靠底色） */
+  #tabs button .tabDot{width:8px;height:8px;background:#2e7d4f !important;border:0 !important;box-shadow:none !important}
+  #tabs button.missing .tabDot{background:transparent !important;border:1.5px solid var(--ink-soft) !important}
+  #tabs button.on .tabDot{background:#b7f0d2 !important}
+  #tabs button.missing.on .tabDot{background:transparent !important;border-color:rgba(255,255,255,.9) !important}
+  #tabs button.subTab.on .tabDot{background:#2e7d4f !important}
+  #tabs button.subTab.missing.on .tabDot{background:transparent !important;border-color:var(--ink-soft) !important}
+  .tabGroupLabel{display:block;flex:1 1 100%;font-size:11px;font-weight:700;
+    letter-spacing:.14em;color:var(--ink-soft);padding:2px 6px 0}
+  .stageWrap{height:44dvh}
+  /* 捲動後頂欄收合一列：標題＋新製作＋通知＋鎖定 */
+  body.scrolled .appbar{grid-template-areas:"brand brand new notify lock";padding:6px 12px}
+  body.scrolled #refreshBtn,body.scrolled #trashBtn{display:none}
+  body.scrolled .brand h1{font-size:16px !important}
+  body.scrolled #newBtn,body.scrolled #notifyBtn,body.scrolled #lockBtn{height:42px;min-height:42px}
+  /* 熱區：階段 ⋮ 36×44、縮圖 × 擴大命中 */
+  .stageRow .stageDots{width:36px !important;min-width:36px;height:44px !important;min-height:44px;top:2px;right:1px}
+  .stageRow .stageDots::after{inset:-2px}
+  .origThumb .del{width:26px !important;height:26px !important;min-height:26px !important;top:-8px !important;right:-8px !important}
+  .origThumb .del::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+  .thumbArrow{color:var(--ink)}
+  .thumbArrow:disabled{opacity:.25}
+  /* 回收筒徽章收進鈕內側 */
+  #trashCount{top:-7px;right:6px;border:1.5px solid var(--card-hi)}
+  /* 批註鈕可按感、textarea 無桌機把手 */
+  .origToolSeg button{border:1px solid var(--line);background:var(--card-hi);color:var(--ink);font-weight:700}
+  .origToolSeg button[aria-selected="true"]{background:var(--pink-deep);color:#fff;border-color:var(--pink-deep)}
+  textarea{resize:none}
+}
+@media (max-width:360px){
+  .stageItem .tName{font-size:11.5px}
+  .stageRow .stageItem:only-child{padding-left:2px !important}
+}
+@media (min-width:400px) and (max-width:640px){
+  .appbar{grid-template-columns:minmax(0,1fr) 42px 42px auto 42px 42px;
+    grid-template-areas:"brand refresh trash new notify lock";gap:6px;padding:8px 10px}
+  .brand h1{font-size:16.5px !important}
+  #refreshBtn,#trashBtn,#notifyBtn,#lockBtn{width:42px !important;height:42px;min-height:42px;padding:0}
+  .trashBtnLabel{display:none}
+  #newBtn{height:42px;min-height:42px;padding:0 14px;font-size:14.5px}
+  #trashCount{right:-4px}
+  body.scrolled .appbar{grid-template-areas:"brand refresh trash new notify lock";padding:6px 10px}
+  body.scrolled #refreshBtn,body.scrolled #trashBtn{display:grid}
+}
+@media (min-width:400px) and (max-width:640px){
+  .appbar{grid-template-columns:auto 40px 40px auto 40px 40px;gap:5px;padding:8px}
+  .brand h1{font-size:15px !important;letter-spacing:.02em}
+  #refreshBtn,#trashBtn,#notifyBtn,#lockBtn{width:40px !important;height:42px}
+  #newBtn{padding:0 11px;font-size:14px}
+}
+@media (max-width:640px){
+  .origToolSeg button{color:var(--ink) !important;font-weight:700 !important}
+  #origAnnoToolBtn::before{content:"✎ ";font-weight:700}
+  .origToolSeg button[aria-selected="true"]{color:#fff !important}
+}
+
+/* UI大師複驗修正：全手機寬一列頂欄、主題列移頁尾、未製作深字、選取統一 */
+@media (max-width:640px){
+  .appbar{grid-template-columns:auto 40px 40px auto 40px;
+    grid-template-areas:"brand refresh trash new notify";gap:5px;padding:8px}
+  .brand h1{font-size:14.5px !important;letter-spacing:.02em}
+  #refreshBtn,#trashBtn,#notifyBtn{width:40px !important;height:42px;min-height:42px;padding:0}
+  .trashBtnLabel{display:none}
+  #newBtn{height:42px;min-height:42px;padding:0 11px;font-size:14px}
+  #trashCount{top:2px;right:2px}
+  body.scrolled .appbar{grid-template-areas:"brand refresh trash new notify";padding:6px 8px}
+  body.scrolled #refreshBtn,body.scrolled #trashBtn{display:grid}
+  .inspector .flowFoot{margin-top:2px;padding:10px 4px 2px;border-top:1px solid var(--line)}
+  .inspector .flowFoot #lockBtn{margin-left:auto;width:40px;height:40px;min-height:40px;border-radius:12px}
+  .inspector .flowFoot .infoBtn{margin-left:0}
+  #tabs button,#tabs button.missing,#tabs button.subTab{color:var(--ink) !important}
+  #tabs button.subTab.on{background:linear-gradient(180deg,color-mix(in srgb,var(--pink-deep) 90%,#fff),var(--pink-deep)) !important;
+    color:#fff !important;border-color:color-mix(in srgb,var(--pink-deep) 85%,#000) !important}
+  #tabs button.subTab.on .tabDot{background:#b7f0d2 !important}
+  #tabs button.subTab.missing.on .tabDot{background:transparent !important;border-color:rgba(255,255,255,.9) !important}
+  .stageRow .stageDots{background:var(--container-low) !important;border:1px solid var(--line) !important;
+    border-radius:12px !important;font-size:18px;color:var(--ink-soft)}
+  .transport .bgGroup .segmented button{color:var(--ink) !important;font-weight:600}
+  .transport .bgGroup .segmented button+button{border-left:1px solid var(--line) !important}
+  .transport .bgGroup .segmented button.on{color:#fff !important}
+}
+@media (min-width:400px) and (max-width:640px){
+  .brand h1{font-size:15.5px !important}
+}
+@media (max-width:640px){
+  #tabs button.missing{opacity:1}
+  #tabs button.on{color:#fff !important}
+  .stageRow .stageDots{width:28px !important;min-width:28px;height:38px !important;min-height:38px;
+    background:color-mix(in srgb,var(--container-low) 72%,transparent) !important}
+  .stageRow .stageDots::after{inset:-4px -6px}
+}
+@media (max-width:640px){
+  .layout{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  #trashCount{right:5px}
+}

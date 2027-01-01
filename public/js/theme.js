@@ -37,3 +37,40 @@
   document.addEventListener("click",function(e){if(!menu.contains(e.target))close()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
 })();
+
+/* 手機捲動時頂欄收合一列（CSS body.scrolled 只在 ≤640 生效） */
+(function(){
+  var ticking=false;
+  function sync(){
+    ticking=false;
+    var y=window.scrollY||0;
+    if(y>170)document.body.classList.add("scrolled");
+    else if(y<60)document.body.classList.remove("scrolled");
+  }
+  window.addEventListener("scroll",function(){
+    if(!ticking){ticking=true;requestAnimationFrame(sync)}
+  },{passive:true});
+  sync();
+})();
+
+/* 手機版面搬移：主題/版本/說明列與鎖定鈕移出首屏（≤640 移到編輯區尾，桌機還原） */
+(function(){
+  var mq=window.matchMedia("(max-width:640px)");
+  var flowFoot=document.querySelector(".flowFoot");
+  var lock=document.getElementById("lockBtn");
+  var nav=document.querySelector(".typeNav");
+  var inspector=document.querySelector(".inspector");
+  var head=document.querySelector(".headControls");
+  if(!flowFoot||!nav||!inspector)return;
+  function apply(){
+    if(mq.matches){
+      if(lock&&lock.parentElement!==flowFoot)flowFoot.appendChild(lock);
+      if(flowFoot.parentElement!==inspector)inspector.appendChild(flowFoot);
+    }else{
+      if(lock&&head&&lock.parentElement!==head)head.appendChild(lock);
+      if(flowFoot.parentElement!==nav)nav.appendChild(flowFoot);
+    }
+  }
+  if(mq.addEventListener)mq.addEventListener("change",apply);
+  apply();
+})();

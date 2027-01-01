@@ -56,7 +56,12 @@ function syncState(){
   const el=$("origEditState"); if(!el) return;
   if(typeof stageId!=="undefined"&&stageId!=="original"){
     const st=(typeof STAGES!=="undefined"&&STAGES.find(s=>s.id===stageId));
-    el.textContent=(st?st.label:"")+(typeof assetKey!=="undefined"&&assetKey!=="original"?"・"+(typeof assetKeyLabel==="function"?assetKeyLabel(assetKey):assetKey):"");
+    var akLabel=(typeof assetKey!=="undefined"&&assetKey!=="original"&&typeof assetKeyLabel==="function")?assetKeyLabel(assetKey):"";
+    if(stageId==="portrait"&&assetKey==="portrait"&&typeof portraitKind!=="undefined"){
+      var pk=(typeof PORTRAIT_KINDS!=="undefined")&&PORTRAIT_KINDS.find(function(k){return k.id===portraitKind});
+      if(pk)akLabel=pk.label;
+    }
+    el.textContent=(st?st.label:"")+(akLabel&&akLabel!==(st?st.label:"")?"・"+akLabel:"");
     el.title=el.textContent;
     return;
   }

@@ -1093,7 +1093,9 @@ function renderTabs() {
     if (bar) bar.classList.add("empty");
     updateSilhouette(); return;
   }
+  const groupLabel = t => { const s = document.createElement("span"); s.className = "tabGroupLabel"; s.textContent = t; tabs.appendChild(s); };
   if (stageId === "views") {
+    groupLabel("類型");
     const entry = currentViewEntry(viewSide);
     [["image","視圖",!!entry.image,false],
      ["silhouette","剪影",!!entry.silhouette,true],
@@ -1102,14 +1104,17 @@ function renderTabs() {
       b.classList.add("subTab");
     });
     const sep = document.createElement("span"); sep.className = "tabSep"; tabs.appendChild(sep);
+    groupLabel("面向");
   }
   if (stageId === "portrait") {
+    groupLabel("立繪");
     ensurePortraitKind();
     PORTRAIT_KINDS.forEach(k => {
       stageTabBtn(k.label, assetKey === "portrait" && portraitKind === k.id,
         () => setPortraitKind(k.id), !!portraitEntry(k.id).image && !pendingStyleId, false);
     });
     const sep = document.createElement("span"); sep.className = "tabSep"; tabs.appendChild(sep);
+    groupLabel("衍生");
     [["silhouette","剪影"],["depth","深度圖"]].forEach(([key,label]) => {
       const b = stageTabBtn(label, assetKey === key, () => setAssetKey(key),
         !!assetValue(key), true);
@@ -1557,7 +1562,7 @@ function showAssetKey() {
         showEmptyAsset("動畫・尚未製作",
           pendingStyleId
             ? "「" + styleLabelSafe(pendingStyleId) + "」立繪尚未製作，請先到立繪階段換風格重製，完成後再做動畫。"
-            : "兩種製作方式（右欄切換）：影片抽幀——按「批註編輯」以立繪為底圖圈選說明動作需求，送出「確認定稿做動畫」單；外部 3D 綁骨——開 Drive 資料夾上傳模型送出綁骨單，完成後 QR 觀看頁播放 3D 動畫。");
+            : "兩種製作方式（在製作設定切換）：影片抽幀——按「批註編輯」以立繪為底圖圈選說明動作需求，送出「確認定稿做動畫」單；外部 3D 綁骨——開 Drive 資料夾上傳模型送出綁骨單，完成後 QR 觀看頁播放 3D 動畫。");
         if (!ACTIONS.includes(view)) { view = ACTIONS[0]; action = 0; }
       }
       document.getElementById("loadForEditLabel").textContent = "批註編輯・動畫需求";
