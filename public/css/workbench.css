@@ -2502,3 +2502,9 @@ body.annotating .inspector .annoBar { display: flex; }
 .jobBar i{display:block;height:100%;border-radius:999px;background:var(--pink-deep,#2e5a4c);transition:width .6s ease}
 .jobItem.err .jobBar i{background:#b3261e}
 .jobItem.done .jobBar i{background:#3d8a5a}
+.jobCancel{flex:none;min-height:24px;height:24px;border:1px solid var(--line);background:transparent;color:var(--muted,#66705f);border-radius:999px;padding:0 10px;font-size:12px;line-height:1;cursor:pointer;align-self:center}
+.jobCancel:hover{color:#b3261e;border-color:#b3261e}
+.jobCancel:disabled{opacity:.5;cursor:default}
+.jobError{margin-top:5px;font-size:12.5px;line-height:1.5;color:#b3261e;word-break:break-word}
+.jobItem.cancelled .jobBar i{background:var(--muted,#66705f)}
+.jobItem.cancelled .jobName,.jobItem.cancelled .jobPct{color:var(--muted,#66705f)}

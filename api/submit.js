@@ -132,7 +132,7 @@ export default async function handler(req, res) {
           return send(200, { ok: true, projects });
         }
         /* maker_job：製作進度與完成/失敗事件（通知去重）。
-           {maker_job:{issue_number|job_id, status:"received"|"processing"|"done"|"error",
+           {maker_job:{issue_number|job_id, status:"received"|"processing"|"done"|"error"|"cancelled",
                        progress?:0-100, step?, summary?, project?, type?}}
            里程碑更新 progress/step 供前端進度條；已是同一終態回 deduped:true，
            製作端據此決定是否寄 email，避免重掃重複通知。終態後進度更新不倒退。 */
@@ -140,9 +140,9 @@ export default async function handler(req, res) {
           const j = body.maker_job;
           if (!isObj(j)) throw bad("invalid_maker_job", "maker_job 必須是物件");
           const status = reqString(j.status, "maker_job.status", 10);
-          if (!["received", "processing", "done", "error"].includes(status))
+          if (!["received", "processing", "done", "error", "cancelled"].includes(status))
             throw unproc("invalid_maker_job",
-              "maker_job.status 須為 received、processing、done 或 error");
+              "maker_job.status 須為 received、processing、done、error 或 cancelled");
           const progress = j.progress === undefined || j.progress === null ? null
             : Math.max(0, Math.min(100, Math.round(Number(j.progress))));
           if (progress !== null && !Number.isFinite(progress))
@@ -178,12 +178,17 @@ export default async function handler(req, res) {
               metadata: { project: typeof j.project === "string" ? j.project.slice(0, 80) : "",
                           type: typeof j.type === "string" ? j.type.slice(0, 40) : "" },
               created_at: nowIso,
-              finished_at: ["done", "error"].includes(status) ? nowIso : null,
+              finished_at: ["done", "error", "cancelled"].includes(status) ? nowIso : null,
             });
             return send(200, { ok: true, job_id: jobId, status, deduped: false, created: true });
           }
           if (job.status === status && job.finished_at)
             return send(200, { ok: true, job_id: job.__docId, status, deduped: true });
+          /* 使用者已取消：製作端任何後續更新（進度/完成/失敗）一律回 cancelled，
+             製作端據此立即停止、不回填、不寄完成信 */
+          if (job.status === "cancelled")
+            return send(200, { ok: true, job_id: job.__docId,
+              status: "cancelled", deduped: true, cancelled: true });
           if (["done", "error"].includes(job.status) && job.finished_at &&
               !["done", "error"].includes(status))
             return send(200, { ok: true, job_id: job.__docId,
@@ -197,7 +202,7 @@ export default async function handler(req, res) {
           else if (progress !== null)
             patch.progress = Math.max(Number(job.progress) || 0, progress);
           else if (status === "received" && !(Number(job.progress) > 0)) patch.progress = 5;
-          if (["done", "error"].includes(status)) patch.finished_at = nowIso;
+          if (["done", "error", "cancelled"].includes(status)) patch.finished_at = nowIso;
           await fsPatchJob(job.__docId, patch);
           return send(200, { ok: true, job_id: job.__docId, status, deduped: false });
         }
@@ -307,6 +312,46 @@ export default async function handler(req, res) {
           ? "（server 已改用 env 密碼，若剛換密碼請重新登入）" : ""));
     }
 
+    /* 取消製作單：前端進度面板取消鈕。job 設 cancelled 終態；
+       製作端下次 maker_job 更新會收到 cancelled 並停止/不回填。
+       有 GitHub env 時一併留言關閉 issue（失敗不擋取消）。 */
+    if (body.job_cancel !== undefined) {
+      enforceRate(req, "jobcancel", 60, 10 * 60 * 1000);
+      if (!hasFirestore())
+        throw new ApiError(501, "firestore_not_configured", "Firestore 尚未設定，無法取消");
+      const c = body.job_cancel;
+      if (!isObj(c)) throw bad("invalid_job_cancel", "job_cancel 必須是物件");
+      const jobId = reqString(String(c.job_id || ""), "job_cancel.job_id", 200);
+      try {
+        const job = await fsGetJob(jobId);
+        if (!job) throw new ApiError(404, "job_not_found", "找不到製作單");
+        if (["done", "error", "cancelled"].includes(job.status))
+          return send(200, { ok: true, job_id: jobId, status: job.status, deduped: true });
+        const nowIso = new Date().toISOString();
+        await fsPatchJob(jobId, { status: "cancelled", finished_at: nowIso,
+          cancelled_at: nowIso, updated_at: nowIso,
+          summary: "使用者取消", step: "已取消" });
+        let issueClosed = false;
+        const token = process.env.GITHUB_TOKEN, owner = process.env.GITHUB_OWNER,
+              repo = process.env.GITHUB_REPO;
+        if (token && owner && repo && Number(job.issue_number) > 0) {
+          try {
+            const base = "/repos/" + owner + "/" + repo + "/issues/" + Number(job.issue_number);
+            await gh(base + "/comments", token, { method: "POST",
+              body: JSON.stringify({ body: "使用者在工作台取消此製作單，停止製作、不回填。" }) });
+            await gh(base, token, { method: "PATCH",
+              body: JSON.stringify({ state: "closed" }) });
+            issueClosed = true;
+          } catch (e) { /* issue 關閉失敗不擋取消，製作端靠 cancelled 狀態停止 */ }
+        }
+        return send(200, { ok: true, job_id: jobId, status: "cancelled",
+          deduped: false, issue_closed: issueClosed });
+      } catch (e) {
+        if (e instanceof ApiError) throw e;
+        throw upstreamError(e, "取消製作單失敗");
+      }
+    }
+
     /* 完成通知輪詢：前端登入後查最近 jobs 終態（不需 GitHub env） */
     if (body.job_status !== undefined) {
       enforceRate(req, "jobpoll", 180, 10 * 60 * 1000);
@@ -318,7 +363,7 @@ export default async function handler(req, res) {
         const recentCutoff = new Date(Date.now() - 30 * 60 * 1000).toISOString();
         const jobs = (await fsListJobs(50))
           .filter(x => ["pending", "received", "processing"].includes(x.status) ||
-            (["done", "error"].includes(x.status) && x.finished_at &&
+            (["done", "error", "cancelled"].includes(x.status) && x.finished_at &&
              ((!since || x.finished_at > since) || x.finished_at > recentCutoff)))
           .map(x => ({
             job_id: x.__docId, issue_number: x.issue_number || null,

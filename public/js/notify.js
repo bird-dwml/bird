@@ -148,20 +148,45 @@
       return ["pending", "received", "processing"].indexOf(j.status) >= 0;
     });
     var recent = jobs.filter(function (j) {
-      return ["done", "error"].indexOf(j.status) >= 0;
+      return ["done", "error", "cancelled"].indexOf(j.status) >= 0;
     }).sort(function (a, b) { return a.finished_at < b.finished_at ? 1 : -1; }).slice(0, 2);
     var show = active.concat(recent).slice(0, 5);
     panel.hidden = !show.length;
     list.innerHTML = show.map(function (job) {
       var pct = Math.max(0, Math.min(100, Math.round(Number(job.progress) || 0)));
       if (job.status === "done") pct = 100;
-      return '<div class="jobItem' + (job.status === "error" ? " err" : job.status === "done" ? " done" : "") + '">' +
+      var activeJob = ["pending", "received", "processing"].indexOf(job.status) >= 0;
+      var errText = job.status === "error" ? (job.summary || job.step || "製作失敗") : "";
+      return '<div class="jobItem' + (job.status === "error" ? " err" : job.status === "done" ? " done" : job.status === "cancelled" ? " cancelled" : "") + '">' +
         '<div class="jobItemTop"><span class="jobName">' + esc(label(job)) + "</span>" +
-        '<span class="jobPct">' + pct + "%</span></div>" +
+        '<span class="jobPct">' + pct + "%</span>" +
+        (activeJob ? '<button type="button" class="jobCancel" data-job-id="' + esc(job.job_id) +
+          '" data-job-label="' + esc(label(job)) + '">取消</button>' : "") + "</div>" +
         '<div class="jobBar" role="progressbar" aria-valuenow="' + pct +
-        '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div></div>';
+        '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' +
+        (errText ? '<div class="jobError">' + esc(errText) + "</div>" : "") + "</div>";
     }).join("");
   }
+  document.addEventListener("click", async function (e) {
+    var b = e.target.closest ? e.target.closest(".jobCancel") : null;
+    if (!b || b.disabled) return;
+    if (!window.confirm("取消「" + (b.dataset.jobLabel || "製作單") + "」？製作會停止、不回填。")) return;
+    b.disabled = true; b.textContent = "取消中";
+    try {
+      var r = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Workbench-Auth": window.__wbAuth },
+        body: JSON.stringify({ job_cancel: { job_id: b.dataset.jobId } })
+      });
+      var data = await r.json().catch(function () { return {}; });
+      if (!r.ok || !data.ok) throw new Error(data.message || "取消失敗");
+      toast(data.status === "cancelled" ? "已取消製作單" : "此單已結束，無需取消", false);
+    } catch (err) {
+      toast("取消失敗：" + (err.message || err), true);
+      b.disabled = false; b.textContent = "取消";
+    }
+    poll();
+  });
   async function poll() {
     if (!window.__wbAuth) return;
     try {
