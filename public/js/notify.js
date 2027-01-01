@@ -134,23 +134,15 @@
     return name + no;
   }
 
-  var STATUS_LABEL = { pending: "已送出", received: "已收單", processing: "製作中",
-                       done: "已完成", error: "製作失敗" };
   function esc(t) {
     return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function ago(iso) {
-    var t = Date.parse(iso || "");
-    if (!t) return "";
-    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
-    return mins < 1 ? "剛剛更新" : mins + " 分鐘前更新";
-  }
+  /* 面板每單只留二行：標題＋百分比、進度條（使用者 2027-01-01：多的說明不要） */
   function renderProgress(jobs) {
     var panel = document.getElementById("jobProgress");
     var list = document.getElementById("jobProgressList");
-    var count = document.getElementById("jobProgressCount");
     if (!panel || !list) return;
     var active = jobs.filter(function (j) {
       return ["pending", "received", "processing"].indexOf(j.status) >= 0;
@@ -160,21 +152,14 @@
     }).sort(function (a, b) { return a.finished_at < b.finished_at ? 1 : -1; }).slice(0, 2);
     var show = active.concat(recent).slice(0, 5);
     panel.hidden = !show.length;
-    if (count) count.textContent = active.length ? active.length + " 單進行中" : "最近完成";
     list.innerHTML = show.map(function (job) {
       var pct = Math.max(0, Math.min(100, Math.round(Number(job.progress) || 0)));
       if (job.status === "done") pct = 100;
-      var step = job.step || STATUS_LABEL[job.status] || "";
-      if ((job.status === "done" || job.status === "error") && job.summary)
-        step = job.summary;
-      var when = ago(job.updated_at || job.finished_at || job.created_at);
       return '<div class="jobItem' + (job.status === "error" ? " err" : job.status === "done" ? " done" : "") + '">' +
         '<div class="jobItemTop"><span class="jobName">' + esc(label(job)) + "</span>" +
         '<span class="jobPct">' + pct + "%</span></div>" +
         '<div class="jobBar" role="progressbar" aria-valuenow="' + pct +
-        '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="jobStep"><b>' + esc(STATUS_LABEL[job.status] || job.status) + "</b>" +
-        (step ? "・" + esc(step) : "") + (when ? "（" + when + "）" : "") + "</div></div>";
+        '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div></div>';
     }).join("");
   }
   async function poll() {
