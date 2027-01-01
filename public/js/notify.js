@@ -139,8 +139,45 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  /* 面板每單只留二行：標題＋百分比、進度條（使用者 2027-01-01：多的說明不要） */
-  function renderProgress(jobs) {
+  /* 預估剩餘時間：該類型過去完成單實際耗時（後端 eta_stats 中位/p25/p75）
+     結合已用時間與目前進度推估；進度越後段越倚重「已用÷進度」的外推。
+     不確定（進度低/區間寬）給範圍，確定給單一約數。無歷史的類型用全體
+     統計，綁骨等長作業無歷史時用保守預設。 */
+  var ETA_FALLBACK = { "外部3D綁骨動畫": { p25: 30, median: 50, p75: 80 } };
+  function etaText(job, pct, stats) {
+    var created = Date.parse(job.created_at || "");
+    if (!created) return "";
+    var elapsed = Math.max(0, (Date.now() - created) / 60000);
+    var st = (stats && stats[job.type]) || ETA_FALLBACK[job.type] ||
+      (stats && stats[""]) || { p25: 10, median: 16, p75: 28 };
+    function remain(base) {
+      var total = base;
+      if (pct >= 15) {
+        var progTotal = Math.min(Math.max(elapsed * 100 / pct, base * 0.5), base * 3);
+        var w = pct >= 50 ? 0.7 : 0.5;
+        total = progTotal * w + base * (1 - w);
+      }
+      var r = total - elapsed;
+      /* 已超時但進度未滿：至少留「剩餘進度比例×基準一半」，不給負數/假即將完成 */
+      var floor = base * (100 - pct) / 100 * 0.5;
+      return Math.max(r, Math.min(floor, 30), pct >= 95 ? 0.5 : 1);
+    }
+    var lo = remain(st.p25), mid = remain(st.median), hi = remain(st.p75);
+    function fmt(m) {
+      m = Math.max(1, Math.round(m));
+      return m >= 60 ? Math.floor(m / 60) + " 小時" +
+        (m % 60 ? " " + (m % 60) + " 分" : "") : m + " 分鐘";
+    }
+    if (mid <= 1.5 && pct >= 90) return "即將完成";
+    if (hi - lo >= 4 || pct < 15) {
+      var a = Math.max(1, Math.round(lo)), b = Math.max(a + 1, Math.round(hi));
+      return "約剩 " + (b >= 60 ? fmt(a) + "–" + fmt(b) : a + "–" + b + " 分鐘");
+    }
+    return "約剩 " + fmt(mid);
+  }
+  /* 面板每單三行：標題／進度條／百分比＋預估剩餘時間（使用者 2027-01-01）；
+     有錯誤才多一行紅字說明，多的說明不要。 */
+  function renderProgress(jobs, stats) {
     var panel = document.getElementById("jobProgress");
     var list = document.getElementById("jobProgressList");
     if (!panel || !list) return;
@@ -150,20 +187,29 @@
     var recent = jobs.filter(function (j) {
       return ["done", "error", "cancelled"].indexOf(j.status) >= 0;
     }).sort(function (a, b) { return a.finished_at < b.finished_at ? 1 : -1; }).slice(0, 2);
-    var show = active.concat(recent).slice(0, 5);
+    /* 總共最多 3 單（進行中優先），三行版面才不擠爆左欄 */
+    var show = active.slice(0, 3)
+      .concat(recent.slice(0, Math.max(0, 3 - active.length)));
     panel.hidden = !show.length;
     list.innerHTML = show.map(function (job) {
       var pct = Math.max(0, Math.min(100, Math.round(Number(job.progress) || 0)));
       if (job.status === "done") pct = 100;
       var activeJob = ["pending", "received", "processing"].indexOf(job.status) >= 0;
       var errText = job.status === "error" ? (job.summary || job.step || "製作失敗") : "";
+      var eta = activeJob ? etaText(job, pct, stats) : "";
+      /* 面板標題用短類型名，一行看得完不截斷 */
+      var shortType = { "製作視圖": "視圖", "製作手繪立繪": "立繪",
+        "外部3D綁骨動畫": "3D綁骨", "確認定稿做動畫": "動畫" }[job.type] || job.type;
+      var shortLabel = [job.project, shortType].filter(Boolean).join("・") +
+        (job.issue_number ? "（#" + job.issue_number + "）" : "");
       return '<div class="jobItem' + (job.status === "error" ? " err" : job.status === "done" ? " done" : job.status === "cancelled" ? " cancelled" : "") + '">' +
-        '<div class="jobItemTop"><span class="jobName">' + esc(label(job)) + "</span>" +
-        '<span class="jobPct">' + pct + "%</span>" +
+        '<div class="jobItemTop"><span class="jobName">' + esc(shortLabel || "製作單") + "</span>" +
         (activeJob ? '<button type="button" class="jobCancel" data-job-id="' + esc(job.job_id) +
           '" data-job-label="' + esc(label(job)) + '">取消</button>' : "") + "</div>" +
         '<div class="jobBar" role="progressbar" aria-valuenow="' + pct +
         '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="jobMeta"><span class="jobPct">' + pct + "%</span>" +
+        (eta ? '<span class="jobEta">' + esc(eta) + "</span>" : "") + "</div>" +
         (errText ? '<div class="jobError">' + esc(errText) + "</div>" : "") + "</div>";
     }).join("");
   }
@@ -198,7 +244,7 @@
       if (!r.ok) return;
       var data = await r.json().catch(function () { return {}; });
       var all = data.jobs || [];
-      renderProgress(all);
+      renderProgress(all, data.eta_stats || {});
       var jobs = all.filter(function (j) {
         return ["done", "error"].indexOf(j.status) >= 0 && j.finished_at;
       }).slice().sort(function (a, b) {

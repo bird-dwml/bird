@@ -361,7 +361,29 @@ export default async function handler(req, res) {
         ? body.job_status.since : "";
       try {
         const recentCutoff = new Date(Date.now() - 30 * 60 * 1000).toISOString();
-        const jobs = (await fsListJobs(50))
+        const allJobs = await fsListJobs(100);
+        /* 預估剩餘時間用：過去完成單實際耗時（created→finished）依類型統計
+           中位數與 p25/p75（分鐘）；前端結合已用時間與目前進度推估約剩時間。 */
+        const etaStats = (() => {
+          const byType = {};
+          for (const x of allJobs) {
+            if (x.status !== "done" || !x.created_at || !x.finished_at) continue;
+            const mins = (Date.parse(x.finished_at) - Date.parse(x.created_at)) / 60000;
+            if (!(mins > 0.5 && mins < 900)) continue;
+            const t = (x.metadata && x.metadata.type) || "";
+            (byType[t] = byType[t] || []).push(mins);
+            (byType[""] = byType[""] || []).push(mins);
+          }
+          const out = {};
+          for (const [t, v] of Object.entries(byType)) {
+            v.sort((a, b) => a - b);
+            const q = p => Math.round(v[Math.min(v.length - 1,
+              Math.floor(p * v.length))] * 10) / 10;
+            out[t] = { n: v.length, p25: q(0.25), median: q(0.5), p75: q(0.75) };
+          }
+          return out;
+        })();
+        const jobs = allJobs
           .filter(x => ["pending", "received", "processing"].includes(x.status) ||
             (["done", "error", "cancelled"].includes(x.status) && x.finished_at &&
              ((!since || x.finished_at > since) || x.finished_at > recentCutoff)))
@@ -376,7 +398,7 @@ export default async function handler(req, res) {
             project: (x.metadata && x.metadata.project) || "",
             type: (x.metadata && x.metadata.type) || "",
           }));
-        return send(200, { ok: true, jobs });
+        return send(200, { ok: true, jobs, eta_stats: etaStats });
       } catch (e) {
         throw upstreamError(e, "job 狀態查詢失敗");
       }

@@ -2490,14 +2490,16 @@ body.annotating .inspector .annoBar { display: flex; }
 .downloadMenu button:disabled{opacity:.4;cursor:not-allowed}
 .downloadMenu button .tick{width:14px;color:var(--pink-deep);font-weight:900}
 
-/* 製作進度面板（左欄流程下方）：每單二行，標題＋百分比／進度條，輪詢更新 */
+/* 製作進度面板（左欄流程下方）：每單三行，標題／進度條／百分比＋預估剩餘時間，輪詢更新 */
 #jobProgress{margin:10px 2px 4px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .jobProgressHead{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--title);letter-spacing:.045em;margin-bottom:8px}
 .jobItem{padding:8px 0;border-top:1px dashed var(--line)}
 .jobItem:first-child{border-top:0;padding-top:2px}
 .jobItemTop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.jobName{font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jobName{font-weight:700;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jobMeta{display:flex;gap:8px;align-items:baseline;margin-top:4px}
 .jobPct{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--title);flex:none}
+.jobEta{color:var(--muted,#66705f);font-size:12.5px;white-space:nowrap}
 .jobBar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:6px}
 .jobBar i{display:block;height:100%;border-radius:999px;background:var(--pink-deep,#2e5a4c);transition:width .6s ease}
 .jobItem.err .jobBar i{background:#b3261e}
