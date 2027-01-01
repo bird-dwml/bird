@@ -1,6 +1,6 @@
-/* ===== 製作完成通知：輪詢 job 終態 → toast＋提示音＋瀏覽器通知 =====
-   登入後每 20 秒查 /api/submit {job_status:{since}}；首次只記基準不跳舊通知，
-   已通知 job_id 存 localStorage 去重（重整/多分頁不重跳）。 */
+/* ===== 製作進度＋完成通知：輪詢 jobs → 左欄進度面板；終態 toast＋提示音＋瀏覽器通知 =====
+   登入後每 10 秒查 /api/submit {job_status:{since}}（回進行中單＋近期終態）；
+   首次只記基準不跳舊通知，已通知 job_id 存 localStorage 去重（重整/多分頁不重跳）。 */
 (function () {
   var SEEN_KEY = "handdrawn-notified-jobs";
   var SINCE_KEY = "handdrawn-notify-since";
@@ -133,6 +133,50 @@
     var no = job.issue_number ? "（#" + job.issue_number + "）" : "";
     return name + no;
   }
+
+  var STATUS_LABEL = { pending: "已送出", received: "已收單", processing: "製作中",
+                       done: "已完成", error: "製作失敗" };
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function ago(iso) {
+    var t = Date.parse(iso || "");
+    if (!t) return "";
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    return mins < 1 ? "剛剛更新" : mins + " 分鐘前更新";
+  }
+  function renderProgress(jobs) {
+    var panel = document.getElementById("jobProgress");
+    var list = document.getElementById("jobProgressList");
+    var count = document.getElementById("jobProgressCount");
+    if (!panel || !list) return;
+    var active = jobs.filter(function (j) {
+      return ["pending", "received", "processing"].indexOf(j.status) >= 0;
+    });
+    var recent = jobs.filter(function (j) {
+      return ["done", "error"].indexOf(j.status) >= 0;
+    }).sort(function (a, b) { return a.finished_at < b.finished_at ? 1 : -1; }).slice(0, 2);
+    var show = active.concat(recent).slice(0, 5);
+    panel.hidden = !show.length;
+    if (count) count.textContent = active.length ? active.length + " 單進行中" : "最近完成";
+    list.innerHTML = show.map(function (job) {
+      var pct = Math.max(0, Math.min(100, Math.round(Number(job.progress) || 0)));
+      if (job.status === "done") pct = 100;
+      var step = job.step || STATUS_LABEL[job.status] || "";
+      if ((job.status === "done" || job.status === "error") && job.summary)
+        step = job.summary;
+      var when = ago(job.updated_at || job.finished_at || job.created_at);
+      return '<div class="jobItem' + (job.status === "error" ? " err" : job.status === "done" ? " done" : "") + '">' +
+        '<div class="jobItemTop"><span class="jobName">' + esc(label(job)) + "</span>" +
+        '<span class="jobPct">' + pct + "%</span></div>" +
+        '<div class="jobBar" role="progressbar" aria-valuenow="' + pct +
+        '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="jobStep"><b>' + esc(STATUS_LABEL[job.status] || job.status) + "</b>" +
+        (step ? "・" + esc(step) : "") + (when ? "（" + when + "）" : "") + "</div></div>";
+    }).join("");
+  }
   async function poll() {
     if (!window.__wbAuth) return;
     try {
@@ -143,7 +187,11 @@
       });
       if (!r.ok) return;
       var data = await r.json().catch(function () { return {}; });
-      var jobs = (data.jobs || []).slice().sort(function (a, b) {
+      var all = data.jobs || [];
+      renderProgress(all);
+      var jobs = all.filter(function (j) {
+        return ["done", "error"].indexOf(j.status) >= 0 && j.finished_at;
+      }).slice().sort(function (a, b) {
         return a.finished_at < b.finished_at ? -1 : 1;
       });
       jobs.forEach(function (job) {
@@ -163,7 +211,7 @@
       saveSeen();
     } catch (e) {}
   }
-  setInterval(poll, 20000);
+  setInterval(poll, 10000);
   setTimeout(poll, 1500);
   window.__wbNotifyPoll = poll; /* 測試/手動觸發 */
 })();

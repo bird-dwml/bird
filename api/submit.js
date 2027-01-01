@@ -131,15 +131,24 @@ export default async function handler(req, res) {
           }));
           return send(200, { ok: true, projects });
         }
-        /* maker_job：製作完成/失敗事件（通知去重）。
-           {maker_job:{issue_number|job_id, status:"done"|"error", summary?, project?}}
-           已是同一終態回 deduped:true，製作端據此決定是否寄 email，避免重掃重複通知。 */
+        /* maker_job：製作進度與完成/失敗事件（通知去重）。
+           {maker_job:{issue_number|job_id, status:"received"|"processing"|"done"|"error",
+                       progress?:0-100, step?, summary?, project?, type?}}
+           里程碑更新 progress/step 供前端進度條；已是同一終態回 deduped:true，
+           製作端據此決定是否寄 email，避免重掃重複通知。終態後進度更新不倒退。 */
         if (body.maker_job !== undefined) {
           const j = body.maker_job;
           if (!isObj(j)) throw bad("invalid_maker_job", "maker_job 必須是物件");
           const status = reqString(j.status, "maker_job.status", 10);
-          if (!["done", "error"].includes(status))
-            throw unproc("invalid_maker_job", "maker_job.status 須為 done 或 error");
+          if (!["received", "processing", "done", "error"].includes(status))
+            throw unproc("invalid_maker_job",
+              "maker_job.status 須為 received、processing、done 或 error");
+          const progress = j.progress === undefined || j.progress === null ? null
+            : Math.max(0, Math.min(100, Math.round(Number(j.progress))));
+          if (progress !== null && !Number.isFinite(progress))
+            throw unproc("invalid_maker_job", "maker_job.progress 須為 0–100 數字");
+          const step = j.step === undefined || j.step === null
+            ? "" : reqString(String(j.step), "maker_job.step", 120);
           const summary = j.summary === undefined || j.summary === null
             ? "" : reqString(String(j.summary), "maker_job.summary", 300);
           let job = null;
@@ -163,15 +172,33 @@ export default async function handler(req, res) {
               job_id: jobId, issue_number: Number(j.issue_number) || null,
               issue_url: typeof j.issue_url === "string" ? j.issue_url.slice(0, 300) : "",
               status, summary,
+              progress: status === "done" ? 100 : (progress ?? 5),
+              step: step || (status === "done" ? "完成" : "已收單"),
+              updated_at: nowIso,
               metadata: { project: typeof j.project === "string" ? j.project.slice(0, 80) : "",
                           type: typeof j.type === "string" ? j.type.slice(0, 40) : "" },
-              created_at: nowIso, finished_at: nowIso,
+              created_at: nowIso,
+              finished_at: ["done", "error"].includes(status) ? nowIso : null,
             });
             return send(200, { ok: true, job_id: jobId, status, deduped: false, created: true });
           }
           if (job.status === status && job.finished_at)
             return send(200, { ok: true, job_id: job.__docId, status, deduped: true });
-          await fsPatchJob(job.__docId, { status, summary, finished_at: nowIso });
+          if (["done", "error"].includes(job.status) && job.finished_at &&
+              !["done", "error"].includes(status))
+            return send(200, { ok: true, job_id: job.__docId,
+              status: job.status, deduped: true });
+          const patch = { status, updated_at: nowIso };
+          if (summary) patch.summary = summary;
+          if (step) patch.step = step;
+          else if (status === "done") patch.step = "完成";
+          else if (status === "received" && !job.step) patch.step = "已收單，等待製作";
+          if (status === "done") patch.progress = 100;
+          else if (progress !== null)
+            patch.progress = Math.max(Number(job.progress) || 0, progress);
+          else if (status === "received" && !(Number(job.progress) > 0)) patch.progress = 5;
+          if (["done", "error"].includes(status)) patch.finished_at = nowIso;
+          await fsPatchJob(job.__docId, patch);
           return send(200, { ok: true, job_id: job.__docId, status, deduped: false });
         }
         /* maker_upsert：partial patch，未給欄位保留；新專案須帶 name */
@@ -288,13 +315,19 @@ export default async function handler(req, res) {
       const since = isObj(body.job_status) && typeof body.job_status.since === "string"
         ? body.job_status.since : "";
       try {
-        const jobs = (await fsListJobs(30))
-          .filter(x => ["done", "error"].includes(x.status) && x.finished_at &&
-                       (!since || x.finished_at > since))
+        const recentCutoff = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+        const jobs = (await fsListJobs(50))
+          .filter(x => ["pending", "received", "processing"].includes(x.status) ||
+            (["done", "error"].includes(x.status) && x.finished_at &&
+             ((!since || x.finished_at > since) || x.finished_at > recentCutoff)))
           .map(x => ({
             job_id: x.__docId, issue_number: x.issue_number || null,
             issue_url: x.issue_url || "", status: x.status,
-            summary: x.summary || "", finished_at: x.finished_at,
+            summary: x.summary || "", finished_at: x.finished_at || null,
+            progress: typeof x.progress === "number" ? x.progress
+              : (x.status === "done" ? 100 : 0),
+            step: x.step || (x.status === "pending" ? "已送出，等待收單" : ""),
+            created_at: x.created_at || null, updated_at: x.updated_at || null,
             project: (x.metadata && x.metadata.project) || "",
             type: (x.metadata && x.metadata.type) || "",
           }));
@@ -807,7 +840,8 @@ export default async function handler(req, res) {
           job_id: jobId,
           issue_number: issue.number,
           issue_url: issue.html_url,
-          status: "pending",
+          status: "pending", progress: 0, step: "已送出，等待收單",
+          updated_at: new Date().toISOString(),
           metadata: fullMeta,
           images: imagePaths,
           created_at: new Date().toISOString(),

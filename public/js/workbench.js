@@ -3636,6 +3636,8 @@ async function submitOrder(metadata, dataUrl, btn, extraImages, model) {
       '" target="_blank" rel="noopener">查看製作單</a>';
     statusEl.title = "已送出，製作單：" + data.issue_url;
     statusEl.className = "ok";
+    /* 送單後立刻查進度，左欄進度面板馬上出現這單（之後每 10 秒輪詢） */
+    if (window.__wbNotifyPoll) setTimeout(window.__wbNotifyPoll, 800);
     if (submitInfo) submitInfo.dataset.body =
       SUBMIT_INFO_BASE + "\n• 目前狀態：已送出（" + data.issue_url + "）";
   } catch (err) {
