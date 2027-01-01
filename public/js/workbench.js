@@ -941,8 +941,9 @@ function renderTypeNav() {
     b.innerHTML = iconSpan(STAGE_ICONS[st.id]) +
       '<span class="tName">' + st.label + '</span>' +
       '<span class="tState">' + state + "</span>";
-    /* 階段卡只留名稱+徽章（2027-01-01 使用者：硬塞三個點好醜）；
-       刪除產出改到階段列下方單一文字鈕，另保留長按/右鍵任一階段直接刪該階段。 */
+    /* 手機階段卡只留名稱+徽章（2027-01-01 使用者：硬塞三個點好醜），
+       刪除產出改階段列下方單一文字鈕＋長按/右鍵；桌機保留 ⋮ 選單入口
+       （使用者補充：桌面版三個點別拿掉），CSS ≤900px 隱藏 .stageDots。 */
     let longPressTimer = 0, longPressed = false;
     b.onclick = () => { if (longPressed) { longPressed = false; return; } setStage(st.id); };
     if (st.id !== "output") {
@@ -960,6 +961,25 @@ function renderTypeNav() {
     const row = document.createElement("div");
     row.className = "stageRow";
     row.appendChild(b);
+    if (st.id !== "output") {
+      const dots = document.createElement("button");
+      dots.type = "button";
+      dots.className = "stageDots";
+      dots.textContent = "⋮";
+      dots.title = "刪除" + st.label + "產出";
+      dots.setAttribute("aria-label", "刪除" + st.label + "產出（移至回收筒）");
+      dots.onclick = ev => {
+        ev.stopPropagation();
+        if (window.__openStageMenu) window.__openStageMenu(st.id, st.label, dots);
+      };
+      row.appendChild(dots);
+    } else {
+      /* 商品輸出無 ⋮：桌機留等寬佔位，五張主卡同寬（UI大師驗收） */
+      const spacer = document.createElement("span");
+      spacer.className = "stageDotsSpacer";
+      spacer.setAttribute("aria-hidden", "true");
+      row.appendChild(spacer);
+    }
     box.appendChild(row);
   });
   const delBtn = document.getElementById("stageDeleteBtn");

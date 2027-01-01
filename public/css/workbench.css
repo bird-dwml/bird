@@ -2868,3 +2868,100 @@ body.annotating .inspector .annoBar { display: flex; }
     border-color:color-mix(in srgb,var(--pink-deep) 45%,transparent) !important}
   body[data-stage="views"] #tabs button:not(.subTab).on .tabDot{background:#2e7d4f !important}
 }
+
+/* ===== 按鈕間距統一（2027-01-01 使用者截圖：部份按鈕黏在一起）=====
+   盤點（412/360/768/1440 五階段量測）：頂欄 gap1、階段卡 4–6、頁籤 5、
+   segmented 內 3、商品列 ⓘ 4、輸出列 8。統一：一般按鈕列 gap 10（手機 8）、
+   segmented 內 6、輸出列 12 且標籤獨立一行，任何相鄰按鈕不再貼死。
+   split button（下載＋▾）是同一顆按鈕的兩段，保留連體但加分隔線。 */
+:root{--btn-gap:10px}
+.headControls{gap:var(--btn-gap)}
+.flowHead{gap:var(--btn-gap)}
+.typeList{gap:var(--btn-gap)}
+#tabs,body[data-stage="views"] #tabs{gap:8px}
+.segmented{gap:6px;padding:4px}
+.checks{gap:8px}
+.assetActionBtns{gap:10px}
+.transport{gap:10px}
+.transport .group{gap:8px}
+.accHead{gap:8px}
+.annoBar{gap:8px}
+.delBox .row{gap:10px}
+.notifyRow{gap:10px}
+.flowFoot{gap:10px}
+/* 輸出列：標籤＋ⓘ 一行，下載 split 與送出下一行 gap12，不再三者擠一列 */
+.submitBar{gap:12px}
+.submitBar>.submitStepLabel{flex:1 1 auto}
+.submitBar>.infoBtn{margin-left:0}
+.submitBar .downloadSplit{flex:1 1 0}
+.submitBar #submit{flex:1.35 1 0}
+.downloadSplit #downloadMenuBtn{border-left:1px solid var(--line) !important}
+/* 桌機恢復階段 ⋮ 選單入口（使用者補充：桌面版三個點別拿掉）；
+   手機/平板（≤900 階段橫排）不顯示，刪除走階段列下方文字鈕＋長按/右鍵 */
+@media (min-width:901px){
+  .stageDots{display:grid !important}
+  .stageRow .stageItem{padding-right:42px !important}
+  .stageDeleteBtn{display:none !important}
+}
+@media (max-width:900px){
+  .stageDots{display:none !important}
+}
+@media (max-width:640px){
+  :root{--btn-gap:8px}
+  /* 頂欄：欄寬與鈕寬一致＋gap8，修 gap1 貼死（鈕比欄寬溢出） */
+  .appbar{grid-template-columns:minmax(0,auto) 42px 42px auto 42px;gap:8px;padding:8px 10px}
+  #refreshBtn,#trashBtn,#notifyBtn{width:42px !important;height:42px;min-height:42px}
+  .brand h1{font-size:14.5px !important}
+  .typeList{gap:8px}
+  #tabs{gap:8px}
+  body[data-stage="views"] #tabs button{flex:1 1 calc(33.333% - 6px)}
+  .submitBar{gap:12px;padding:12px 14px}
+  .checks{gap:8px}
+  #actionChecks.checks{gap:8px}
+  .assetActionBtns{gap:10px}
+  .inspector .annoBar{gap:8px}
+  .delBox .row{gap:10px}
+}
+@media (max-width:360px){
+  .brand h1{font-size:13.5px !important}
+  #newBtn{padding:0 9px;font-size:13.5px}
+}
+.segmented{gap:6px !important;padding:4px !important}
+.editSubSwitch{gap:6px;padding:4px}
+@media (max-width:640px){
+  #refreshBtn,#trashBtn,#notifyBtn{min-width:42px !important;max-width:42px;box-sizing:border-box}
+  .stageItem:hover{transform:none}
+}
+/* 輸出列分行：標籤佔第一行，下載/送出第二行（basis 強制換行） */
+.submitBar>.submitStepLabel{flex:1 1 60%}
+.submitBar .downloadSplit{flex:1 1 38%}
+.submitBar #submit{flex:1.35 1 50%}
+@media (min-width:901px){
+  .stageRow{gap:8px}
+  .stageRow .stageItem{padding-right:12px !important}
+  .stageRow .stageDots{border-radius:14px !important}
+}
+/* UI大師驗收修正（2027-01-01 按鈕間距） */
+.stageDotsSpacer{display:none}
+#assetClose{border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card-hi)}
+.segmented button{border:1px solid transparent !important}
+.segmented button.on{border-color:color-mix(in srgb,var(--pink-deep) 45%,transparent) !important}
+#tabs .tabSep{margin:0 2px}
+@media (min-width:901px){
+  .stageRow{gap:10px}
+  .stageDotsSpacer{display:block;flex:none;width:40px}
+  .stageRow:has(.stageItem.on) .stageDots{
+    background:var(--card-hi) !important;
+    border-color:color-mix(in srgb,var(--st) 65%,transparent) !important}
+  #tabs{flex:0 1 auto}
+}
+@media (max-width:640px){
+  .stageRow .stageItem{width:100%}
+  .layout{padding-bottom:calc(148px + env(safe-area-inset-bottom))}
+  .submitBar{padding:10px 12px;row-gap:8px;
+    box-shadow:0 -8px 24px -12px rgba(var(--shd-rgb,60,50,30),.35),var(--shadow-soft)}
+}
+@media (max-width:360px){
+  .stageItem .tName{font-size:11.5px}
+  .stageRow .stageItem{padding-left:1px !important;padding-right:1px !important}
+}
