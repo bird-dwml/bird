@@ -936,26 +936,45 @@ function renderTypeNav() {
     b.title = locked
       ? st.label + "：先製作立繪"
       : st.label + "（" + state + "）";
-    b.title = st.label + "・" + st.use + "（" + state + "）" + (locked ? "；先製作立繪" : "");
+    b.title = st.label + "・" + st.use + "（" + state + "）" + (locked ? "；先製作立繪" : "") +
+      (st.id !== "output" ? "；長按或右鍵刪除此階段產出" : "");
     b.innerHTML = iconSpan(STAGE_ICONS[st.id]) +
       '<span class="tName">' + st.label + '</span>' +
       '<span class="tState">' + state + "</span>";
-    b.onclick = () => setStage(st.id);
+    /* 階段卡只留名稱+徽章（2027-01-01 使用者：硬塞三個點好醜）；
+       刪除產出改到階段列下方單一文字鈕，另保留長按/右鍵任一階段直接刪該階段。 */
+    let longPressTimer = 0, longPressed = false;
+    b.onclick = () => { if (longPressed) { longPressed = false; return; } setStage(st.id); };
+    if (st.id !== "output") {
+      const openDelete = () => { if (window.__openStageMenu) window.__openStageMenu(st.id, st.label, b); };
+      b.oncontextmenu = ev => { ev.preventDefault(); openDelete(); };
+      b.addEventListener("pointerdown", ev => {
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
+        longPressed = false;
+        clearTimeout(longPressTimer);
+        longPressTimer = setTimeout(() => { longPressed = true; openDelete(); }, 550);
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(t =>
+        b.addEventListener(t, () => clearTimeout(longPressTimer)));
+    }
     const row = document.createElement("div");
     row.className = "stageRow";
     row.appendChild(b);
-    if (st.id !== "output") {
-      const dots = document.createElement("button");
-      dots.type = "button"; dots.className = "stageDots";
-      dots.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-      dots.dataset.tip = "刪除";
-      dots.setAttribute("aria-label", "刪除" + st.label + "產出");
-      dots.onclick = ev => { ev.preventDefault(); ev.stopPropagation();
-        if (window.__openStageMenu) window.__openStageMenu(st.id, st.label, dots); };
-      row.appendChild(dots);
-    }
     box.appendChild(row);
   });
+  const delBtn = document.getElementById("stageDeleteBtn");
+  if (delBtn) {
+    const cur = STAGES.find(x => x.id === stageId);
+    const [curState] = stageState(stageId);
+    const show = mode === "edit" && !!proj && stageId !== "output" && !/^0(\/|$)/.test(curState);
+    delBtn.hidden = !show;
+    if (show && cur) {
+      document.getElementById("stageDeleteLabel").textContent = "刪除" + cur.label + "產出";
+      delBtn.setAttribute("aria-label", "刪除" + cur.label + "產出（移至回收筒）");
+      delBtn.title = "刪除目前階段（" + cur.label + "）產出，移至回收筒可還原；也可長按或右鍵任一階段";
+      delBtn.onclick = () => { if (window.__openStageMenu) window.__openStageMenu(stageId, cur.label, delBtn); };
+    }
+  }
 }
 let flowMsgTimer = 0;
 window.__showFlowMsg = function(msg) {
@@ -1093,9 +1112,8 @@ function renderTabs() {
     if (bar) bar.classList.add("empty");
     updateSilhouette(); return;
   }
-  const groupLabel = t => { const s = document.createElement("span"); s.className = "tabGroupLabel"; s.textContent = t; tabs.appendChild(s); };
+  /* 分組小標題（立繪/衍生、類型/面向）已拿掉（2027-01-01 使用者：各佔一行浪費空間），只留分隔線分組 */
   if (stageId === "views") {
-    groupLabel("類型");
     const entry = currentViewEntry(viewSide);
     [["image","視圖",!!entry.image,false],
      ["silhouette","剪影",!!entry.silhouette,true],
@@ -1104,17 +1122,14 @@ function renderTabs() {
       b.classList.add("subTab");
     });
     const sep = document.createElement("span"); sep.className = "tabSep"; tabs.appendChild(sep);
-    groupLabel("面向");
   }
   if (stageId === "portrait") {
-    groupLabel("立繪");
     ensurePortraitKind();
     PORTRAIT_KINDS.forEach(k => {
       stageTabBtn(k.label, assetKey === "portrait" && portraitKind === k.id,
         () => setPortraitKind(k.id), !!portraitEntry(k.id).image && !pendingStyleId, false);
     });
     const sep = document.createElement("span"); sep.className = "tabSep"; tabs.appendChild(sep);
-    groupLabel("衍生");
     [["silhouette","剪影"],["depth","深度圖"]].forEach(([key,label]) => {
       const b = stageTabBtn(label, assetKey === key, () => setAssetKey(key),
         !!assetValue(key), true);

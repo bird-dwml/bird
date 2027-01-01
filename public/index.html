@@ -45,6 +45,10 @@
       <button type="button" id="deleteProjectBtn" aria-label="刪除目前專案（移至回收筒）" title="刪除目前專案（移至回收筒）"><span class="delProjLabel">刪除專案</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
     </div>
     <div class="typeList" id="typeList" role="tablist" aria-label="工作流階段"></div>
+    <button type="button" id="stageDeleteBtn" class="stageDeleteBtn" hidden>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6"/></svg>
+      <span id="stageDeleteLabel">刪除目前階段產出</span>
+    </button>
     <div id="flowMsg" role="status" aria-live="polite" hidden></div>
     <section id="jobProgress" aria-label="製作進度" hidden>
       <div class="jobProgressHead"><span>製作進度</span></div>
@@ -60,7 +64,7 @@
         <div id="themeMenu" role="menu" aria-label="主題風格"></div>
       </span>
       <span id="verTag" title="部署版本（commit）"></span>
-      <button type="button" class="infoBtn" aria-label="製作流程說明" aria-expanded="false" data-title="製作流程" data-body="• 流程：原圖 → 立繪 → 視圖 → 動畫 → 商品輸出&#10;• 風格：各階段獨立選風格；缺立繪先至立繪頁製作&#10;• 編輯：下方編輯工具可批註；原圖另支援裁切／旋轉／遮罩&#10;• 衍生：立繪與視圖定稿後自動產生剪影與深度圖&#10;• 3D 綁骨：上傳 GLB／FBX 至 Drive 資料夾後回填送出&#10;• 檢核：商品輸出可預覽下載，缺項點「去製作」補齊&#10;• 工具：下方「主題」換配色；頂欄「回收筒」可還原"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
+      <button type="button" class="infoBtn" aria-label="製作流程說明" aria-expanded="false" data-title="製作流程" data-body="• 流程：原圖 → 立繪 → 視圖 → 動畫 → 商品輸出&#10;• 風格：各階段獨立選風格；缺立繪先至立繪頁製作&#10;• 編輯：下方編輯工具可批註；原圖另支援裁切／旋轉／遮罩&#10;• 衍生：立繪與視圖定稿後自動產生剪影與深度圖&#10;• 3D 綁骨：上傳 GLB／FBX 至 Drive 資料夾後回填送出&#10;• 檢核：商品輸出可預覽下載，缺項點「去製作」補齊&#10;• 刪除產出：階段列下方「刪除目前階段產出」，或長按／右鍵任一階段&#10;• 工具：下方「主題」換配色；頂欄「回收筒」可還原"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.2" r="1.2" fill="currentColor" stroke="none"/><path d="M12 10.8v7"/></svg></button>
     </div>
   </nav>
 
