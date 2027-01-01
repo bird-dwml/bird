@@ -181,15 +181,17 @@
     var panel = document.getElementById("jobProgress");
     var list = document.getElementById("jobProgressList");
     if (!panel || !list) return;
-    var active = jobs.filter(function (j) {
-      return ["pending", "received", "processing"].indexOf(j.status) >= 0;
-    });
-    var recent = jobs.filter(function (j) {
-      return ["done", "error", "cancelled"].indexOf(j.status) >= 0;
-    }).sort(function (a, b) { return a.finished_at < b.finished_at ? 1 : -1; }).slice(0, 2);
-    /* 總共最多 3 單（進行中優先），三行版面才不擠爆左欄 */
-    var show = active.slice(0, 3)
-      .concat(recent.slice(0, Math.max(0, 3 - active.length)));
+    /* 只出現現正製作的（使用者 2027-01-01）：面板只顯示進行中且
+       近期有活動的單；完成/錯誤/取消不上面板（toast＋通知照舊），
+       擱置逾 6 小時無進度更新的舊殘留單也不顯示。最多 3 單。 */
+    var cutoff = Date.now() - 6 * 60 * 60 * 1000;
+    var show = jobs.filter(function (j) {
+      if (["pending", "received", "processing"].indexOf(j.status) < 0) return false;
+      var t = Date.parse(j.updated_at || j.created_at || "");
+      return t > 0 && t > cutoff;
+    }).sort(function (a, b) {
+      return (a.created_at || "") < (b.created_at || "") ? 1 : -1;
+    }).slice(0, 3);
     panel.hidden = !show.length;
     list.innerHTML = show.map(function (job) {
       var pct = Math.max(0, Math.min(100, Math.round(Number(job.progress) || 0)));

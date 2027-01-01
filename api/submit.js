@@ -383,8 +383,17 @@ export default async function handler(req, res) {
           }
           return out;
         })();
+        /* 進行中單只回傳近期有活動的：舊時代未結案的 pending 殘留
+           （無進度更新、擱置數天）不是現正製作，不可出現在進度面板。
+           製作端里程碑必更新 updated_at，6 小時無活動視為殘留。 */
+        const activeCutoff = Date.now() - 6 * 60 * 60 * 1000;
+        const isFreshActive = x => {
+          const t = Date.parse(x.updated_at || x.created_at || "");
+          return t > 0 && t > activeCutoff;
+        };
         const jobs = allJobs
-          .filter(x => ["pending", "received", "processing"].includes(x.status) ||
+          .filter(x => (["pending", "received", "processing"].includes(x.status) &&
+              isFreshActive(x)) ||
             (["done", "error", "cancelled"].includes(x.status) && x.finished_at &&
              ((!since || x.finished_at > since) || x.finished_at > recentCutoff)))
           .map(x => ({
