@@ -2965,3 +2965,53 @@ body.annotating .inspector .annoBar { display: flex; }
   .stageItem .tName{font-size:11.5px}
   .stageRow .stageItem{padding-left:1px !important;padding-right:1px !important}
 }
+
+/* ===== 桌機階段按鈕回復整體化（2027-01-01 使用者：回復原來的整體化按鈕）=====
+   ⋮ 併回階段卡內同一顆按鈕：左文字區＋右三點區無縫接合（gap0、共用外框與
+   選取底色、三點區只留左分隔線），不要獨立小按鈕分開。手機/平板維持無三點。 */
+@media (min-width:901px){
+  .stageRow{gap:0 !important}
+  .stageRow .stageItem{border-radius:16px 0 0 16px !important;border-right:0 !important;
+    padding-right:12px !important}
+  .stageRow .stageDots{position:static !important;transform:none !important;flex:none;
+    display:grid !important;place-items:center;width:40px !important;min-width:40px;
+    height:auto !important;min-height:52px;padding:0 !important;cursor:pointer;
+    border-radius:0 16px 16px 0 !important;
+    border:1px solid var(--line) !important;
+    border-left:1px solid color-mix(in srgb,var(--line) 75%,transparent) !important;
+    background:linear-gradient(180deg,var(--card-hi),var(--card-lo)) !important;
+    color:var(--ink-soft) !important;box-shadow:none !important}
+  .stageRow:has(.stageItem.on) .stageDots{
+    background:linear-gradient(145deg,var(--st-soft),color-mix(in srgb,var(--st) 34%,var(--white))) !important;
+    border-color:var(--st) !important;
+    border-left-color:color-mix(in srgb,var(--st) 55%,var(--line)) !important;
+    color:var(--st-deep) !important;
+    box-shadow:0 10px 22px -12px color-mix(in srgb,var(--st-deep) 55%,transparent) !important}
+  .stageRow .stageDots:hover,.stageRow .stageDots[aria-expanded="true"]{
+    background:var(--st-soft,var(--pink-soft)) !important;color:var(--title) !important}
+  /* 商品輸出無⋮：整體化後不留佔位，整卡拉滿四角圓角 */
+  .stageDotsSpacer{display:none !important}
+  .stageRow .stageItem:only-child{border-radius:16px !important;
+    border-right:1px solid var(--line) !important}
+  .stageRow .stageItem.on:only-child{border-color:var(--st) !important}
+}
+@media (min-width:901px){
+  /* 商品輸出列 spacer 隱藏後非 only-child，補整卡圓角與右邊框 */
+  .stageRow:has(.stageDotsSpacer) .stageItem{border-radius:16px !important;
+    border-right:1px solid var(--line) !important}
+  .stageRow:has(.stageDotsSpacer) .stageItem.on{border-color:var(--st) !important}
+}
+/* segmented 分隔線去掉（2027-01-01 使用者：底色分隔線變圓角很怪）；
+   盤點全部 segmented（底色/剪影模式/動畫方式/視圖姿勢/編輯工具/裁切/遮罩）一律無分隔線，
+   靠 gap6＋選取底色區分。下載 split 的分隔線非 segmented，保留。 */
+.segmented button+button{border-left:0 !important}
+.transport .bgGroup .segmented button+button{border-left:0 !important}
+/* UI大師驗收修正（2027-01-01）：上方頁籤分組分隔線去掉改間距分組；
+   階段卡接縫淡化；商品輸出徽章與其他階段同欄 */
+#tabs .tabSep{background:transparent !important;width:10px !important;opacity:0}
+@media (max-width:640px){#tabs .tabSep{width:auto !important;height:2px !important;margin:0 !important}}
+@media (min-width:901px){
+  .stageRow .stageDots{border-left-color:color-mix(in srgb,var(--line) 38%,transparent) !important}
+  .stageRow:has(.stageItem.on) .stageDots{border-left-color:color-mix(in srgb,var(--st) 30%,transparent) !important}
+  .stageRow:has(.stageDotsSpacer) .stageItem{padding-right:52px !important}
+}
